@@ -214,4 +214,8 @@ if (nrow(mirrored))
               mirrored$files, mirrored$deleted), sep = "")
 cat(sprintf("  %-50s %s  (%d files)\n", "Total", fmt_size(sum(copied$size_mb, mirrored$size_mb)),
             nrow(copied) + sum(mirrored$files)))
+# Optional local extra: a PDF of every chart ('7. All charts PDF.R', kept out of git)
+if (file.exists("7. All charts PDF.R"))
+  tryCatch(source("7. All charts PDF.R"), error = function(e) message("All-charts PDF not made: ", conditionMessage(e)))
+
 cat("\nNext: commit and push, including the docs/ folder.\n")

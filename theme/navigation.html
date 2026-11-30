@@ -116,7 +116,7 @@
     collapse.appendChild(csis);
   }
 
-  // ---- 1b2. "Print this tab" button (Nov 2026) ---------------------------------
+  // ---- 1b2. "Print" button: "Print this tab" (Nov 2026) ---------------------------------
   // Prints only the page that is showing, with each card's visible tab, laid
   // out for paper (see the @media print rules in theme/csis-redesign.scss).
   // A heading naming the page is added for the printout.
@@ -124,10 +124,12 @@
     var pr = document.createElement("button");
     pr.type = "button";
     pr.className = "print-tab";
-    pr.title = "Print the page that is showing";
+    pr.title = "Print this tab, or all of the dashboard";
+    pr.setAttribute("aria-haspopup", "true");
+    pr.setAttribute("aria-expanded", "false");
     pr.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">' +
       '<path d="M4 1h8v4H4zM2 6h12a1 1 0 0 1 1 1v5h-3v3H4v-3H1V7a1 1 0 0 1 1-1zm3 5v3h6v-3zM12 8.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z"/></svg>' +
-      '<span>Print this tab</span>';
+      '<span>Print</span><span class="print-caret" aria-hidden="true">&#9662;</span>';
     var csisLink = collapse.querySelector(".csis-link");
     if (csisLink) csisLink.before(pr); else collapse.appendChild(pr);
     var printHead = function () {
@@ -145,8 +147,86 @@
                     new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }) + '</div>';
       if (page) page.prepend(h);
     };
-    window.addEventListener("beforeprint", printHead);
-    pr.addEventListener("click", function () { printHead(); window.print(); });
+    window.addEventListener("beforeprint", function () { if (!document.documentElement.classList.contains("print-all")) printHead(); });
+    var printThis = function () { printHead(); window.print(); };
+
+    // ---- 1b3. "Print all" button (Nov 2026) ------------------------------------
+    // Like "Print this tab", but for every page in menu order: each page starts
+    // on a new sheet with its own heading, and every tab inside a card (and
+    // every Annual / Quarterly view) is printed, each under its tab name.
+    // The interactive minerals map and the per-product Trade in Goods /
+    // Services dropdown charts are left out (each of those pages prints its
+    // main chart). Everything is put back once the print dialog closes.
+    // The Print button opens a small menu: this tab, or all tabs
+    var wrap = document.createElement("span");
+    wrap.className = "print-wrap";
+    pr.before(wrap); wrap.appendChild(pr);
+    var menu = document.createElement("div");
+    menu.className = "print-menu"; menu.setAttribute("role", "menu"); menu.hidden = true;
+    menu.innerHTML = '<button type="button" role="menuitem" data-print="this">Print this tab</button>' +
+                     '<button type="button" role="menuitem" data-print="all">Print all tabs</button>';
+    wrap.appendChild(menu);
+    var closeMenu = function () { menu.hidden = true; pr.setAttribute("aria-expanded", "false"); };
+    pr.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden; pr.setAttribute("aria-expanded", String(!menu.hidden));
+    });
+    document.addEventListener("click", function (e) { if (!wrap.contains(e.target)) closeMenu(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+    var pa = menu.querySelector('[data-print="all"]');
+    menu.querySelector('[data-print="this"]').addEventListener("click", function () { closeMenu(); printThis(); });
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+    var added = [];
+    var undoAll = function () {
+      document.documentElement.classList.remove("print-all");
+      added.forEach(function (el) { el.remove(); });
+      added = [];
+      window.dispatchEvent(new Event("resize"));
+    };
+    pa.addEventListener("click", function () {
+      closeMenu();
+      var old = document.querySelector(".print-head");
+      if (old) old.remove();
+      var when = new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+      var base = location.href.split("#")[0].replace(/</g, "");
+      // A heading on every page, named as in the menu
+      document.querySelectorAll(".dashboard-page").forEach(function (page) {
+        var link = page.id && document.querySelector('.navbar a[href="#' + page.id + '"]');
+        var name = link ? (link.querySelector(".nav-link-text") || link).textContent.trim() : "";
+        var h = document.createElement("div");
+        h.className = "print-head";
+        h.innerHTML = '<div class="print-kicker">CSIS Australia Chair &middot; U.S.-Australia Economic Dashboard</div>' +
+                      '<div class="print-title">' + esc(name) + '</div>' +
+                      '<div class="print-url">' + base + (page.id ? "#" + page.id : "") + ' &middot; printed ' + when + '</div>';
+        page.prepend(h); added.push(h);
+      });
+      // The tab name above each tab's content
+      document.querySelectorAll(".dashboard-page .tab-content > .tab-pane").forEach(function (pane) {
+        if (!pane.id) return;
+        var tab = document.querySelector('.nav-link[href="#' + pane.id + '"], .nav-link[data-bs-target="#' + pane.id + '"]');
+        if (!tab) return;
+        var h = document.createElement("div");
+        h.className = "print-tab-name";
+        h.textContent = tab.textContent.trim();
+        pane.prepend(h); added.push(h);
+      });
+      // ...and above each Annual / Quarterly (or Latest Year / Over Time) view
+      document.querySelectorAll(".view-toggle-host > .card.view-toggle").forEach(function (c) {
+        var k = [].filter.call(c.classList, function (x) { return /^view-[A-Z]/.test(x); })[0];
+        if (!k) return;
+        var h = document.createElement("div");
+        h.className = "print-view-name";
+        h.textContent = k.slice(5).replace(/_/g, " ");
+        c.before(h); added.push(h);
+      });
+      document.documentElement.classList.add("print-all");
+      // Make sure every chart image has loaded before the print dialog opens
+      var imgs = [].slice.call(document.querySelectorAll(".dashboard-page img"));
+      imgs.forEach(function (i) { i.loading = "eager"; });
+      Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
+        .then(function () { window.print(); });
+    });
+    window.addEventListener("afterprint", function () { if (document.documentElement.classList.contains("print-all")) undoAll(); });
   }
 
   // ---- 1d. Annual / Quarterly toggle (Nov 2026) --------------------------------
