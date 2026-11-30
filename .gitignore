@@ -153,3 +153,7 @@ Critical minerals/**
 # Local-only: charts copied out for reviewers ("6. For feedback.R")
 /For feedback/
 /6. For feedback.R
+
+# Local-only: a PDF of every chart (made after each render)
+/7. All charts PDF.R
+/Printouts/

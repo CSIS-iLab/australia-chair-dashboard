@@ -548,7 +548,7 @@ $border-radius:           6px;
   html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
   .navbar, header, #quarto-header, .quarto-dashboard-header, .page-guide-link, .chart-quote,
   .bslib-full-screen-enter, .card-header .nav-tabs .nav-link:not(.active), .ov-tile-go,
-  .print-tab, .cur-toggle, .edition-menu, .edition-banner, .sidebar, .leaflet-control-container { display: none !important; }
+  .print-tab, .print-wrap, .cur-toggle, .edition-menu, .edition-banner, .sidebar, .leaflet-control-container { display: none !important; }
   .print-head { display: block !important; margin: 0 0 10px; border-bottom: 2px solid $gold; padding-bottom: 6px; }
   .print-kicker { font-size: 9pt; color: $muted; text-transform: uppercase; letter-spacing: 0.08em; }
   .print-title { font-family: $headings-font-family; font-size: 18pt; color: $navy; font-weight: 600; }
@@ -567,6 +567,31 @@ $border-radius:           6px;
   .ov-tile:hover, .ov-stat:hover { transform: none; }
 }
 .navbar .print-tab + .csis-link { margin-left: 0; }
+.navbar .print-wrap { position: relative; margin-left: auto; margin-right: 10px; display: inline-flex; flex: 0 0 auto; }
+.navbar .print-wrap .print-tab { margin: 0; }
+.navbar .print-caret { font-size: 0.65rem; margin-left: 2px; opacity: 0.85; }
+.navbar .print-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2000; background: #fff; border: 1px solid $rule;
+  border-radius: 8px; box-shadow: 0 8px 22px rgba(0, 32, 91, 0.18); padding: 4px; min-width: 150px; }
+.navbar .print-menu[hidden] { display: none; }
+.navbar .print-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 5px;
+  padding: 6px 10px; font: inherit; font-size: 0.85rem; color: $navy; cursor: pointer; white-space: nowrap; }
+.navbar .print-menu button:hover, .navbar .print-menu button:focus-visible { background: #EEF2F8; }
+.print-tab-name, .print-view-name { display: none; }
+
+// "Print all" (theme/navigation.html, 1b3): every page, every tab, every view
+@media print {
+  html.print-all .quarto-dashboard .dashboard-page { display: block !important; break-before: page; }
+  html.print-all .quarto-dashboard .dashboard-page:first-of-type { break-before: auto; }
+  html.print-all .quarto-dashboard .tab-content > .tab-pane { display: block !important; opacity: 1 !important; break-inside: avoid; margin-bottom: 14px; }
+  html.print-all .quarto-dashboard .card { break-inside: auto; }
+  html.print-all .view-toggle-host > .card.view-hidden { display: block !important; }
+  html.print-all .view-toggle-tabs, html.print-all .card-header .nav-tabs { display: none !important; }
+  html.print-all .print-tab-name, html.print-all .print-view-name {
+    display: block !important; font-family: $headings-font-family; font-weight: 600; color: $navy;
+    font-size: 12pt; margin: 6px 0 4px; border-left: 3px solid $gold; padding-left: 6px; break-after: avoid; }
+  html.print-all .print-view-name { font-size: 10.5pt; color: $muted; border-left-color: $rule; }
+  html.print-all .leaflet-container, html.print-all #critical-minerals .bslib-sidebar-layout > .sidebar { display: none !important; }
+}
 
 // Geography: the two maps side by side (Nov 2026), so the page fits the embed
 .ov .ov-maps { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
