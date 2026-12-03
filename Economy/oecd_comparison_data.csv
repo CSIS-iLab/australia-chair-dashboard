@@ -4,7 +4,7 @@
 "Nominal GDP","NL","Netherlands","2025","1332767651100.39","13","FALSE","other","13. Netherlands","2.06661024583865",,
 "Nominal GDP","TR","Türkiye","2025","1597293229287","12","FALSE","other","12. Türkiye","2.47678772104634",,
 "Nominal GDP","MX","Mexico","2025","1832641364775.52","11","FALSE","other","11. Mexico","2.84172219986418",,
-"Nominal GDP","AU","Australia","2025","1842216787984.07","10","TRUE","au","10. Australia","2.85657",,
+"Nominal GDP","AU","Australia","2025","1851253199356.18","10","TRUE","au","10. Australia","2.870582",,
 "Nominal GDP","KR","Korea","2025","1872374961553.15","9","FALSE","other","9. Korea","2.90333373292988",,
 "Nominal GDP","ES","Spain","2025","1906453309985.88","8","FALSE","other","8. Spain","2.95617614996648",,
 "Nominal GDP","CA","Canada","2025","2319899772425.92","7","FALSE","other","7. Canada","3.5972726641855",,
@@ -14,7 +14,7 @@
 "Nominal GDP","JP","Japan","2025","4435162999976.94","3","FALSE","other","3. Japan","6.87723271955857",,
 "Nominal GDP","DE","Germany","2025","5050922925047.05","2","FALSE","other","2. Germany","7.83203963513463",,
 "Nominal GDP","US","United States","2025","3.07697e+13","1","FALSE","us","1. United States","47.7119753235905",,
-"Nominal GDP","AU","Australia","2025","1842216787984.07","10","TRUE","au","10. Australia","2.85657","GeomText",
+"Nominal GDP","AU","Australia","2025","1851253199356.18","10","TRUE","au","10. Australia","2.870582","GeomText",
 "Nominal GDP","US","United States","2025","3.07697e+13","1","FALSE","us","1. United States","47.7119753235905","GeomText",
 "GDP per Person, Purchasing Power Parity","FI","Finland","2025",,"15",,"other","15. Finland",,,"65884.4876972259"
 "GDP per Person, Purchasing Power Parity","CA","Canada","2025",,"14",,"other","14. Canada",,,"66745.8248561648"
