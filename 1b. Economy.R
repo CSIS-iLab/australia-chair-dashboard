@@ -99,13 +99,36 @@ save_plot <- function(plot, file, width = 8, height = 4.5, dpi = DPI) {
 RAW_DIR <- "raw"
 dir.create(RAW_DIR, showWarnings = FALSE)
 
+# A failed download never touches the saved copy: the file is downloaded to a
+# temporary file first and only replaces the saved one if it worked. If the
+# download fails and a saved copy exists, the script carries on with it (and
+# says so); it stops only when there is no copy at all.
+#
+# The OECD API (sdmx.oecd.org) sits behind Cloudflare, which turns away
+# requests that claim to be a browser but aren't ("Mozilla/5.0" on its own is
+# a well-known bot signature). OECD requests therefore say what they are, in
+# R's own User-Agent; the BEA still gets "Mozilla/5.0", which it needs.
 fetch_us <- function(url, dest, max_age_days = 7) {
-  if (!file.exists(dest) ||
-      difftime(Sys.time(), file.mtime(dest), units = "days") > max_age_days) {
-    message("Downloading ", basename(dest))
-    utils::download.file(url, dest, mode = "wb", quiet = TRUE,
-                         headers = c(`User-Agent` = "Mozilla/5.0"))
+  if (file.exists(dest) &&
+      difftime(Sys.time(), file.mtime(dest), units = "days") <= max_age_days) return(dest)
+  message("Downloading ", basename(dest))
+  ua  <- if (grepl("oecd\\.org", url)) paste0("R/", getRversion(), " (CSIS Australia Chair dashboard)") else "Mozilla/5.0"
+  tmp <- tempfile(fileext = paste0(".", tools::file_ext(dest)))
+  ok  <- tryCatch({
+    utils::download.file(url, tmp, mode = "wb", quiet = TRUE, headers = c(`User-Agent` = ua)) == 0 &&
+      file.size(tmp) > 0 &&
+      !grepl("<html", readChar(tmp, min(2000, file.size(tmp)), useBytes = TRUE), ignore.case = TRUE)
+  }, error = function(e) { message("  ", conditionMessage(e)); FALSE }, warning = function(w) { message("  ", conditionMessage(w)); FALSE })
+  if (isTRUE(ok)) {
+    file.copy(tmp, dest, overwrite = TRUE)
+  } else if (file.exists(dest)) {
+    warning("Couldn't download ", basename(dest), "; using the copy saved ",
+            format(file.mtime(dest), "%e %B %Y"), call. = FALSE)
+  } else {
+    stop("Couldn't download ", basename(dest), " and there is no saved copy in Economy/", dest,
+         ".\nOpen this link in a web browser and save the file there:\n", url, call. = FALSE)
   }
+  unlink(tmp)
   dest
 }
 

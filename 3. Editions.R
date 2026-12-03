@@ -13,9 +13,12 @@
 #   - '1. Refresh all data.R' calls archive_previous_edition() before it
 #     refreshes anything. If the published dashboard belongs to an earlier
 #     edition than today's, a copy of it is filed in editions/ (e.g.
-#     editions/2026-09-02.html) and listed in editions/editions.json.
-#   - The Edition menu in the dashboard's top bar reads editions.json, so
-#     older editions (and the dashboard itself) always see the full list.
+#     editions/2026-09-02.html, with its trade charts in editions/2026-09-02/)
+#     and listed in editions/editions.json.
+#   - The Edition menu in the dashboard's top bar and the Past Editions list on
+#     the Methodology page read editions.json, so older editions (and the
+#     dashboard itself) always see the full list.
+#   - '4. Render and publish.R' copies editions/ into docs/ with the dashboard.
 #
 # Size: each edition is a full copy of the dashboard (about 80 MB). GitHub
 # Pages sites are limited to 1 GB, so about ten editions fit alongside the
@@ -77,9 +80,26 @@ archive_previous_edition <- function(today = Sys.Date()) {
   dest <- file.path(EDITIONS_DIR, paste0(live_id, ".html"))
   if (!file.exists(dest)) {
     archived <- sub('data-archived="false"', 'data-archived="true"', stamp, fixed = TRUE)
-    html <- sub(stamp, archived, html, fixed = TRUE, useBytes = TRUE)
+    html <- gsub(stamp, archived, html, fixed = TRUE, useBytes = TRUE)
+    # The Trade in Goods and Trade in Services charts are not embedded in the
+    # HTML: each <img> names its file in data-png="Trade/...". Those files are
+    # redrawn by the next refresh, so the edition keeps its own copies in
+    # editions/<id>/Trade/ and its HTML points there.
+    pngs <- unique(sub('data-png="', "", regmatches(html, gregexpr('data-png="Trade/[^"]+', html, useBytes = TRUE))[[1]], fixed = TRUE))
+    if (length(pngs)) {
+      root <- Sys.getenv("DASHBOARD_DIR")
+      # Prefer the copies GitHub Pages serves (docs/), which match the published dashboard
+      src <- ifelse(file.exists(file.path(root, "docs", pngs)), file.path(root, "docs", pngs), file.path(root, pngs))
+      dir.create(file.path(EDITIONS_DIR, live_id, "Trade"), recursive = TRUE, showWarnings = FALSE)
+      ok <- file.copy(src, file.path(EDITIONS_DIR, live_id, pngs), overwrite = FALSE, copy.date = TRUE)
+      if (any(!file.exists(src))) warning("Editions: ", sum(!file.exists(src)), " trade chart(s) not found for the ", live_id, " edition")
+      html <- gsub('data-png="Trade/', paste0('data-png="', live_id, '/Trade/'), html, fixed = TRUE, useBytes = TRUE)
+    }
+    # Past Editions links point into editions/; the edition itself lives there
+    html <- gsub('href="editions/', 'href="', html, fixed = TRUE, useBytes = TRUE)
     writeChar(html, dest, eos = NULL, useBytes = TRUE)
-    message("Editions: filed the ", live_id, " edition as editions/", basename(dest))
+    message("Editions: filed the ", live_id, " edition as editions/", basename(dest),
+            if (length(pngs)) paste0(" (with ", length(pngs), " trade charts in editions/", live_id, "/Trade/)"))
   }
   m <- read_manifest()
   if (!live_id %in% vapply(m, `[[`, "", "id")) {
