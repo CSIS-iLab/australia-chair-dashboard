@@ -35,6 +35,15 @@ safely_num <- function(expr) tryCatch(expr, error = function(e) NULL)
 if (Sys.getenv("DASHBOARD_DIR") == "") Sys.setenv(DASHBOARD_DIR = normalizePath(getwd(), winslash = "/"))
 source("3. Editions.R")
 edition <- edition_for()
+# Past Editions list (Methodology page): every edition in editions/editions.json
+past_editions_html <- local({
+  m <- safely_num(read_manifest())
+  m <- Filter(function(ed) ed$id < edition$id, m)
+  if (!length(m)) return('<p>Earlier quarterly editions will be listed here.</p>')
+  paste0('<p>Each quarter&rsquo;s dashboard is kept as it was published. Charts and figures in an earlier edition are not updated.</p><ul>',
+         paste0('<li><a href="editions/', vapply(m, `[[`, "", "file"), '">', vapply(m, `[[`, "", "label"),
+                ' edition</a> (data to ', vapply(m, `[[`, "", "data_to"), ')</li>', collapse = ""), '</ul>')
+})
 next_rel <- safely_num({
   rel <- read.csv("editions/release_dates.csv", stringsAsFactors = FALSE)
   rel <- rel[as.Date(rel$release_date) > Sys.Date(), ]
@@ -1148,10 +1157,8 @@ cat(paste0(
   '<p class="ov-cite">CSIS Australia Chair, <em>U.S.-Australia Economic Dashboard</em>, ', edition_stamp(edition), ', ',
   'Center for Strategic and International Studies, https://csis-ilab.github.io/australia-chair-dashboard/ (accessed [date]).</p>',
 
-  # Past editions: placeholder links until the quarterly archive is built
-  '<h3>Past Editions</h3>',
-  '<p>Earlier quarterly editions will be archived here.</p><ul>',
-  '<li><a href="#">September 2026 edition</a> (link to come)</li></ul>',
+  # Past editions: one link per edition filed in editions/ ('3. Editions.R')
+  '<h3>Past Editions</h3>', past_editions_html,
 
   '<h3>Contact</h3>',
   '<p>The dashboard is produced by the <a href="https://www.csis.org/programs/australia-chair" target="_blank" rel="noopener">',

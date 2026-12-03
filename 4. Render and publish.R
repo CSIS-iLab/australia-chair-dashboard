@@ -33,7 +33,9 @@ Sys.setenv(DASHBOARD_DIR = normalizePath(DASHBOARD_DIR, winslash = "/"))
 PUBLISH <- c(
   "2. Australia Chair Tool.html",   # the dashboard (rendered below)
   "index.html",                     # short-link page that opens the dashboard
-  ".nojekyll"                       # tells GitHub Pages to serve files as they are
+  ".nojekyll",                      # tells GitHub Pages to serve files as they are
+  "editions"                        # earlier quarterly editions ('3. Editions.R'): the Edition
+                                    # menu and Past Editions list link to these
 )
 
 # Folders kept in step with docs/: every file in `from` whose name matches
