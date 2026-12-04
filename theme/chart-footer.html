@@ -15,6 +15,7 @@
     var card = img.closest(".card");
     if (!card || card.querySelector(":scope > .chart-quote")) return;
     var file = (img.getAttribute("data-csv-name") || "chart").replace(/(_data)?\.csv$/, "");
+    img.dataset.title = img.getAttribute("title");   // kept for "Add to report" (the hover script removes title)
 
     var bar = document.createElement("div");
     bar.className = "chart-quote";

@@ -265,6 +265,148 @@
     });
   })();
 
+  // ---- 1e. Left-hand navigation, one chart at a time (Dec 2026 trial) ---------
+  // On the pages listed, the tabbed cards' tabs become one list down the left
+  // (grouped by card title) and only the chosen chart shows, full width.
+  // Annual / Quarterly toggles inside a chart still work. Trial on Economic
+  // Indicators; add other page ids to LEFTNAV_PAGES to use it elsewhere.
+  var LEFTNAV_PAGES = ["economic-indicators"];
+  LEFTNAV_PAGES.forEach(function (id) {
+    var page = document.getElementById(id);
+    var grid = page && page.querySelector(":scope > .bslib-grid");
+    var cards = grid ? [].slice.call(grid.querySelectorAll(":scope > .card.tabset")) : [];
+    if (!cards.length) return;
+    var nav = document.createElement("nav");
+    nav.className = "leftnav"; nav.setAttribute("aria-label", "Charts on this page");
+    var items = [];
+    cards.forEach(function (card) {
+      var head = card.querySelector(".card-title");
+      var h = document.createElement("div");
+      h.className = "leftnav-group"; h.textContent = head ? head.textContent.trim() : "";
+      nav.appendChild(h);
+      card.querySelectorAll(".card-header .nav-tabs .nav-link").forEach(function (tab) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "leftnav-item"; b.textContent = tab.textContent.trim();
+        b.addEventListener("click", function () { choose(card, tab, b); });
+        nav.appendChild(b);
+        items.push({ card: card, tab: tab, btn: b });
+      });
+    });
+    function choose(card, tab, btn) {
+      cards.forEach(function (c) { c.classList.toggle("leftnav-off", c !== card); });
+      if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click();
+      items.forEach(function (it) { it.btn.classList.toggle("active", it.btn === btn); it.btn.setAttribute("aria-current", it.btn === btn ? "true" : "false"); });
+      window.dispatchEvent(new Event("resize"));
+    }
+    grid.prepend(nav);
+    grid.classList.add("leftnav-host");
+    page.classList.add("leftnav-page");
+    // Start on the tab that was showing in the first card
+    var first = items.filter(function (it) { return it.card === cards[0] && it.tab.classList.contains("active"); })[0] || items[0];
+    choose(first.card, first.tab, first.btn);
+  });
+
+  // ---- 1f. Year menu on "latest year" charts (Dec 2026 trial) ----------------
+  // Charts with earlier years drawn by '1b. Economy.R' (listed in the page's
+  // #year-versions data) get a Year menu above them, set to the latest year.
+  // Choosing a year swaps the picture (A$ and US$), the hover values, the CSV
+  // download and the "Data to" line; the latest year puts the originals back.
+  (function () {
+    var el = document.getElementById("year-versions");
+    if (!el) return;
+    var all; try { all = JSON.parse(el.textContent); } catch (e) { return; }
+    Object.keys(all).forEach(function (chart) {
+      var v = all[chart];
+      var img = document.querySelector('img[data-csv-name="' + chart + '_data.csv"]');
+      if (!img || !v.years || v.years.length < 2) return;
+      var orig = null;
+      var wrap = document.createElement("div");
+      wrap.className = "year-pick";
+      var id = "yp-" + chart;
+      wrap.innerHTML = '<label for="' + id + '">Year</label><select id="' + id + '">' +
+        v.years.map(function (y) { return '<option value="' + y + '">' + y + (y === v.latest ? " (latest)" : "") + '</option>'; }).join("") +
+        '</select>';
+      var host = img.closest(".card-body") || img.parentElement;
+      host.prepend(wrap);
+      var getText = function (url) {                 // hover maps and CSVs are fetched when a year is picked
+        return url ? fetch(url).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }) : Promise.resolve(null);
+      };
+      wrap.querySelector("select").addEventListener("change", function () {
+        var y = +this.value;
+        if (!orig) orig = { aud: img.dataset.aud || img.getAttribute("src"), usd: img.dataset.usd, hover: img.dataset.hover,
+                            hover_usd: img.dataset.hoverUsd, csv: img.dataset.csv, period: img.dataset.period, local: true };
+        var f = y === v.latest ? orig : v.files[String(y)];
+        if (!f) return;
+        img.dataset.aud = f.aud;
+        if (f.usd) img.dataset.usd = f.usd;
+        img.dataset.period = f.period;
+        var usdOn = document.documentElement.getAttribute("data-currency") === "USD" && img.dataset.usd;
+        img.setAttribute("src", usdOn ? img.dataset.usd : img.dataset.aud);
+        var card = img.closest(".card");
+        var dt = card && card.querySelector(":scope > .chart-quote span");
+        if (dt && /^Data to /.test(dt.textContent)) dt.textContent = "Data to " + img.dataset.period;
+        var setHover = function (h, hu, csv) {
+          if (h) img.dataset.hover = h; else delete img.dataset.hover;
+          if (hu) img.dataset.hoverUsd = hu; else delete img.dataset.hoverUsd;
+          if (csv) img.dataset.csv = csv;
+          delete img._spots; delete img._spotsUsd;
+        };
+        if (f.local) { setHover(f.hover, f.hover_usd, f.csv); return; }
+        // Earlier years: the CSV download links to the published file; hover maps are fetched
+        setHover(null, null, f.csv);
+        Promise.all([getText(f.hover), getText(f.hover_usd)]).then(function (t) {
+          if (img.dataset.period === f.period) setHover(t[0], t[1], f.csv);
+        });
+      });
+    });
+  })();
+
+  // ---- 1g. Home page buttons as a carousel, three at a time (Dec 2026) --------
+  (function () {
+    var car = document.querySelector(".ov-carousel");
+    if (!car) return;
+    var track = car.querySelector(".ov-car-track");
+    var tiles = [].slice.call(track.children);
+    var dots = car.querySelector(".ov-car-dots");
+    var most = +car.dataset.per || 3;               // a carousel can ask for fewer at a time (data-per)
+    var per = function () { return Math.min(most, window.innerWidth < 640 ? 1 : window.innerWidth < 1000 ? 2 : 3); };
+    var page = 0, timer = null;
+    var pages = function () { return Math.ceil(tiles.length / per()); };
+    function draw() {
+      var n = pages(); page = (page + n) % n;
+      car.style.setProperty("--per", per());
+      track.style.transform = "translateX(" + (-100 * page) + "%)";
+      tiles.forEach(function (t, i) {
+        var on = Math.floor(i / per()) === page;
+        t.setAttribute("aria-hidden", on ? "false" : "true"); t.tabIndex = on ? 0 : -1;
+      });
+      if (dots.children.length !== n) {
+        dots.innerHTML = "";
+        for (var i = 0; i < n; i++) {
+          var d = document.createElement("button");
+          d.type = "button"; d.className = "ov-car-dot"; d.setAttribute("role", "tab");
+          d.setAttribute("aria-label", "Pages " + (i * per() + 1) + " to " + Math.min(tiles.length, (i + 1) * per()));
+          (function (k) { d.addEventListener("click", function () { page = k; draw(); restart(); }); })(i);
+          dots.appendChild(d);
+        }
+      }
+      [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i === page); d.setAttribute("aria-selected", i === page); });
+    }
+    function restart() {
+      clearInterval(timer);
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = setInterval(function () { page++; draw(); }, 6000);
+    }
+    car.querySelector(".ov-car-prev").addEventListener("click", function () { page--; draw(); restart(); });
+    car.querySelector(".ov-car-next").addEventListener("click", function () { page++; draw(); restart(); });
+    car.addEventListener("mouseenter", function () { clearInterval(timer); });
+    car.addEventListener("mouseleave", restart);
+    car.addEventListener("focusin", function () { clearInterval(timer); });
+    car.addEventListener("focusout", restart);
+    window.addEventListener("resize", draw);
+    draw(); restart();
+  })();
+
   // ---- 1c. Critical minerals: the filters are for the map only -------------
   // The page's sidebar (end-use family, lifecycle stage) filters the map, so
   // it is hidden, and the charts take the full width, on the other tabs.
@@ -360,7 +502,7 @@
           '" href="' + base + ed.file + '">' + ed.label + ' <small>data to ' + ed.data_to + '</small></a></li>';
       });
       wrap.innerHTML = '<button class="edition-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" ' +
-        'aria-expanded="false" title="Earlier quarterly editions of the dashboard">Edition: ' +
+        'aria-expanded="false" title="Earlier quarterly editions of the dashboard"><span class="ed-word">Edition: </span>' +
         (archived ? stamp.dataset.label : "Latest") + '</button><ul class="dropdown-menu">' + items + "</ul>";
       box.after(wrap);
     })

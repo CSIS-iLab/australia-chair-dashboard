@@ -857,7 +857,7 @@ make_states <- function(cur) {
   scale_fill_manual(values = c(`TRUE`  = csis_colours[["navy"]],
                                `FALSE` = "#E8A9AB"), guide = "none") +   # US states: light red
   scale_x_continuous(labels = label_number(prefix = sym, suffix = "tn", accuracy = 1),
-                     expand = expansion(mult = c(0, 0.04))) +
+                     expand = expansion(mult = c(0, 0.07))) +
   labs(title = "GDP of Australia and U.S. states",
        subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia in blue, the 15 largest U.S. states in red."),
        x = NULL, y = NULL,
@@ -1027,6 +1027,121 @@ GDP per person: World Bank WDI (GDP per capita, PPP, current international $).")
     plot_annotation(title = "Largest OECD economies", theme = theme_csis())
 }
 save_both(make_oecd_both, "oecd_comparison.png", save_plot, width = 8, height = 11, dpi = 200)   # tall, small text
+
+# Earlier years of the "Economy in Latest Year" charts (Dec 2026 trial) --------
+# For the dashboard's year menu: each of the four charts is drawn again for
+# every earlier year from YEAR_FROM that has complete data, as
+# <chart>_<year>.png (and its US$ twin, data CSV and hover map). The charts
+# above stay the latest year, which the dashboard shows first. The page reads
+# the list of years from Economy/year_versions.csv.
+YEAR_FROM <- 2015
+year_rows <- list()
+with_vars <- function(f, vars) {                 # run a chart-drawing function with its year's data
+  e <- list2env(vars, parent = environment(f)); environment(f) <- e; f
+}
+
+# GDP of Australia and U.S. states
+for (y in sort(unique(state_gdp$year))) {
+  if (y < YEAR_FROM || y >= states_yr || !length(au_gdp_usd_tn(y))) next
+  av <- au_gdp_usd_tn(y)
+  cb <- state_gdp |> filter(year == y) |> transmute(name = state, value = gdp / 1e6, is_au = FALSE) |>
+    bind_rows(data.frame(name = "Australia", value = av, is_au = TRUE)) |>
+    arrange(desc(value)) |> mutate(rank = row_number())
+  sp <- cb |> filter(rank <= 15 | is_au) |> arrange(value) |> mutate(name = factor(name, levels = name))
+  mk <- with_vars(make_states, list(states_yr = y, au_yr = y, states_plot = sp))
+  file <- sprintf("au_vs_us_states_%d.png", y)
+  save_both(mk, file, save_plot, width = 8, height = 6)
+  for (cur in c("AUD", "USD")) {
+    f <- if (cur == "USD") usd_file(file) else file
+    write_hover(mk(cur), f, width = 8, height = 6, dpi = DPI,
+                spots = hbar_spots(function(cat, series, v)
+                  sprintf("<b>%s</b><br>GDP %d: %s%.2ftn", tools::toTitleCase(tolower(cat)), y, cur_sym[[cur]], v)))
+  }
+  year_rows[[length(year_rows) + 1]] <- data.frame(chart = "au_vs_us_states", year = y)
+}
+
+# Aggregate GDP and GDP per person
+wb_all <- wb |> filter(!is.na(pcap_ppp)) |> count(year) |> filter(n == 2) |> pull(year)
+for (y in wb_all) {
+  if (y < YEAR_FROM || y >= size_yr || !length(au_gdp_usd_tn(y)) || !any(us_gdp_cy$year == y)) next
+  sz <- wb |> filter(year == y) |>
+    mutate(gdp_usd = 1e12 * if_else(country == "Australia", au_gdp_usd_tn(y), us_gdp_cy$usd_tn[us_gdp_cy$year == y]))
+  if (nrow(sz) != 2) next
+  mk <- with_vars(make_size, list(size_yr = y, size = sz))
+  save_both(mk, sprintf("au_us_size_%d.png", y), save_plot, width = 10, height = 3.8)
+  year_rows[[length(year_rows) + 1]] <- data.frame(chart = "au_us_size", year = y)
+}
+
+# Largest OECD economies (nominal GDP and GDP per person)
+wb_oecd_y <- WDI(country = "all", indicator = c(gdp_usd = "NY.GDP.MKTP.CD"), start = YEAR_FROM, end = oecd_yr, extra = FALSE) |>
+  filter(iso2c %in% names(oecd_members), !is.na(gdp_usd)) |>
+  transmute(code = iso2c, country = unname(oecd_members[iso2c]), year = as.integer(year), gdp_usd = as.numeric(gdp_usd)) |>
+  distinct(code, year, .keep_all = TRUE)
+wb_pc_y <- WDI(country = names(oecd_members), indicator = c(pc_ppp = "NY.GDP.PCAP.PP.CD"), start = YEAR_FROM, end = pc_oecd_yr, extra = FALSE) |>
+  filter(iso2c %in% names(oecd_members), !is.na(pc_ppp)) |>
+  transmute(code = iso2c, country = unname(oecd_members[iso2c]), year = as.integer(year), pc_ppp = as.numeric(pc_ppp)) |>
+  distinct(code, year, .keep_all = TRUE)
+pc_plot_for <- function(rp, yr) {
+  rp |>
+    filter(rank <= 15 | who != "other") |> arrange(pc_ppp) |>
+    mutate(country_label = factor(paste0(rank, ". ", country), levels = paste0(rank, ". ", country))) |>
+    ggplot(aes(pc_ppp / 1000, country_label, fill = who)) +
+    geom_col(width = 0.72) +
+    geom_text(data = ~ filter(.x, who != "other"), aes(label = paste0("$", number(pc_ppp / 1000, accuracy = 0.1), "k")),
+              hjust = -0.15, size = 3.1, family = "source_sans", colour = csis_colours[["grey"]]) +
+    scale_fill_manual(values = c(au = csis_colours[["navy"]], us = csis_colours[["red"]], other = csis_colours[["ltgrey"]]), guide = "none") +
+    scale_x_continuous(labels = label_dollar(suffix = "k", accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
+    labs(title = "Largest OECD economies by GDP per person",
+         subtitle = paste0("Current international $ at purchasing power parity, ", yr, ". Ranking is among all 38 OECD members."),
+         x = NULL, y = NULL, caption = "Source: World Bank World Development Indicators (GDP per capita, PPP, current international $).") +
+    theme_csis() + theme_bars
+}
+for (y in YEAR_FROM:(oecd_yr - 1)) {
+  g <- wb_oecd_y |> filter(year == y); p <- wb_pc_y |> filter(year == y)
+  if (nrow(g) != length(oecd_members) || nrow(p) != length(oecd_members)) next
+  if (length(au_gdp_usd_tn(y))) g$gdp_usd[g$code == "AU"] <- 1e12 * au_gdp_usd_tn(y)
+  rk <- g |> arrange(desc(gdp_usd)) |>
+    mutate(rank = row_number(), is_au = country == "Australia",
+           who = case_when(is_au ~ "au", country == "United States" ~ "us", TRUE ~ "other"))
+  op <- rk |> filter(rank <= 15 | is_au) |> arrange(gdp_usd) |>
+    mutate(country_label = factor(paste0(rank, ". ", country), levels = paste0(rank, ". ", country)))
+  rp <- p |> arrange(desc(pc_ppp)) |>
+    mutate(rank = row_number(), who = case_when(country == "Australia" ~ "au", country == "United States" ~ "us", TRUE ~ "other"))
+  mk_rank <- with_vars(make_oecd_rank, list(oecd_yr = y, oecd_plot = op))
+  mk <- with_vars(make_oecd_both, list(make_oecd_rank = mk_rank, p_oecd_pc = pc_plot_for(rp, y)))
+  save_both(mk, sprintf("oecd_comparison_%d.png", y), save_plot, width = 8, height = 11, dpi = 200)
+  year_rows[[length(year_rows) + 1]] <- data.frame(chart = "oecd_comparison", year = y)
+}
+
+# Industry shares of the economy
+ind_years <- va |>
+  filter(activity %in% c("A", "B", "C", "D", "F", "G", "G47", "L", "L68A", "O", "P", "Q", "S")) |>
+  count(country, year) |> filter(n == 13) |> count(year) |> filter(n == 2) |> pull(year)
+for (y in ind_years) {
+  if (y < YEAR_FROM || y >= ind_yr) next
+  sh <- va |> filter(year == y) |> group_by(country) |>
+    group_modify(function(d, k) tibble(group = IND_GROUPS$group,
+                                       value = vapply(IND_GROUPS$parts, function(p) group_value(d, p), numeric(1)))) |>
+    mutate(share = 100 * value / sum(value)) |> ungroup()
+  if (any(sh$value < 0) || nrow(sh) != 38) next
+  lab <- sprintf("%d-%02d", y, (y + 1) %% 100)
+  p <- p_ind %+% (sh |> mutate(group = factor(group, levels = ind_order),
+                               country = factor(country, levels = c("United States", "Australia")))) +
+    labs(subtitle = sprintf("Share of value added, %d", y),
+         caption = sub("Australia: financial year [0-9]{4}-[0-9]{2}; United States: calendar [0-9]{4}\\.",
+                       sprintf("Australia: financial year %s; United States: calendar %d.", lab, y), p_ind$labels$caption))
+  save_plot(p, sprintf("industry_shares_au_us_%d.png", y), width = 8.5, height = 8)
+  year_rows[[length(year_rows) + 1]] <- data.frame(chart = "industry_shares_au_us", year = y)
+}
+
+# The latest year of each, then every earlier year drawn above
+yv <- rbind(data.frame(chart = c("au_vs_us_states", "au_us_size", "oecd_comparison", "industry_shares_au_us"),
+                       year = c(states_yr, size_yr, max(oecd_yr, pc_oecd_yr), ind_yr), latest = TRUE),
+            if (length(year_rows)) cbind(do.call(rbind, year_rows), latest = FALSE))
+readr::write_csv(yv[order(yv$chart, -yv$year), ], "year_versions.csv")
+message("Year versions: ", paste(sprintf("%s %d-%d", unique(yv$chart),
+                                         tapply(yv$year, yv$chart, min)[unique(yv$chart)],
+                                         tapply(yv$year, yv$chart, max)[unique(yv$chart)]), collapse = "; "))
 
 # Takeaways under each chart ---------------------------------------------
 

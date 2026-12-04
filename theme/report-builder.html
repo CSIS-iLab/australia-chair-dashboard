@@ -1,0 +1,132 @@
+<!-- Build your own report (Dec 2026): "Add to report" under every chart, a
+     "My report" panel to order the charts and name the report, and "Print /
+     Save as PDF", which prints the chosen charts (in the currency showing)
+     with a cover page, one or two to a sheet. The choice is remembered in
+     this browser (localStorage) until it is cleared. Styles are in
+     theme/csis-redesign.scss ("Build your own report"). -->
+<script>
+(function () {
+  var KEY = "csis-au-tool-report";
+  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || { items: [], title: "", per: 1 }; } catch (e) { return { items: [], title: "", per: 1 }; } };
+  var state = load();
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  var esc = function (t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  // Every chart: its key, title, dashboard page and image
+  var charts = {};
+  var pageName = function (el) {
+    var page = el.closest(".dashboard-page");
+    var link = page && page.id && document.querySelector('.navbar a[href="#' + page.id + '"]');
+    return link ? (link.querySelector(".nav-link-text") || link).textContent.trim() : "";
+  };
+  document.querySelectorAll(".card-body img[data-title]").forEach(function (img) {
+    if (img.closest(".ov-card")) return;
+    var key = (img.getAttribute("data-csv-name") || img.dataset.title).replace(/(_data)?\.csv$/, "");
+    if (charts[key]) return;
+    charts[key] = { img: img, title: img.dataset.title, page: pageName(img) };
+    var card = img.closest(".card");
+    var bar = card && card.querySelector(":scope > .chart-quote");
+    if (!bar) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "rb-add"; b.dataset.key = key;
+    bar.insertAdjacentHTML("beforeend", '<span class="sep" aria-hidden="true">&middot;</span>');
+    bar.appendChild(b);
+  });
+  state.items = state.items.filter(function (k) { return charts[k]; });   // drop charts no longer on the dashboard
+
+  // Floating "My report" button and panel
+  var fab = document.createElement("button");
+  fab.type = "button"; fab.className = "rb-fab";
+  var panel = document.createElement("div");
+  panel.className = "rb-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "My report");
+  document.body.appendChild(fab); document.body.appendChild(panel);
+
+  function render() {
+    document.querySelectorAll(".rb-add").forEach(function (b) {
+      var on = state.items.indexOf(b.dataset.key) >= 0;
+      b.classList.toggle("on", on);
+      b.textContent = on ? "✓ In report" : "+ Add to report";
+    });
+    var n = state.items.length;
+    fab.textContent = "My report (" + n + ")";
+    fab.hidden = n === 0 && panel.hidden;
+    var list = state.items.map(function (k, i) {
+      var c = charts[k];
+      return '<li><span class="rb-n">' + (i + 1) + '</span><span class="rb-t"><b>' + esc(c.title) + '</b><small>' + esc(c.page) + '</small></span>' +
+        '<span class="rb-btns"><button type="button" data-mv="-1" data-i="' + i + '" title="Move up" aria-label="Move up">&#8593;</button>' +
+        '<button type="button" data-mv="1" data-i="' + i + '" title="Move down" aria-label="Move down">&#8595;</button>' +
+        '<button type="button" data-rm="' + i + '" title="Remove" aria-label="Remove">&#10005;</button></span></li>';
+    }).join("");
+    panel.innerHTML =
+      '<div class="rb-head"><b>My report</b><button type="button" class="rb-close" aria-label="Close">&#10005;</button></div>' +
+      '<label class="rb-lab">Report title<input type="text" class="rb-title" placeholder="U.S.-Australia Economic Dashboard: selected charts" value="' + esc(state.title) + '"></label>' +
+      (n ? '<ol class="rb-list">' + list + '</ol>' : '<p class="rb-empty">No charts yet. Use &ldquo;+ Add to report&rdquo; under any chart.</p>') +
+      '<div class="rb-opts">Charts per page: <label><input type="radio" name="rb-per" value="1"' + (state.per === 2 ? "" : " checked") + '> One</label>' +
+      '<label><input type="radio" name="rb-per" value="2"' + (state.per === 2 ? " checked" : "") + '> Two</label></div>' +
+      '<div class="rb-actions"><button type="button" class="rb-print"' + (n ? "" : " disabled") + '>Print / Save as PDF</button>' +
+      '<button type="button" class="rb-clear"' + (n ? "" : " disabled") + '>Clear</button></div>' +
+      '<p class="rb-note">Charts print in the currency showing (A$ or US$). Choose &ldquo;Save as PDF&rdquo; in the print dialog to keep a file.</p>';
+  }
+
+  document.addEventListener("click", function (e) {
+    var add = e.target.closest(".rb-add");
+    if (add) {
+      var k = add.dataset.key, i = state.items.indexOf(k);
+      if (i >= 0) state.items.splice(i, 1); else state.items.push(k);
+      save(); render(); return;
+    }
+    if (e.target === fab) { panel.hidden = !panel.hidden; render(); return; }
+    if (!panel.contains(e.target)) return;
+    var t = e.target;
+    if (t.closest(".rb-close")) { panel.hidden = true; render(); return; }
+    if (t.dataset.mv) {
+      var a = +t.dataset.i, b = a + +t.dataset.mv;
+      if (b >= 0 && b < state.items.length) { var x = state.items[a]; state.items[a] = state.items[b]; state.items[b] = x; save(); render(); }
+      return;
+    }
+    if (t.dataset.rm) { state.items.splice(+t.dataset.rm, 1); save(); render(); return; }
+    if (t.closest(".rb-clear")) { if (confirm("Remove all charts from your report?")) { state.items = []; save(); render(); } return; }
+    if (t.closest(".rb-print")) printReport();
+  });
+  panel.addEventListener("input", function (e) {
+    if (e.target.classList.contains("rb-title")) { state.title = e.target.value; save(); }
+  });
+  panel.addEventListener("change", function (e) {
+    if (e.target.name === "rb-per") { state.per = +e.target.value; save(); }
+  });
+
+  // The printout: a cover, then the charts in the order chosen
+  var sheet = null;
+  function printReport() {
+    if (!state.items.length) return;
+    if (sheet) sheet.remove();
+    sheet = document.createElement("div");
+    sheet.id = "rb-print";
+    var when = new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+    var cur = document.documentElement.getAttribute("data-currency") === "AUD" ? "A$" : "US$";
+    var html = '<section class="rb-cover"><div class="rb-kicker">CSIS Australia Chair &middot; U.S.-Australia Economic Dashboard</div>' +
+      '<h1>' + esc(state.title || "U.S.-Australia Economic Dashboard: selected charts") + '</h1>' +
+      '<p>' + state.items.length + ' chart' + (state.items.length > 1 ? "s" : "") + ' &middot; ' + cur + ' &middot; ' + when + '</p>' +
+      '<p class="rb-url">' + esc(location.href.split("#")[0]) + '</p></section>';
+    html += state.items.map(function (k, i) {
+      var c = charts[k], img = c.img;
+      var period = img.dataset.period ? "Data to " + img.dataset.period : "";
+      return '<figure class="rb-fig' + (state.per === 2 ? " rb-two" : "") + '"><div class="rb-page">' + esc(c.page) + '</div>' +
+        '<img src="' + img.currentSrc + '" alt="' + esc(c.title) + '"><figcaption>' + esc(period) + '</figcaption></figure>';
+    }).join("");
+    sheet.innerHTML = html;
+    document.body.appendChild(sheet);
+    document.documentElement.classList.add("print-report");
+    var imgs = [].slice.call(sheet.querySelectorAll("img"));
+    Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
+      .then(function () { window.print(); });
+  }
+  window.addEventListener("afterprint", function () {
+    if (!document.documentElement.classList.contains("print-report")) return;
+    document.documentElement.classList.remove("print-report");
+    if (sheet) { sheet.remove(); sheet = null; }
+  });
+
+  render();
+})();
+</script>

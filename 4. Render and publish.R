@@ -47,7 +47,10 @@ PUBLISH <- c(
 # each other's files.)
 MIRROR <- list(
   list(from = "Trade", pattern = "^goods_.*\\.png$", prune = "\\.png$"),                     # goods charts (Trade in Goods page)
-  list(from = "Trade", pattern = "^(credits|debits)_[0-9]{2}_.*\\.png$", prune = "\\.png$")  # services charts (Trade in Services page)
+  list(from = "Trade", pattern = "^(credits|debits)_[0-9]{2}_.*\\.png$", prune = "\\.png$"), # services charts (Trade in Services page)
+  # Earlier years of the latest-year charts, loaded when picked from the year menu ('1b. Economy.R', Dec 2026)
+  list(from = "Economy", pattern = "_20[0-9]{2}(_usd)?(\\.png|_hover\\.json|_data\\.csv)$|^year_versions\\.csv$",
+       prune = "_20[0-9]{2}(_usd)?(\\.png|_hover\\.json|_data\\.csv)$")
 )
 
 # Chart compression, done in place just before rendering, so both the HTML and
@@ -98,7 +101,9 @@ find_quarto <- function() {
 # again only once a chart script has rewritten it.
 find_tool <- function(tool, winget_glob) {
   if (file.exists(tool)) return(normalizePath(tool, winslash = "/"))
-  for (p in file.path(c("/opt/homebrew/bin", "/usr/local/bin"), basename(tool)))   # Mac (Homebrew)
+  # Mac: Homebrew, or the pngquant.org download unpacked into ~/Applications/<tool>/ (no admin needed)
+  nm <- sub("\\.exe$", "", basename(tool))
+  for (p in c(file.path(c("/opt/homebrew/bin", "/usr/local/bin"), nm), path.expand(file.path("~/Applications", nm, nm))))
     if (file.exists(p)) return(p)
   hit <- Sys.which(tool)
   if (nzchar(hit)) return(unname(hit))

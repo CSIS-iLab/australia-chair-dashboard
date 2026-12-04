@@ -10,6 +10,7 @@
 !/theme/navigation.html
 !/theme/page-guides.html
 !/theme/chart-footer.html
+!/theme/report-builder.html
 !/theme/currency-early.html
 !/editions/*.html
 !/docs/*.html
@@ -69,6 +70,10 @@ Critical minerals/**
 !Economy/productivity_both_au_us.png
 !Economy/productivity_both_au_us_zoom.png
 !Economy/*_izoom.png
+# Earlier years of the latest-year charts, for the year menu ('1b. Economy.R', Dec 2026)
+!Economy/*_20[0-9][0-9].png
+!Economy/*_20[0-9][0-9]_usd.png
+!Economy/year_versions.csv
 !Investment/iip_levels_latest.png
 !Investment/iip_by_type_latest.png
 !Investment/iip_direct_by_industry_latest.png
