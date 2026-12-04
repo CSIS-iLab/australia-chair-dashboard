@@ -645,10 +645,6 @@ if (length(svc_files) == 0) {
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-### By Industry
-
-![](<Investment/iip_direct_by_industry_latest.png>){title="Direct Investment by Industry"}
-
 ## Column {width="50%"}
 
 ::: {.card title="U.S.-Australia Direct Investment Flows, by Quarter"}
@@ -683,53 +679,53 @@ if (length(svc_files) == 0) {
 
 ## Column {.tabset width="50%" title="U.S. Intellectual Property in Australia"}
 
-### Patents
+### Patents: Applications
 
 ![](Patents/us_applicants_count.png){title="Patent Applications in Australia with a U.S. Applicant"}
 
-### U.S. Share of Patents
+### Patents: U.S. Share
 
 ![](Patents/us_applicants_share.png){title="U.S. Share of Patent Applications in Australia"}
 
-### Patents by Sector
+### Patents: By Sector
 
 ![](Patents/us_by_sector_trend.png){title="Patent Applications in Australia with a U.S. Applicant, by Technology Sector"}
 
-### Patents by Field
+### Patents: By Field
 
 ![](Patents/us_share_by_field.png){title="U.S. Share of Patent Applications in Australia, by Field"}
 
-### Trademarks
+### Trademarks: Applications
 
 ![](Patents/us_applicants_tm_count.png){title="Trademark Applications in Australia with a U.S. Applicant"}
 
-### U.S. Share of Trademarks
+### Trademarks: U.S. Share
 
 ![](Patents/us_applicants_tm_share.png){title="U.S. Share of Trademark Applications in Australia"}
 
-### Trademarks by Sector
+### Trademarks: By Sector
 
 ![](Patents/tm_us_by_sector_trend.png){title="Trademark Applications in Australia with a U.S. Applicant, by Sector"}
 
-### Trademarks by Class
+### Trademarks: By Class
 
 ![](Patents/tm_us_share_by_class.png){title="U.S. Share of Trademark Applications in Australia, by Class"}
 
 ## Column {.tabset width="50%" title="Joint U.S.-Australian Filings"}
 
-### Patents over Time
+### Patents: Over Time
 
 ![](Patents/us_au_coapplied_trend.png){title="Joint U.S.-Australian Patent Applications in Australia over Time"}
 
-### Patents by Field
+### Patents: By Field
 
 ![](Patents/us_au_coapplied_fields.png){title="Joint U.S.-Australian Patent Applications in Australia, by Field"}
 
-### Trademarks over Time
+### Trademarks: Over Time
 
 ![](Patents/tm_us_au_coapplied_trend.png){title="Joint U.S.-Australian Trademark Applications in Australia over Time"}
 
-### Trademarks by Class
+### Trademarks: By Class
 
 ![](Patents/tm_us_au_coapplied_classes.png){title="Joint U.S.-Australian Trademark Applications in Australia, by Class"}
 
@@ -1106,15 +1102,15 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ## Column {.tabset width="50%" title="Australians in the United States"}
 
-### Skilled Visas
+### Skilled Visas: Visas Issued
 
 ![](Migration/e3_visas_australians.png){title="Skilled Professional E-3 Visas Issued to Australians"}
 
-### Skilled Visas over Time
+### Skilled Visas: Over Time
 
 ![](Migration/e3_jobs_trend.png){title="Skilled Professional Jobs Certified for Australians, over Time"}
 
-### Skilled Visas by Employer/City
+### Skilled Visas: By Employer and City
 
 ![](Migration/e3_employers_cities.png){title="Skilled Professional Jobs Certified for Australians, by Employer and City"}
 

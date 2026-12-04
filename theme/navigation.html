@@ -308,9 +308,26 @@
       var h = document.createElement("div");
       h.className = "leftnav-group"; h.textContent = title(card);
       nav.appendChild(h);
-      tabs.forEach(function (tab) {
+      // Tabs named "Heading: Chart" (e.g. "Skilled Visas: Over Time") that share
+      // a heading with another tab in the card sit under that heading, by the
+      // short name (Dec 2026)
+      var split = [].map.call(tabs, function (tab) {
+        var m = tab.textContent.trim().match(/^(.+?):\s+(.+)$/);
+        return m ? { head: m[1], name: m[2] } : { head: null, name: tab.textContent.trim() };
+      });
+      var shared = function (h) { return h && split.filter(function (x) { return x.head === h; }).length > 1; };
+      var lastHead = null;
+      tabs.forEach(function (tab, i) {
+        var sub = shared(split[i].head) ? split[i].head : null;
+        if (sub && sub !== lastHead) {
+          var sh = document.createElement("div");
+          sh.className = "leftnav-sub"; sh.textContent = sub;
+          nav.appendChild(sh);
+        }
+        lastHead = sub;
         var b = document.createElement("button");
-        b.type = "button"; b.className = "leftnav-item"; b.textContent = tab.textContent.trim();
+        b.type = "button"; b.className = "leftnav-item" + (sub ? " leftnav-subitem" : "");
+        b.textContent = sub ? split[i].name : tab.textContent.trim();
         b.addEventListener("click", function () { choose(card, tab, b); });
         nav.appendChild(b);
         items.push({ card: card, tab: tab, btn: b });

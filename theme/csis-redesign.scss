@@ -707,13 +707,15 @@ $border-radius:           6px;
   padding: 7px 10px; font: inherit; font-size: 0.92rem; color: $navy; cursor: pointer; line-height: 1.25; }
 .leftnav-item:hover, .leftnav-item:focus-visible { background: #EEF2F8; }
 .leftnav-item.active { background: #E8EDF6; border-left-color: $gold; font-weight: 600; }
+.leftnav-sub { font-size: 0.86rem; font-weight: 700; color: $navy; margin: 6px 10px 2px; }      // "Skilled Visas" over its charts
+.leftnav-item.leftnav-subitem { padding-left: 22px; font-size: 0.88rem; }
 .leftnav-single { margin-top: 8px; }                                        // a card without tabs: one entry, set apart from the groups
 .leftnav-single + .leftnav-single { margin-top: 2px; }
 @media (max-width: 767.98px) {
   .quarto-dashboard .bslib-grid.leftnav-host { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
   .leftnav { grid-row: 1; flex-direction: row; flex-wrap: wrap; }
   .leftnav-host .card.leftnav-card { grid-column: 1 !important; grid-row: 2 !important; }
-  .leftnav-group { width: 100%; }
+  .leftnav-group, .leftnav-sub { width: 100%; }
 }
 @media print {
   .leftnav { display: none !important; }
