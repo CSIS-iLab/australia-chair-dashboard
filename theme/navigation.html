@@ -219,7 +219,7 @@
         if (!k) return;
         var h = document.createElement("div");
         h.className = "print-view-name";
-        h.textContent = k.slice(5).replace(/_/g, " ");
+        h.textContent = k.slice(5).replace(/_/g, " ").replace(/\bUS\b/g, "U.S.");   // as on the view switch (1d)
         c.before(h); added.push(h);
       });
       document.documentElement.classList.add("print-all");
@@ -253,7 +253,8 @@
         var li = document.createElement("li"); li.className = "nav-item";
         var a = document.createElement("a"); a.className = "nav-link" + (i === 0 ? " active" : "");
         a.href = "#"; a.setAttribute("role", "tab");
-        a.textContent = ([].filter.call(c.classList, function (k) { return /^view-[A-Z]/.test(k); })[0] || "view-View").slice(5).replace(/_/g, " ");
+        // "US" in the class becomes "U.S." (.view-US_Share shows as "U.S. Share")
+        a.textContent = ([].filter.call(c.classList, function (k) { return /^view-[A-Z]/.test(k); })[0] || "view-View").slice(5).replace(/_/g, " ").replace(/\bUS\b/g, "U.S.");
         a.addEventListener("click", function (e) {
           e.preventDefault();
           ul.querySelectorAll(".nav-link").forEach(function (x) { x.classList.toggle("active", x === a); });
@@ -290,6 +291,13 @@
     var nav = document.createElement("nav");
     nav.className = "leftnav"; nav.setAttribute("aria-label", "Charts on this page");
     var items = [];
+    var groups = [];                                                   // collapsible headings (Dec 2026): { head, body }
+    var many = cards.filter(function (c) { return c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length > 1; }).length > 1;
+    function setOpen(g, open) {
+      if (!g.head.classList.contains("leftnav-toggle")) return;
+      g.head.setAttribute("aria-expanded", open ? "true" : "false");
+      g.body.hidden = !open;
+    }
     function title(card) {
       var t = card.querySelector(":scope > .card-header .card-title") || card.querySelector(":scope > .card-header");
       if (!t) return card.dataset.title || "";
@@ -309,9 +317,29 @@
         items.push({ card: card, tab: only, btn: one });
         return;
       }
-      var h = document.createElement("div");
-      h.className = "leftnav-group"; h.textContent = title(card);
-      nav.appendChild(h);
+      // A heading with its charts in a body below it. With two or more such
+      // groups on a page the heading is a button that opens and closes its
+      // group; only one group is open at a time (Dec 2026)
+      var h = document.createElement(many ? "button" : "div");
+      h.className = "leftnav-group";
+      var body = document.createElement("div");
+      body.className = "leftnav-body";
+      body.id = page.id + "-leftnav-" + groups.length;
+      var g = { head: h, body: body };
+      if (many) {
+        h.type = "button"; h.classList.add("leftnav-toggle");
+        h.setAttribute("aria-controls", body.id);
+        h.innerHTML = '<span></span><span class="leftnav-chev" aria-hidden="true"></span>';
+        h.firstChild.textContent = title(card);
+        h.addEventListener("click", function () {
+          var open = h.getAttribute("aria-expanded") !== "true";
+          groups.forEach(function (x) { setOpen(x, x === g ? open : false); });
+        });
+      } else {
+        h.textContent = title(card);
+      }
+      groups.push(g);
+      nav.appendChild(h); nav.appendChild(body);
       // Tabs named "Heading: Chart" (e.g. "Skilled Visas: Over Time") that share
       // a heading with another tab in the card sit under that heading, by the
       // short name (Dec 2026)
@@ -326,21 +354,23 @@
         if (sub && sub !== lastHead) {
           var sh = document.createElement("div");
           sh.className = "leftnav-sub"; sh.textContent = sub;
-          nav.appendChild(sh);
+          body.appendChild(sh);
         }
         lastHead = sub;
         var b = document.createElement("button");
         b.type = "button"; b.className = "leftnav-item" + (sub ? " leftnav-subitem" : "");
         b.textContent = sub ? split[i].name : tab.textContent.trim();
         b.addEventListener("click", function () { choose(card, tab, b); });
-        nav.appendChild(b);
-        items.push({ card: card, tab: tab, btn: b });
+        body.appendChild(b);
+        items.push({ card: card, tab: tab, btn: b, group: g });
       });
     });
     function choose(card, tab, btn) {
       cards.forEach(function (c) { c.classList.toggle("leftnav-off", c !== card); });
       if (tab) { if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click(); }
       items.forEach(function (it) { it.btn.classList.toggle("active", it.btn === btn); it.btn.setAttribute("aria-current", it.btn === btn ? "true" : "false"); });
+      var mine = items.filter(function (it) { return it.btn === btn; })[0];  // the chosen chart's group stays open, the others close
+      groups.forEach(function (g) { setOpen(g, !!(mine && mine.group === g)); });
       window.dispatchEvent(new Event("resize"));
     }
     grid.prepend(nav);

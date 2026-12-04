@@ -712,11 +712,24 @@ $border-radius:           6px;
 .leftnav-item.leftnav-subitem { padding-left: 22px; font-size: 0.88rem; }
 .leftnav-single { margin-top: 8px; }                                        // a card without tabs: one entry, set apart from the groups
 .leftnav-single + .leftnav-single { margin-top: 2px; }
+// Collapsible headings (Dec 2026): the heading is a button with a chevron;
+// only one group is open at a time
+.leftnav-body { display: flex; flex-direction: column; gap: 2px; }
+.leftnav-body[hidden] { display: none !important; }
+button.leftnav-group { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: auto;
+  background: none; border: 0; border-radius: 6px; padding: 6px 8px; margin: 6px 0 2px; text-align: left; cursor: pointer;
+  font-family: inherit; }
+button.leftnav-group:first-child { margin-top: 0; }
+button.leftnav-group:hover, button.leftnav-group:focus-visible { background: #F6F1E1; }
+.leftnav-chev { flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s; margin-right: 2px; }
+button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45deg); }
 @media (max-width: 767.98px) {
   .quarto-dashboard .bslib-grid.leftnav-host { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
-  .leftnav { grid-row: 1; flex-direction: row; flex-wrap: wrap; }
+  .leftnav { grid-row: 1; flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-self: start; }   // rows sit together, not spread out
   .leftnav-host .card.leftnav-card { grid-column: 1 !important; grid-row: 2 !important; }
-  .leftnav-group, .leftnav-sub { width: 100%; }
+  .leftnav-group, .leftnav-sub, .leftnav-body { width: 100%; }
+  .leftnav-body { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
 }
 @media print {
   .leftnav { display: none !important; }

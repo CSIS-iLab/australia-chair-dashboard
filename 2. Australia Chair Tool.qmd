@@ -677,11 +677,13 @@ if (length(svc_files) == 0) {
 
 ### Applications
 
+::: {.card .view-toggle .view-Number}
 ![](Patents/us_applicants_count.png){title="Patent Applications in Australia with a U.S. Applicant"}
+:::
 
-### U.S. Share
-
+::: {.card .view-toggle .view-US_Share}
 ![](Patents/us_applicants_share.png){title="U.S. Share of Patent Applications in Australia"}
+:::
 
 ### By Sector
 
@@ -703,11 +705,13 @@ if (length(svc_files) == 0) {
 
 ### Applications
 
+::: {.card .view-toggle .view-Number}
 ![](Patents/us_applicants_tm_count.png){title="Trademark Applications in Australia with a U.S. Applicant"}
+:::
 
-### U.S. Share
-
+::: {.card .view-toggle .view-US_Share}
 ![](Patents/us_applicants_tm_share.png){title="U.S. Share of Trademark Applications in Australia"}
+:::
 
 ### By Sector
 
@@ -1040,15 +1044,17 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ## Column {.tabset width="50%" title="Electricity Mix"}
 
-### Generation by Source: Latest
+### Generation by Source
 
+::: {.card .view-toggle .view-Latest}
 ![](Energy/03_primary_vs_electricity.png){title="Electricity Generation by Source, Australia and the United States"}
+:::
 
-### Generation by Source: Over Time
-
+::: {.card .view-toggle .view-Over_Time}
 ![](Energy/01_fuel_mix_timeseries.png){title="Electricity Generation by Source over Time, Australia and the United States"}
+:::
 
-### Generation by Source: By State
+### Generation by State
 
 ![](Energy/02_state_fuel_mix.png){title="Electricity Generation by Source, by State"}
 
@@ -1067,11 +1073,13 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ### Share of World Research
 
+::: {.card .view-toggle .view-Latest}
 ![](Tech/A_australian_share_by_technology.png){title="Share of World Publications by Critical Technology"}
+:::
 
-### Share over Time
-
+::: {.card .view-toggle .view-Over_Time}
 ![](Tech/G_share_over_time.png){title="Share of World Publications over Time, by Critical Technology"}
+:::
 
 ### Quality vs Volume
 
