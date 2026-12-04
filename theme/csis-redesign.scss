@@ -291,10 +291,10 @@ $border-radius:           6px;
 .page-guide-link.inline { position: static; display: block; margin: 2px 0 0; font-weight: 400; }
 
 // Trade overview: each chart shrinks to fit its card rather than scrolling inside it
-#trade-overview .card-body { overflow: hidden !important; }
-#trade-overview .card-body img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
-// (Nov 2026: the page no longer scrolls; the U.S. charts by year and by quarter
-// share the right-hand column, each filling half of it)
+// (Dec 2026: only charts placed straight in a card; the goods and services
+// pickers, now on this page too, size and show their own pictures)
+#trade-overview .card-body:has(> img) { overflow: hidden !important; }
+#trade-overview .card-body > img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
 
 // Two columns on wide screens; below 992px (Nov 2026: was 1200px, so that a
 // ~1000-1200px-wide embed keeps two columns and doesn't scroll) the columns
@@ -623,11 +623,6 @@ $border-radius:           6px;
 .ov-home .ov-grid { gap: 10px; }
 .ov-home .ov-tile-body { padding: 6px 10px 8px; }
 
-// Trade overview: the U.S. charts by year and by quarter stack in the right
-// column, half its height each (Quarto lays the two cards side by side)
-#trade-overview > .bslib-grid > .bslib-grid {
-  grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
-}
 
 // Key Figures as sentences (Nov 2026): six statements, three across, with the
 // figure in each picked out in gold

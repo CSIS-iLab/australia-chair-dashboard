@@ -152,9 +152,9 @@ rank_txt <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", 
 stats <- c(
   stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&rsquo;s %s foreign investor", rank_word(us_in_rank))),
   stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank))),
-  stat2("trade-in-services", rank_txt(svc_rank), "Australia&rsquo;s services trading partner"),
+  stat2("trade-overview", rank_txt(svc_rank), "Australia&rsquo;s services trading partner"),
   stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S."),
-  stat2("trade-in-goods", rank_txt(goods_rank), "Australia&rsquo;s goods trading partner"),
+  stat2("trade-overview", rank_txt(goods_rank), "Australia&rsquo;s goods trading partner"),
   stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia")
 )
 
@@ -169,9 +169,7 @@ tile <- function(page, title, text, img) {
 }
 
 tiles <- c(
-  tile("trade-overview", "Trade Overview", "Australia&rsquo;s trade by partner and sector, and the U.S. trade balance with Australia, by year and by quarter (goods and services).", "Trade/us_au_trade_balance.png"),
-  tile("trade-in-goods", "Trade in Goods", "The goods Australia and the U.S. trade with each other.", "Trade/goods_top10_us.png"),
-  tile("trade-in-services", "Trade in Services", "Services traded with the U.S., from travel and education to intellectual property charges.", "Trade/credits_13_total_services.png"),
+  tile("trade-overview", "Trade", "Australia&rsquo;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
   tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&rsquo;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&rsquo; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
@@ -307,7 +305,11 @@ if (!is.null(yv) && nrow(yv)) {
 
 # Trade Overview {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australia's Trade by Partner"}
+<!-- Dec 2026: Trade in Goods and Trade in Services are part of this page. The
+     left-hand menu (theme/navigation.html, 1e) lists the four cards in order:
+     trade by partner, the U.S. trade balance, goods, services. -->
+
+## Column {.tabset title="Australia's Trade by Partner"}
 
 ### Goods
 
@@ -343,26 +345,19 @@ if (!is.null(yv) && nrow(yv)) {
 ![](Trade/services_imports_partners_long.png){title="Australian Services Imports, Five Largest Partners"}
 :::
 
-## Column {width="50%"}
+## Column {.tabset title="U.S. Trade Balance with Australia"}
 
-### Row
+### By Year
 
-::: {.card title="U.S. Trade Balance with Australia, by Year"}
 ![](Trade/us_au_trade_balance.png){title="Australia's Trade with the United States, Goods and Services, Calendar Years"}
-:::
 
-### Row {.tabset title="U.S. Trade Balance with Australia, by Quarter"}
-
-#### Goods
+### Quarterly: Goods
 
 ![](Trade/us_au_trade_quarterly.png){title="Australia's Trade with the United States, Goods, Quarterly"}
 
-#### Services
+### Quarterly: Services
 
 ![](Trade/us_au_services_quarterly.png){title="Australia's Trade with the United States, Services, Quarterly"}
-
-
-# Trade in Goods
 
 ## Column {.tabset title="Goods Traded with the U.S."}
 
@@ -493,8 +488,6 @@ if (length(files) == 0) {
 }
 ```
 
-
-# Trade in Services
 
 ## Column
 
@@ -677,55 +670,58 @@ if (length(svc_files) == 0) {
 
 # Intellectual Property {orientation="columns"}
 
-## Column {.tabset width="50%" title="U.S. Intellectual Property in Australia"}
+<!-- Dec 2026: grouped by Patents and Trademarks (U.S. applicants in Australia,
+     then joint U.S.-Australian filings, as "Joint: ..." tabs) -->
 
-### Patents: Applications
+## Column {.tabset width="50%" title="Patents"}
+
+### Applications
 
 ![](Patents/us_applicants_count.png){title="Patent Applications in Australia with a U.S. Applicant"}
 
-### Patents: U.S. Share
+### U.S. Share
 
 ![](Patents/us_applicants_share.png){title="U.S. Share of Patent Applications in Australia"}
 
-### Patents: By Sector
+### By Sector
 
 ![](Patents/us_by_sector_trend.png){title="Patent Applications in Australia with a U.S. Applicant, by Technology Sector"}
 
-### Patents: By Field
+### By Field
 
 ![](Patents/us_share_by_field.png){title="U.S. Share of Patent Applications in Australia, by Field"}
 
-### Trademarks: Applications
-
-![](Patents/us_applicants_tm_count.png){title="Trademark Applications in Australia with a U.S. Applicant"}
-
-### Trademarks: U.S. Share
-
-![](Patents/us_applicants_tm_share.png){title="U.S. Share of Trademark Applications in Australia"}
-
-### Trademarks: By Sector
-
-![](Patents/tm_us_by_sector_trend.png){title="Trademark Applications in Australia with a U.S. Applicant, by Sector"}
-
-### Trademarks: By Class
-
-![](Patents/tm_us_share_by_class.png){title="U.S. Share of Trademark Applications in Australia, by Class"}
-
-## Column {.tabset width="50%" title="Joint U.S.-Australian Filings"}
-
-### Patents: Over Time
+### Joint: Over Time
 
 ![](Patents/us_au_coapplied_trend.png){title="Joint U.S.-Australian Patent Applications in Australia over Time"}
 
-### Patents: By Field
+### Joint: By Field
 
 ![](Patents/us_au_coapplied_fields.png){title="Joint U.S.-Australian Patent Applications in Australia, by Field"}
 
-### Trademarks: Over Time
+## Column {.tabset width="50%" title="Trademarks"}
+
+### Applications
+
+![](Patents/us_applicants_tm_count.png){title="Trademark Applications in Australia with a U.S. Applicant"}
+
+### U.S. Share
+
+![](Patents/us_applicants_tm_share.png){title="U.S. Share of Trademark Applications in Australia"}
+
+### By Sector
+
+![](Patents/tm_us_by_sector_trend.png){title="Trademark Applications in Australia with a U.S. Applicant, by Sector"}
+
+### By Class
+
+![](Patents/tm_us_share_by_class.png){title="U.S. Share of Trademark Applications in Australia, by Class"}
+
+### Joint: Over Time
 
 ![](Patents/tm_us_au_coapplied_trend.png){title="Joint U.S.-Australian Trademark Applications in Australia over Time"}
 
-### Trademarks: By Class
+### Joint: By Class
 
 ![](Patents/tm_us_au_coapplied_classes.png){title="Joint U.S.-Australian Trademark Applications in Australia, by Class"}
 
@@ -1022,11 +1018,17 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 # Energy {orientation="columns"}
 
-## Column {.tabset .energy-costs width="50%" title="Energy Security, Costs and Prices"}
+## Column {.tabset width="50%" title="Energy Security"}
 
 ### Energy Security
 
 ![](Energy/08_self_sufficiency_by_fuel.png){title="Energy Self-Sufficiency by Fuel, Australia and the United States"}
+
+### Clean Tech Imports
+
+![](Energy/08_clean_tech_imports_china.png){title="Reliance on China for Solar Panels, Batteries and Electric Cars, Australia and the United States"}
+
+## Column {.tabset .energy-costs width="50%" title="Prices and Costs"}
 
 ### Wholesale Prices
 
@@ -1036,21 +1038,17 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ![](Energy/06_lcoe_au_us.png){title="Cost of New Solar and Wind, Australia and the United States"}
 
-### Clean Tech Imports
-
-![](Energy/08_clean_tech_imports_china.png){title="Reliance on China for Solar Panels, Batteries and Electric Cars, Australia and the United States"}
-
 ## Column {.tabset width="50%" title="Electricity Mix"}
 
-### Source
+### Generation by Source: Latest
 
 ![](Energy/03_primary_vs_electricity.png){title="Electricity Generation by Source, Australia and the United States"}
 
-### Source over Time
+### Generation by Source: Over Time
 
 ![](Energy/01_fuel_mix_timeseries.png){title="Electricity Generation by Source over Time, Australia and the United States"}
 
-### By State
+### Generation by Source: By State
 
 ![](Energy/02_state_fuel_mix.png){title="Electricity Generation by Source, by State"}
 

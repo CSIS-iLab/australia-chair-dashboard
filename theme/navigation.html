@@ -30,10 +30,9 @@
   // ---- 1. Drop-down menus ------------------------------------------------
   // Menu label, then the pages in it: [page id, name shown in the menu].
   // Page ids are the page titles in the .qmd, lower case, spaces as hyphens.
+  // Dec 2026: Trade is one page (trade-overview, shown as "Trade" in the bar;
+  // see TRADE below), no longer a menu of three
   var MENUS = [
-    ["Trade",      [["trade-overview", "Trade Overview"],
-                    ["trade-in-goods", "Trade in Goods"],
-                    ["trade-in-services", "Trade in Services"]]],
     // Nov 2026: data centers and intellectual property sit under Investment
     ["Investment", [["investment", "Foreign Investment"],
                     ["data-centers", "Data Centers"],
@@ -42,6 +41,10 @@
 
   var navList = document.querySelector(".navbar .navbar-nav");
   if (navList) {
+    // The Trade Overview page is labelled "Trade" in the bar; its page id stays
+    // trade-overview so links to it keep working
+    var TRADE = navList.querySelector('.nav-link[data-bs-target="#trade-overview"] .nav-link-text');
+    if (TRADE) TRADE.textContent = "Trade";
     MENUS.forEach(function (menu, m) {
       var links = menu[1].map(function (p) {
         return navList.querySelector('.nav-link[data-bs-target="#' + p[0] + '"]');
@@ -154,9 +157,9 @@
     // Like "Print this tab", but for every page in menu order: each page starts
     // on a new sheet with its own heading, and every tab inside a card (and
     // every Annual / Quarterly view) is printed, each under its tab name.
-    // The interactive minerals map and the per-product Trade in Goods /
-    // Services dropdown charts are left out (each of those pages prints its
-    // main chart). Everything is put back once the print dialog closes.
+    // The interactive minerals map and the per-product goods and services
+    // dropdown charts on the Trade page are left out (the other charts on
+    // those pages print). Everything is put back once the print dialog closes.
     // The Print button opens a small menu: this tab, or all tabs
     var wrap = document.createElement("span");
     wrap.className = "print-wrap";
@@ -297,12 +300,13 @@
     cards.forEach(function (card) {
       card.classList.add("leftnav-card");
       var tabs = card.querySelectorAll(":scope > .card-header .nav-tabs .nav-link");
-      if (!tabs.length) {                                              // a card without tabs: one entry
+      if (tabs.length < 2) {                                           // a card without tabs, or with one: one entry (Dec 2026)
+        var only = tabs[0] || null;
         var one = document.createElement("button");
         one.type = "button"; one.className = "leftnav-item leftnav-single"; one.textContent = title(card);
-        one.addEventListener("click", function () { choose(card, null, one); });
+        one.addEventListener("click", function () { choose(card, only, one); });
         nav.appendChild(one);
-        items.push({ card: card, tab: null, btn: one });
+        items.push({ card: card, tab: only, btn: one });
         return;
       }
       var h = document.createElement("div");
