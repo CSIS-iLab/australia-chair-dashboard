@@ -691,12 +691,13 @@ $border-radius:           6px;
 .view-toggle-host > .card.view-hidden { display: none !important; }
 
 
-// ---- Left-hand navigation, one chart at a time (theme/navigation.html, 1e; Dec 2026 trial)
+// ---- Left-hand navigation, one chart at a time (theme/navigation.html, 1e), on every chart page (Dec 2026)
 .quarto-dashboard .bslib-grid.leftnav-host { display: grid !important; grid-template-columns: 230px minmax(0, 1fr) !important;
   grid-template-rows: minmax(0, 1fr) !important; gap: 12px; }
-.leftnav-host > .card.leftnav-off { display: none !important; }
-.leftnav-host > .card { grid-column: 2; grid-row: 1; }
-.leftnav-host > .card .card-header .nav-tabs { display: none !important; }
+.leftnav-host .bslib-grid { display: contents !important; }               // a column's own grid steps aside, so each card sits beside the list
+.leftnav-host .card.leftnav-off { display: none !important; }
+.leftnav-host .card.leftnav-card { grid-column: 2 !important; grid-row: 1 !important; min-height: 0; }
+.leftnav-host .card.leftnav-card > .card-header .nav-tabs { display: none !important; }
 .leftnav { grid-column: 1; grid-row: 1; background: #fff; border: 1px solid $rule; border-radius: 8px; padding: 10px 8px;
   overflow-y: auto; display: flex; flex-direction: column; gap: 2px; align-self: stretch; }
 .leftnav-group { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #8A6A00;
@@ -706,13 +707,20 @@ $border-radius:           6px;
   padding: 7px 10px; font: inherit; font-size: 0.92rem; color: $navy; cursor: pointer; line-height: 1.25; }
 .leftnav-item:hover, .leftnav-item:focus-visible { background: #EEF2F8; }
 .leftnav-item.active { background: #E8EDF6; border-left-color: $gold; font-weight: 600; }
+.leftnav-single { margin-top: 8px; }                                        // a card without tabs: one entry, set apart from the groups
+.leftnav-single + .leftnav-single { margin-top: 2px; }
 @media (max-width: 767.98px) {
   .quarto-dashboard .bslib-grid.leftnav-host { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) !important; }
   .leftnav { grid-row: 1; flex-direction: row; flex-wrap: wrap; }
-  .leftnav-host > .card { grid-column: 1; grid-row: 2; }
+  .leftnav-host .card.leftnav-card { grid-column: 1 !important; grid-row: 2 !important; }
   .leftnav-group { width: 100%; }
 }
-@media print { .leftnav { display: none !important; } .quarto-dashboard .bslib-grid.leftnav-host { grid-template-columns: 1fr !important; } }
+@media print {
+  .leftnav { display: none !important; }
+  .quarto-dashboard .bslib-grid.leftnav-host { grid-template-columns: 1fr !important; grid-template-rows: none !important; }
+  .leftnav-host .card.leftnav-card { grid-column: 1 !important; grid-row: auto !important; }
+  html.print-all .leftnav-host .card.leftnav-off { display: flex !important; }   // "Print all tabs" prints every chart on the page
+}
 
 // ---- Build your own report (theme/report-builder.html, Dec 2026) ---------------
 .chart-quote .rb-add { color: $navy; font-weight: 600; }
@@ -810,7 +818,8 @@ $border-radius:           6px;
 
 
 // ---- Home page layout (Dec 2026): map beside the intro, big-number Key Figures,
-// Chart of the Quarter beside the page carousel (two at a time)
+// and the page carousel across the full width, three at a time (the Chart of the
+// Quarter came out in Dec 2026)
 .ov.ov-home .ov-hero2 { display: grid !important; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: center; }
 .ov.ov-home .ov-hero2 .ov-lede { font-size: 1.02rem; line-height: 1.5; }
 .ov.ov-home .ov-hero-map img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB; }
@@ -818,15 +827,7 @@ $border-radius:           6px;
 .ov.ov-home .ov-stat { padding: 10px 12px !important; text-decoration: none; }
 .ov.ov-home .ov-stat-num { font-size: 1.9rem !important; font-weight: 700; margin-bottom: 2px !important; white-space: nowrap; }
 .ov.ov-home .ov-stat-label { font-size: 0.8rem !important; line-height: 1.25 !important; color: rgba(255,255,255,.88) !important; }
-.ov.ov-home .ov-explore2 { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-.ov.ov-home .ov-feature-card { display: block; background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 10px 12px; text-decoration: none; }
-.ov.ov-home .ov-feature-card:hover { border-color: #00205B; box-shadow: 0 6px 18px rgba(0,32,91,.12); }
-.ov.ov-home .ov-feature-card img { width: 100%; height: 300px; object-fit: contain; display: block; }
-.ov.ov-home .ov-feature-line { display: block !important; }
-.ov.ov-home .ov-feature-line span { display: inline !important; }
-.ov.ov-home .ov-feature-line { color: #1F2A3A; font-size: 0.9rem; margin-top: 6px; }
-.ov.ov-home .ov-feature-go { color: #B07B00; font-weight: 700; font-size: 0.8rem; letter-spacing: .03em; white-space: nowrap; }
-.ov.ov-home .ov-explore-right .ov-carousel { padding-bottom: 22px; }
-.ov.ov-home .ov-car-track > .ov-tile .ov-thumb { height: 262px !important; }
-@media (max-width: 1100px) { .ov.ov-home .ov-hero2, .ov.ov-home .ov-explore2 { grid-template-columns: 1fr; } .ov.ov-home .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+.ov.ov-home .ov-explore-full .ov-carousel { padding-bottom: 22px; }
+.ov.ov-home .ov-car-track > .ov-tile .ov-thumb { height: 240px !important; }
+@media (max-width: 1100px) { .ov.ov-home .ov-hero2 { grid-template-columns: 1fr; } .ov.ov-home .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 @media (max-width: 1100px) { .ov.ov-home .ov-hero-map { display: none !important; } }   // narrow screens: the intro alone, no full-width map

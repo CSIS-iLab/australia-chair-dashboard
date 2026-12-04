@@ -251,23 +251,20 @@ cat(paste0(
   '<span class="ov-edition-stamp" hidden>', edition_stamp(edition), '</span></div>',
   '</div><div class="ov-hero-map"><img src="', knitr::image_uri("Overview/home_pacific_map.png"), '" alt="Map of the Pacific: Australia and the United States linked across the ocean"></div>',
   '</section>',
-  '<section class="ov-keyfig"><h2 class="ov-keyfig-title">Key Figures</h2>',
+    # "Key Figures in <year>": the latest calendar year of trade data (2025 in
+  # the December 2026 edition), so the heading moves on with the data
+  '<section class="ov-keyfig"><h2 class="ov-keyfig-title">Key Figures in ', if (is.null(bal) || !length(bal$year)) '2025' else max(bal$year), '</h2>',
   '<div class="ov-stats">', paste(stats, collapse = ""), '</div></section>',
-  # Chart of the Quarter: one chart shown large, changed each quarter (the chart,
-  # the page it opens and the line under it are set just here)
-  '<section class="ov-section ov-explore ov-explore2"><div class="ov-feature"><h2 class="ov-h2">Chart of the Quarter</h2>',
-  '<a class="ov-feature-card" href="#trade-overview" data-page="trade-overview">',
-  '<img src="', knitr::image_uri("Trade/us_au_trade_balance.png"), '" data-usd="', knitr::image_uri("Trade/us_au_trade_balance_usd.png"), '" alt="Australia&rsquo;s trade with the United States, goods and services">',
-  '<div class="ov-feature-line">', if (isTRUE(surplus > 0)) sprintf('The U.S. ran a %s trade surplus with Australia last year. ', money0(surplus, surplus_usd)) else '', '<span class="ov-feature-go">See Trade Overview &rarr;</span></div></a></div>',
-  '<div class="ov-explore-right"><h2 class="ov-h2">Explore the Relationship</h2>',
-  # The 12 page buttons as a carousel, three at a time (Dec 2026): arrows and
-  # dots to move, and it moves on by itself every few seconds unless the
-  # pointer or keyboard focus is on it (theme/navigation.html, section 1g)
-  '<div class="ov-carousel" data-per="2" aria-roledescription="carousel" aria-label="Dashboard pages">',
+  # Explore the Relationship: the 12 page buttons as a carousel across the
+  # full width, three at a time (Dec 2026; the Chart of the Quarter was taken
+  # out). Arrows and dots to move, and it moves on by itself every few seconds
+  # unless the pointer or keyboard focus is on it (theme/navigation.html, 1g)
+  '<section class="ov-section ov-explore ov-explore-full"><h2 class="ov-h2">Explore the Relationship</h2>',
+  '<div class="ov-carousel" data-per="3" aria-roledescription="carousel" aria-label="Dashboard pages">',
   '<button type="button" class="ov-car-btn ov-car-prev" aria-label="Previous pages">&#8249;</button>',
   '<div class="ov-car-window"><div class="ov-grid ov-car-track">', paste(tiles, collapse = ""), '</div></div>',
   '<button type="button" class="ov-car-btn ov-car-next" aria-label="Next pages">&#8250;</button>',
-  '<div class="ov-car-dots" role="tablist" aria-label="Choose pages"></div></div></div></section>',
+  '<div class="ov-car-dots" role="tablist" aria-label="Choose pages"></div></div></section>',
   # Footer: who publishes the dashboard, contact and methodology
   '<footer class="ov-footer">&copy; ', format(Sys.Date(), "%Y"), ' Center for Strategic and International Studies (CSIS), ', '<a href="https://www.csis.org/programs/australia-chair" target="_blank" rel="noopener">Australia Chair</a>. ', '<a href="#methodology" data-page="methodology">Methodology, sources and how to cite</a>.</footer>',
   '</div>',

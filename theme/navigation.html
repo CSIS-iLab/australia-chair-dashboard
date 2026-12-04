@@ -265,26 +265,50 @@
     });
   })();
 
-  // ---- 1e. Left-hand navigation, one chart at a time (Dec 2026 trial) ---------
-  // On the pages listed, the tabbed cards' tabs become one list down the left
-  // (grouped by card title) and only the chosen chart shows, full width.
-  // Annual / Quarterly toggles inside a chart still work. Trial on Economic
-  // Indicators; add other page ids to LEFTNAV_PAGES to use it elsewhere.
-  var LEFTNAV_PAGES = ["economic-indicators"];
-  LEFTNAV_PAGES.forEach(function (id) {
-    var page = document.getElementById(id);
-    var grid = page && page.querySelector(":scope > .bslib-grid");
-    var cards = grid ? [].slice.call(grid.querySelectorAll(":scope > .card.tabset")) : [];
-    if (!cards.length) return;
+  // ---- 1e. Left-hand navigation, one chart at a time (Dec 2026) ---------------
+  // On every chart page, the cards' tabs become one list down the left (grouped
+  // by card title) and only the chosen chart shows, full width. A card without
+  // tabs is one entry, named by its title. Annual / Quarterly toggles inside a
+  // chart still work. Tried on Economic Indicators first, then applied to the
+  // whole dashboard (Dec 2026). A page with only one chart keeps its own layout.
+  document.querySelectorAll(".dashboard-page").forEach(function (page) {
+    if (page.id === "home" || page.id === "geography" || page.id === "methodology") return;
+    var grid = page.querySelector(".bslib-grid");                      // the page's outer grid (inside the sidebar layout on Critical Minerals)
+    if (!grid) return;
+    // Every card that is not inside another card (cards in an Annual / Quarterly
+    // toggle sit inside a chart's card and stay where they are)
+    var cards = [].slice.call(grid.querySelectorAll(".card")).filter(function (c) {
+      return !c.parentElement.closest(".card");
+    });
+    var count = cards.reduce(function (n, c) {
+      return n + (c.classList.contains("tabset") ? c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length : 1);
+    }, 0);
+    if (count < 2) return;
     var nav = document.createElement("nav");
     nav.className = "leftnav"; nav.setAttribute("aria-label", "Charts on this page");
     var items = [];
+    function title(card) {
+      var t = card.querySelector(":scope > .card-header .card-title") || card.querySelector(":scope > .card-header");
+      if (!t) return card.dataset.title || "";
+      var c = t.cloneNode(true);                                       // the title without its tabs or (i) buttons
+      c.querySelectorAll(".nav, button, .page-guide-link").forEach(function (x) { x.remove(); });
+      return c.textContent.trim().replace(/\s+/g, " ");
+    }
     cards.forEach(function (card) {
-      var head = card.querySelector(".card-title");
+      card.classList.add("leftnav-card");
+      var tabs = card.querySelectorAll(":scope > .card-header .nav-tabs .nav-link");
+      if (!tabs.length) {                                              // a card without tabs: one entry
+        var one = document.createElement("button");
+        one.type = "button"; one.className = "leftnav-item leftnav-single"; one.textContent = title(card);
+        one.addEventListener("click", function () { choose(card, null, one); });
+        nav.appendChild(one);
+        items.push({ card: card, tab: null, btn: one });
+        return;
+      }
       var h = document.createElement("div");
-      h.className = "leftnav-group"; h.textContent = head ? head.textContent.trim() : "";
+      h.className = "leftnav-group"; h.textContent = title(card);
       nav.appendChild(h);
-      card.querySelectorAll(".card-header .nav-tabs .nav-link").forEach(function (tab) {
+      tabs.forEach(function (tab) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "leftnav-item"; b.textContent = tab.textContent.trim();
         b.addEventListener("click", function () { choose(card, tab, b); });
@@ -294,7 +318,7 @@
     });
     function choose(card, tab, btn) {
       cards.forEach(function (c) { c.classList.toggle("leftnav-off", c !== card); });
-      if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click();
+      if (tab) { if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click(); }
       items.forEach(function (it) { it.btn.classList.toggle("active", it.btn === btn); it.btn.setAttribute("aria-current", it.btn === btn ? "true" : "false"); });
       window.dispatchEvent(new Event("resize"));
     }
@@ -302,7 +326,7 @@
     grid.classList.add("leftnav-host");
     page.classList.add("leftnav-page");
     // Start on the tab that was showing in the first card
-    var first = items.filter(function (it) { return it.card === cards[0] && it.tab.classList.contains("active"); })[0] || items[0];
+    var first = items.filter(function (it) { return it.card === cards[0] && (!it.tab || it.tab.classList.contains("active")); })[0] || items[0];
     choose(first.card, first.tab, first.btn);
   });
 
