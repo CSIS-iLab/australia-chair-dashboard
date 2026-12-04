@@ -807,3 +807,26 @@ $border-radius:           6px;
 .quarto-dashboard .bslib-full-screen-enter:hover { opacity: 1 !important; }
 .quarto-dashboard .ov-card .bslib-full-screen-enter, .quarto-dashboard .ov-card + bslib-tooltip .bslib-full-screen-enter { display: none !important; }   // text pages: nothing to enlarge
 @media print { .quarto-dashboard .bslib-full-screen-enter { display: none !important; } }
+
+
+// ---- Home page layout (Dec 2026): map beside the intro, big-number Key Figures,
+// Chart of the Quarter beside the page carousel (two at a time)
+.ov.ov-home .ov-hero2 { display: grid !important; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: center; }
+.ov.ov-home .ov-hero2 .ov-lede { font-size: 1.02rem; line-height: 1.5; }
+.ov.ov-home .ov-hero-map img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB; }
+.ov.ov-home .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.ov.ov-home .ov-stat { padding: 10px 12px !important; text-decoration: none; }
+.ov.ov-home .ov-stat-num { font-size: 1.9rem !important; font-weight: 700; margin-bottom: 2px !important; white-space: nowrap; }
+.ov.ov-home .ov-stat-label { font-size: 0.8rem !important; line-height: 1.25 !important; color: rgba(255,255,255,.88) !important; }
+.ov.ov-home .ov-explore2 { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ov.ov-home .ov-feature-card { display: block; background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 10px 12px; text-decoration: none; }
+.ov.ov-home .ov-feature-card:hover { border-color: #00205B; box-shadow: 0 6px 18px rgba(0,32,91,.12); }
+.ov.ov-home .ov-feature-card img { width: 100%; height: 300px; object-fit: contain; display: block; }
+.ov.ov-home .ov-feature-line { display: block !important; }
+.ov.ov-home .ov-feature-line span { display: inline !important; }
+.ov.ov-home .ov-feature-line { color: #1F2A3A; font-size: 0.9rem; margin-top: 6px; }
+.ov.ov-home .ov-feature-go { color: #B07B00; font-weight: 700; font-size: 0.8rem; letter-spacing: .03em; white-space: nowrap; }
+.ov.ov-home .ov-explore-right .ov-carousel { padding-bottom: 22px; }
+.ov.ov-home .ov-car-track > .ov-tile .ov-thumb { height: 262px !important; }
+@media (max-width: 1100px) { .ov.ov-home .ov-hero2, .ov.ov-home .ov-explore2 { grid-template-columns: 1fr; } .ov.ov-home .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 1100px) { .ov.ov-home .ov-hero-map { display: none !important; } }   // narrow screens: the intro alone, no full-width map

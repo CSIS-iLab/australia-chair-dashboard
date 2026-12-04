@@ -53,6 +53,7 @@ Critical minerals/**
 # ...then add back the charts the dashboard uses
 !Overview/US-Australia distance map.png
 !Overview/australia_over_us.png
+!Overview/home_pacific_map.png
 !Economy/au_vs_us_states.png
 !Economy/au_us_size.png
 !Economy/oecd_gdp_rank_australia.png
