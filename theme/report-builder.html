@@ -1,13 +1,14 @@
 <!-- Build your own report (Dec 2026): "Add to report" under every chart, a
      "My report" panel to order the charts and name the report, and "Print /
      Save as PDF", which prints the chosen charts (in the currency showing)
-     with a cover page, one or two to a sheet. The choice is remembered in
+     with a cover page, one chart to a sheet (Dec 2026: the two-to-a-sheet
+     option was taken out, as larger charts came out cramped). The choice is remembered in
      this browser (localStorage) until it is cleared. Styles are in
      theme/csis-redesign.scss ("Build your own report"). -->
 <script>
 (function () {
   var KEY = "csis-au-tool-report";
-  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || { items: [], title: "", per: 1 }; } catch (e) { return { items: [], title: "", per: 1 }; } };
+  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || { items: [], title: "" }; } catch (e) { return { items: [], title: "" }; } };
   var state = load();
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   var esc = function (t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -61,8 +62,6 @@
       '<div class="rb-head"><b>My report</b><button type="button" class="rb-close" aria-label="Close">&#10005;</button></div>' +
       '<label class="rb-lab">Report title<input type="text" class="rb-title" placeholder="U.S.-Australia Economic Dashboard: selected charts" value="' + esc(state.title) + '"></label>' +
       (n ? '<ol class="rb-list">' + list + '</ol>' : '<p class="rb-empty">No charts yet. Use &ldquo;+ Add to report&rdquo; under any chart.</p>') +
-      '<div class="rb-opts">Charts per page: <label><input type="radio" name="rb-per" value="1"' + (state.per === 2 ? "" : " checked") + '> One</label>' +
-      '<label><input type="radio" name="rb-per" value="2"' + (state.per === 2 ? " checked" : "") + '> Two</label></div>' +
       '<div class="rb-actions"><button type="button" class="rb-print"' + (n ? "" : " disabled") + '>Print / Save as PDF</button>' +
       '<button type="button" class="rb-clear"' + (n ? "" : " disabled") + '>Clear</button></div>' +
       '<p class="rb-note">Charts print in the currency showing (A$ or US$). Choose &ldquo;Save as PDF&rdquo; in the print dialog to keep a file.</p>';
@@ -91,9 +90,6 @@
   panel.addEventListener("input", function (e) {
     if (e.target.classList.contains("rb-title")) { state.title = e.target.value; save(); }
   });
-  panel.addEventListener("change", function (e) {
-    if (e.target.name === "rb-per") { state.per = +e.target.value; save(); }
-  });
 
   // The printout: a cover, then the charts in the order chosen
   var sheet = null;
@@ -111,7 +107,7 @@
     html += state.items.map(function (k, i) {
       var c = charts[k], img = c.img;
       var period = img.dataset.period ? "Data to " + img.dataset.period : "";
-      return '<figure class="rb-fig' + (state.per === 2 ? " rb-two" : "") + '"><div class="rb-page">' + esc(c.page) + '</div>' +
+      return '<figure class="rb-fig"><div class="rb-page">' + esc(c.page) + '</div>' +
         '<img src="' + img.currentSrc + '" alt="' + esc(c.title) + '"><figcaption>' + esc(period) + '</figcaption></figure>';
     }).join("");
     sheet.innerHTML = html;

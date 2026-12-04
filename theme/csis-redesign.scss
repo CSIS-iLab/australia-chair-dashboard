@@ -594,6 +594,12 @@ $border-radius:           6px;
     font-size: 12pt; margin: 6px 0 4px; border-left: 3px solid $gold; padding-left: 6px; break-after: avoid; }
   html.print-all .print-view-name { font-size: 10.5pt; color: $muted; border-left-color: $rule; }
   html.print-all .leaflet-container, html.print-all #critical-minerals .bslib-sidebar-layout > .sidebar { display: none !important; }
+  // One chart to a sheet (Dec 2026): each tab, each chart without tabs and each
+  // Annual / Quarterly view after the first on a page starts a new sheet
+  html.print-all .tab-content > .tab-pane + .tab-pane,
+  html.print-all .leftnav-card ~ .leftnav-card,
+  html.print-all .view-toggle-host > .card + .print-view-name { break-before: page; }
+  html.print-all .dashboard-page img { max-height: 6.3in; width: auto; max-width: 100%; }
 }
 
 // Geography: the two maps side by side (Nov 2026), so the page fits the embed
@@ -748,8 +754,6 @@ $border-radius:           6px;
 .rb-btns { flex: 0 0 auto; display: flex; gap: 2px; }
 .rb-btns button { background: #F3F5F8; border: 1px solid $rule; border-radius: 4px; width: 26px; height: 24px; cursor: pointer; color: $navy; padding: 0; }
 .rb-empty { color: $muted; font-style: italic; margin: 6px 0 10px; }
-.rb-opts { margin: 6px 0 10px; display: flex; gap: 12px; align-items: center; }
-.rb-opts label { display: inline-flex; gap: 4px; align-items: center; }
 .rb-actions { display: flex; gap: 8px; }
 .rb-print { background: $navy; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
 .rb-clear { background: #fff; color: $navy; border: 1px solid $rule; border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
@@ -767,9 +771,6 @@ $border-radius:           6px;
   .rb-cover .rb-url { font-size: 9pt; color: $muted; }
   .rb-fig { margin: 0; break-inside: avoid; break-after: page; text-align: center; }
   .rb-fig img { max-width: 100%; max-height: 6.5in; width: auto; height: auto; }
-  .rb-fig.rb-two { break-after: auto; height: 3.45in; }
-  .rb-fig.rb-two:nth-of-type(2n) { break-after: page; }
-  .rb-fig.rb-two img { max-height: 3.1in; }
   .rb-page { text-align: left; font-size: 9pt; color: $muted; border-bottom: 1.5px solid $gold; margin-bottom: 6pt; padding-bottom: 2pt; text-transform: uppercase; letter-spacing: .06em; }
   .rb-fig figcaption { text-align: left; font-size: 8pt; color: $muted; margin-top: 3pt; }
 }
