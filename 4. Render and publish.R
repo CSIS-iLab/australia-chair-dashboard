@@ -46,8 +46,8 @@ PUBLISH <- c(
 # judged against everything in `from`, so two sets in one folder never delete
 # each other's files.)
 MIRROR <- list(
-  list(from = "Trade", pattern = "^goods_.*\\.png$", prune = "\\.png$"),                     # goods charts (Trade in Goods page)
-  list(from = "Trade", pattern = "^(credits|debits)_[0-9]{2}_.*\\.png$", prune = "\\.png$"), # services charts (Trade in Services page)
+  list(from = "Trade", pattern = "^goods_.*\\.png$", prune = "\\.png$"),                     # goods charts (Trade page, goods)
+  list(from = "Trade", pattern = "^(credits|debits)_[0-9]{2}_.*\\.png$", prune = "\\.png$"), # services charts (Trade page, services)
   # Earlier years of the latest-year charts, loaded when picked from the year menu ('1b. Economy.R', Dec 2026)
   list(from = "Economy", pattern = "_20[0-9]{2}(_usd)?(\\.png|_hover\\.json|_data\\.csv)$|^year_versions\\.csv$",
        prune = "_20[0-9]{2}(_usd)?(\\.png|_hover\\.json|_data\\.csv)$")

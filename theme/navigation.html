@@ -30,10 +30,9 @@
   // ---- 1. Drop-down menus ------------------------------------------------
   // Menu label, then the pages in it: [page id, name shown in the menu].
   // Page ids are the page titles in the .qmd, lower case, spaces as hyphens.
+  // Dec 2026: Trade is one page (trade-overview, shown as "Trade" in the bar;
+  // see TRADE below), no longer a menu of three
   var MENUS = [
-    ["Trade",      [["trade-overview", "Trade Overview"],
-                    ["trade-in-goods", "Trade in Goods"],
-                    ["trade-in-services", "Trade in Services"]]],
     // Nov 2026: data centers and intellectual property sit under Investment
     ["Investment", [["investment", "Foreign Investment"],
                     ["data-centers", "Data Centers"],
@@ -42,6 +41,10 @@
 
   var navList = document.querySelector(".navbar .navbar-nav");
   if (navList) {
+    // The Trade Overview page is labelled "Trade" in the bar; its page id stays
+    // trade-overview so links to it keep working
+    var TRADE = navList.querySelector('.nav-link[data-bs-target="#trade-overview"] .nav-link-text');
+    if (TRADE) TRADE.textContent = "Trade";
     MENUS.forEach(function (menu, m) {
       var links = menu[1].map(function (p) {
         return navList.querySelector('.nav-link[data-bs-target="#' + p[0] + '"]');
@@ -154,9 +157,9 @@
     // Like "Print this tab", but for every page in menu order: each page starts
     // on a new sheet with its own heading, and every tab inside a card (and
     // every Annual / Quarterly view) is printed, each under its tab name.
-    // The interactive minerals map and the per-product Trade in Goods /
-    // Services dropdown charts are left out (each of those pages prints its
-    // main chart). Everything is put back once the print dialog closes.
+    // The interactive minerals map and the per-product goods and services
+    // dropdown charts on the Trade page are left out (the other charts on
+    // those pages print). Everything is put back once the print dialog closes.
     // The Print button opens a small menu: this tab, or all tabs
     var wrap = document.createElement("span");
     wrap.className = "print-wrap";
@@ -216,7 +219,7 @@
         if (!k) return;
         var h = document.createElement("div");
         h.className = "print-view-name";
-        h.textContent = k.slice(5).replace(/_/g, " ");
+        h.textContent = k.slice(5).replace(/_/g, " ").replace(/\bUS\b/g, "U.S.");   // as on the view switch (1d)
         c.before(h); added.push(h);
       });
       document.documentElement.classList.add("print-all");
@@ -250,7 +253,8 @@
         var li = document.createElement("li"); li.className = "nav-item";
         var a = document.createElement("a"); a.className = "nav-link" + (i === 0 ? " active" : "");
         a.href = "#"; a.setAttribute("role", "tab");
-        a.textContent = ([].filter.call(c.classList, function (k) { return /^view-[A-Z]/.test(k); })[0] || "view-View").slice(5).replace(/_/g, " ");
+        // "US" in the class becomes "U.S." (.view-US_Share shows as "U.S. Share")
+        a.textContent = ([].filter.call(c.classList, function (k) { return /^view-[A-Z]/.test(k); })[0] || "view-View").slice(5).replace(/_/g, " ").replace(/\bUS\b/g, "U.S.");
         a.addEventListener("click", function (e) {
           e.preventDefault();
           ul.querySelectorAll(".nav-link").forEach(function (x) { x.classList.toggle("active", x === a); });
@@ -265,44 +269,115 @@
     });
   })();
 
-  // ---- 1e. Left-hand navigation, one chart at a time (Dec 2026 trial) ---------
-  // On the pages listed, the tabbed cards' tabs become one list down the left
-  // (grouped by card title) and only the chosen chart shows, full width.
-  // Annual / Quarterly toggles inside a chart still work. Trial on Economic
-  // Indicators; add other page ids to LEFTNAV_PAGES to use it elsewhere.
-  var LEFTNAV_PAGES = ["economic-indicators"];
-  LEFTNAV_PAGES.forEach(function (id) {
-    var page = document.getElementById(id);
-    var grid = page && page.querySelector(":scope > .bslib-grid");
-    var cards = grid ? [].slice.call(grid.querySelectorAll(":scope > .card.tabset")) : [];
-    if (!cards.length) return;
+  // ---- 1e. Left-hand navigation, one chart at a time (Dec 2026) ---------------
+  // On every chart page, the cards' tabs become one list down the left (grouped
+  // by card title) and only the chosen chart shows, full width. A card without
+  // tabs is one entry, named by its title. Annual / Quarterly toggles inside a
+  // chart still work. Tried on Economic Indicators first, then applied to the
+  // whole dashboard (Dec 2026). A page with only one chart keeps its own layout.
+  document.querySelectorAll(".dashboard-page").forEach(function (page) {
+    if (page.id === "home" || page.id === "geography" || page.id === "methodology") return;
+    var grid = page.querySelector(".bslib-grid");                      // the page's outer grid (inside the sidebar layout on Critical Minerals)
+    if (!grid) return;
+    // Every card that is not inside another card (cards in an Annual / Quarterly
+    // toggle sit inside a chart's card and stay where they are)
+    var cards = [].slice.call(grid.querySelectorAll(".card")).filter(function (c) {
+      return !c.parentElement.closest(".card");
+    });
+    var count = cards.reduce(function (n, c) {
+      return n + (c.classList.contains("tabset") ? c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length : 1);
+    }, 0);
+    if (count < 2) return;
     var nav = document.createElement("nav");
     nav.className = "leftnav"; nav.setAttribute("aria-label", "Charts on this page");
     var items = [];
+    var groups = [];                                                   // collapsible headings (Dec 2026): { head, body }
+    var many = cards.filter(function (c) { return c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length > 1; }).length > 1;
+    function setOpen(g, open) {
+      if (!g.head.classList.contains("leftnav-toggle")) return;
+      g.head.setAttribute("aria-expanded", open ? "true" : "false");
+      g.body.hidden = !open;
+    }
+    function title(card) {
+      var t = card.querySelector(":scope > .card-header .card-title") || card.querySelector(":scope > .card-header");
+      if (!t) return card.dataset.title || "";
+      var c = t.cloneNode(true);                                       // the title without its tabs or (i) buttons
+      c.querySelectorAll(".nav, button, .page-guide-link").forEach(function (x) { x.remove(); });
+      return c.textContent.trim().replace(/\s+/g, " ");
+    }
     cards.forEach(function (card) {
-      var head = card.querySelector(".card-title");
-      var h = document.createElement("div");
-      h.className = "leftnav-group"; h.textContent = head ? head.textContent.trim() : "";
-      nav.appendChild(h);
-      card.querySelectorAll(".card-header .nav-tabs .nav-link").forEach(function (tab) {
+      card.classList.add("leftnav-card");
+      var tabs = card.querySelectorAll(":scope > .card-header .nav-tabs .nav-link");
+      if (tabs.length < 2) {                                           // a card without tabs, or with one: one entry (Dec 2026)
+        var only = tabs[0] || null;
+        var one = document.createElement("button");
+        one.type = "button"; one.className = "leftnav-item leftnav-single"; one.textContent = title(card);
+        one.addEventListener("click", function () { choose(card, only, one); });
+        nav.appendChild(one);
+        items.push({ card: card, tab: only, btn: one });
+        return;
+      }
+      // A heading with its charts in a body below it. With two or more such
+      // groups on a page the heading is a button that opens and closes its
+      // group; only one group is open at a time (Dec 2026)
+      var h = document.createElement(many ? "button" : "div");
+      h.className = "leftnav-group";
+      var body = document.createElement("div");
+      body.className = "leftnav-body";
+      body.id = page.id + "-leftnav-" + groups.length;
+      var g = { head: h, body: body };
+      if (many) {
+        h.type = "button"; h.classList.add("leftnav-toggle");
+        h.setAttribute("aria-controls", body.id);
+        h.innerHTML = '<span></span><span class="leftnav-chev" aria-hidden="true"></span>';
+        h.firstChild.textContent = title(card);
+        h.addEventListener("click", function () {
+          var open = h.getAttribute("aria-expanded") !== "true";
+          groups.forEach(function (x) { setOpen(x, x === g ? open : false); });
+        });
+      } else {
+        h.textContent = title(card);
+      }
+      groups.push(g);
+      nav.appendChild(h); nav.appendChild(body);
+      // Tabs named "Heading: Chart" (e.g. "Skilled Visas: Over Time") that share
+      // a heading with another tab in the card sit under that heading, by the
+      // short name (Dec 2026)
+      var split = [].map.call(tabs, function (tab) {
+        var m = tab.textContent.trim().match(/^(.+?):\s+(.+)$/);
+        return m ? { head: m[1], name: m[2] } : { head: null, name: tab.textContent.trim() };
+      });
+      var shared = function (h) { return h && split.filter(function (x) { return x.head === h; }).length > 1; };
+      var lastHead = null;
+      tabs.forEach(function (tab, i) {
+        var sub = shared(split[i].head) ? split[i].head : null;
+        if (sub && sub !== lastHead) {
+          var sh = document.createElement("div");
+          sh.className = "leftnav-sub"; sh.textContent = sub;
+          body.appendChild(sh);
+        }
+        lastHead = sub;
         var b = document.createElement("button");
-        b.type = "button"; b.className = "leftnav-item"; b.textContent = tab.textContent.trim();
+        b.type = "button"; b.className = "leftnav-item" + (sub ? " leftnav-subitem" : "");
+        b.textContent = sub ? split[i].name : tab.textContent.trim();
         b.addEventListener("click", function () { choose(card, tab, b); });
-        nav.appendChild(b);
-        items.push({ card: card, tab: tab, btn: b });
+        body.appendChild(b);
+        items.push({ card: card, tab: tab, btn: b, group: g });
       });
     });
     function choose(card, tab, btn) {
       cards.forEach(function (c) { c.classList.toggle("leftnav-off", c !== card); });
-      if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click();
+      if (tab) { if (window.bootstrap && bootstrap.Tab) bootstrap.Tab.getOrCreateInstance(tab).show(); else tab.click(); }
       items.forEach(function (it) { it.btn.classList.toggle("active", it.btn === btn); it.btn.setAttribute("aria-current", it.btn === btn ? "true" : "false"); });
+      var mine = items.filter(function (it) { return it.btn === btn; })[0];  // the chosen chart's group stays open, the others close
+      groups.forEach(function (g) { setOpen(g, !!(mine && mine.group === g)); });
       window.dispatchEvent(new Event("resize"));
     }
     grid.prepend(nav);
     grid.classList.add("leftnav-host");
     page.classList.add("leftnav-page");
     // Start on the tab that was showing in the first card
-    var first = items.filter(function (it) { return it.card === cards[0] && it.tab.classList.contains("active"); })[0] || items[0];
+    var first = items.filter(function (it) { return it.card === cards[0] && (!it.tab || it.tab.classList.contains("active")); })[0] || items[0];
     choose(first.card, first.tab, first.btn);
   });
 

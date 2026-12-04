@@ -789,7 +789,7 @@ imp_lbl <- c(TOT = "All countries", USA = "From the U.S.", CHIN = "From China", 
 imp_for <- function(cur) imp |>
   mutate(value = if (cur == "USD") value * fx_or_latest(fx_month(date)) else value) |>
   group_by(origin) |> mutate(smooth = roll12(value)) |> ungroup() |>
-  filter(date >= as.Date("2010-01-01"))
+  filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
 make_p15 <- function(cur) {
   p_imp <- "Imports of computers and parts, per month (12-month moving average)"
   p_cap <- "Information Media & Telecommunications equipment capex, per year (rolling four-quarter sum)"
@@ -797,7 +797,7 @@ make_p15 <- function(cur) {
   d_cap <- imt_epm |>
     mutate(value = if (cur == "USD") value * fx_or_latest(fx_quarter(date)) else value,
            smooth = roll4(value), series = "Equipment capex, information media and telecoms", panel = p_cap) |>
-    filter(date >= as.Date("2010-01-01"))
+    filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
   d <- bind_rows(d_imp, d_cap) |> mutate(panel = factor(panel, levels = c(p_imp, p_cap)))
   ggplot(d, aes(date)) +
     geom_line(data = filter(d, panel == p_imp), aes(y = value / 1000, group = series, colour = series),
@@ -812,7 +812,7 @@ make_p15 <- function(cur) {
                         breaks = c(unname(imp_lbl), "Equipment capex, information media and telecoms")) +
     scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.5),
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
-    scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
+    scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
     labs(title = "Imports of computers and parts, and equipment spending by the industry",
          subtitle = "Current prices. Imports: 12-month moving average, monthly values faint",
          x = NULL, y = NULL,
