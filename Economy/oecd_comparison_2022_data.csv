@@ -1,0 +1,33 @@
+"panel","code","country","year","gdp_usd","rank","is_au","who","country_label","v","layer","pc_ppp"
+"Nominal GDP","PL","Poland","2022","695607470875.276","15","FALSE","other","15. Poland","1.0013028042284",,
+"Nominal GDP","CH","Switzerland","2022","858479038993.75","14","FALSE","other","14. Switzerland","1.23575077196069",,
+"Nominal GDP","TR","Türkiye","2022","926097476913.818","13","FALSE","other","13. Türkiye","1.33308516577005",,
+"Nominal GDP","NL","Netherlands","2022","1046540797548.64","12","FALSE","other","12. Netherlands","1.50645914427329",,
+"Nominal GDP","ES","Spain","2022","1448850658406.62","11","FALSE","other","11. Spain","2.0855702215867",,
+"Nominal GDP","MX","Mexico","2022","1466934724243.38","10","FALSE","other","10. Mexico","2.11160160651621",,
+"Nominal GDP","AU","Australia","2022","1735181828436.06","9","TRUE","au","9. Australia","2.497734",,
+"Nominal GDP","KR","Korea","2022","1799363116866.52","8","FALSE","other","8. Korea","2.59012073645001",,
+"Nominal GDP","IT","Italy","2022","2104067630319.46","7","FALSE","other","7. Italy","3.0287323048358",,
+"Nominal GDP","CA","Canada","2022","2200562785046.32","6","FALSE","other","6. Canada","3.16763372994684",,
+"Nominal GDP","FR","France","2022","2794788137066.94","5","FALSE","other","5. France","4.02300049386784",,
+"Nominal GDP","GB","United Kingdom","2022","3181244350465.41","4","FALSE","other","4. United Kingdom","4.57929079607012",,
+"Nominal GDP","DE","Germany","2022","4201021706478.62","3","FALSE","other","3. Germany","6.04722489542619",,
+"Nominal GDP","JP","Japan","2022","4447976207314.78","2","FALSE","other","2. Japan","6.40270732561477",,
+"Nominal GDP","US","United States","2022","2.6054614e+13","1","FALSE","us","1. United States","37.5047122890465",,
+"Nominal GDP","AU","Australia","2022","1735181828436.06","9","TRUE","au","9. Australia","2.497734","GeomText",
+"Nominal GDP","US","United States","2022","2.6054614e+13","1","FALSE","us","1. United States","37.5047122890465","GeomText",
+"GDP per Person, Purchasing Power Parity","FI","Finland","2022",,"15",,"other","15. Finland",,,"62133.1375219912"
+"GDP per Person, Purchasing Power Parity","CA","Canada","2022",,"14",,"other","14. Canada",,,"64217.0443455227"
+"GDP per Person, Purchasing Power Parity","AU","Australia","2022",,"13",,"au","13. Australia",,,"66103.1797066957"
+"GDP per Person, Purchasing Power Parity","SE","Sweden","2022",,"12",,"other","12. Sweden",,,"66517.6358713011"
+"GDP per Person, Purchasing Power Parity","BE","Belgium","2022",,"11",,"other","11. Belgium",,,"68878.9167847285"
+"GDP per Person, Purchasing Power Parity","DE","Germany","2022",,"10",,"other","10. Germany",,,"69669.6495435563"
+"GDP per Person, Purchasing Power Parity","AT","Austria","2022",,"9",,"other","9. Austria",,,"72286.6352565355"
+"GDP per Person, Purchasing Power Parity","IS","Iceland","2022",,"8",,"other","8. Iceland",,,"76592.3392429534"
+"GDP per Person, Purchasing Power Parity","US","United States","2022",,"7",,"us","7. United States",,,"78008.6895811877"
+"GDP per Person, Purchasing Power Parity","DK","Denmark","2022",,"6",,"other","6. Denmark",,,"78554.1217617983"
+"GDP per Person, Purchasing Power Parity","NL","Netherlands","2022",,"5",,"other","5. Netherlands",,,"78630.3599072098"
+"GDP per Person, Purchasing Power Parity","CH","Switzerland","2022",,"4",,"other","4. Switzerland",,,"94629.7224204886"
+"GDP per Person, Purchasing Power Parity","NO","Norway","2022",,"3",,"other","3. Norway",,,"129914.042717786"
+"GDP per Person, Purchasing Power Parity","IE","Ireland","2022",,"2",,"other","2. Ireland",,,"138464.829172919"
+"GDP per Person, Purchasing Power Parity","LU","Luxembourg","2022",,"1",,"other","1. Luxembourg",,,"146919.145398495"

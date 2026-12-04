@@ -10,6 +10,7 @@ format:
       - theme/navigation.html   # drop-down menus and the A$/US$ toggle
       - theme/page-guides.html  # "How to read this page" link and pop-up on pages with jargon
       - theme/chart-footer.html # data date, and CSV and chart downloads, under each chart
+      - theme/report-builder.html # "Add to report" and "My report": build and print your own PDF
     scrolling: false
 filters:
   - theme/currency.lua   # attaches each chart's US$ version for the toggle
@@ -243,7 +244,7 @@ cat(paste0(
   '<section class="ov-hero">', arcs,
   '<div class="ov-kicker">CSIS Australia Chair</div>',
   '<h1 class="ov-title">U.S.-Australia Economic Dashboard</h1>',
-  '<p class="ov-lede">Australia is often said to rely on China for prosperity and the U.S. for security, but that holds only for goods trade: count services, investment, intellectual property and technology, and the U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built entirely from official U.S. and Australian data. Hover over any chart for exact values. ',
+  '<p class="ov-lede">The U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built entirely from official U.S. and Australian data. Hover over any chart for exact values. ',
   '<a class="ov-contact-link" href="#methodology" data-page="methodology" data-scroll="authors">Author contact information</a></p>',
   # "Updated <date> · Next update <month>": the next update is the next ABS
   # national accounts release in editions/release_dates.csv. The edition stamp
@@ -255,7 +256,14 @@ cat(paste0(
   '<section class="ov-keyfig"><h2 class="ov-keyfig-title">Key Figures</h2>',
   '<div class="ov-stats">', paste(stats, collapse = ""), '</div></section>',
   '<section class="ov-section ov-explore"><h2 class="ov-h2">Explore the Relationship</h2>',
-  '<div class="ov-grid">', paste(tiles, collapse = ""), '</div></section>',
+  # The 12 page buttons as a carousel, three at a time (Dec 2026): arrows and
+  # dots to move, and it moves on by itself every few seconds unless the
+  # pointer or keyboard focus is on it (theme/navigation.html, section 1g)
+  '<div class="ov-carousel" aria-roledescription="carousel" aria-label="Dashboard pages">',
+  '<button type="button" class="ov-car-btn ov-car-prev" aria-label="Previous pages">&#8249;</button>',
+  '<div class="ov-car-window"><div class="ov-grid ov-car-track">', paste(tiles, collapse = ""), '</div></div>',
+  '<button type="button" class="ov-car-btn ov-car-next" aria-label="Next pages">&#8250;</button>',
+  '<div class="ov-car-dots" role="tablist" aria-label="Choose pages"></div></div></section>',
   # Footer: who publishes the dashboard, contact and methodology
   '<footer class="ov-footer">&copy; ', format(Sys.Date(), "%Y"), ' Center for Strategic and International Studies (CSIS), ', '<a href="https://www.csis.org/programs/australia-chair" target="_blank" rel="noopener">Australia Chair</a>. ', '<a href="#methodology" data-page="methodology">Methodology, sources and how to cite</a>.</footer>',
   '</div>',
@@ -270,6 +278,28 @@ cat(paste0(
   '    if (t) setTimeout(function () { var c = t.closest(".card-body"); if (c) c.scrollTop += t.getBoundingClientRect().top - c.getBoundingClientRect().top - 8; }, 250); }',
   '});</script>'
 ))
+
+# Earlier years of the "Economy in Latest Year" charts, for the year menu
+# (theme/navigation.html, section 1f). Written by '1b. Economy.R' as
+# Economy/<chart>_<year>.png with Economy/year_versions.csv listing them.
+# Only their addresses go in the page: the files are published beside the
+# dashboard ('4. Render and publish.R') and downloaded when a year is picked.
+yv <- safely_num(read.csv("Economy/year_versions.csv"))
+if (!is.null(yv) && nrow(yv)) {
+  rel <- function(f) if (file.exists(f)) f else NULL
+  out <- lapply(split(yv, yv$chart), function(d) {
+    d <- d[order(-d$year), ]
+    list(latest = d$year[d$latest][1], years = as.list(d$year),
+         files = setNames(lapply(d$year[!d$latest], function(y) {
+           b <- sprintf("Economy/%s_%d", d$chart[1], y)
+           list(aud = rel(paste0(b, ".png")), usd = rel(paste0(b, "_usd.png")),
+                hover = rel(paste0(b, "_hover.json")), hover_usd = rel(paste0(b, "_usd_hover.json")),
+                csv = rel(paste0(b, "_data.csv")), period = as.character(y))
+         }), as.character(d$year[!d$latest])))
+  })
+  cat('<script type="application/json" id="year-versions">',
+      gsub("</", "<\\\\/", jsonlite::toJSON(out, auto_unbox = TRUE, null = "null")), '</script>', sep = "")
+}
 ```
 :::
 
@@ -969,6 +999,29 @@ if (!file.exists(mtab_file)) {
 ![](<Economy/productivity_growth_quarterly_au_us.png>){title="Quarterly Growth in Labor Productivity, Australia and the United States"}
 :::
 
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+# CSIS publications related to this page, from research_links.csv (one row per
+# piece: page id, title, author, date, link, a one-sentence summary). Add a
+# row there to list a new piece; it appears here on the next render.
+rl <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
+rl <- if (is.null(rl)) NULL else rl[rl$page == "economic-indicators", ]
+esc <- function(x) htmltools::htmlEscape(x)
+items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else {
+  rl <- rl[order(rl$date, decreasing = TRUE), ]
+  paste0('<ul class="research-list">', paste(sprintf(
+    '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
+    esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
+}
+cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
+    '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
+```
+
 
 # Energy {orientation="columns"}
 
@@ -1069,10 +1122,6 @@ if (!file.exists(mtab_file)) {
 ![](Migration/student_exchange_visas_australians.png){title="Student and Exchange Visas Issued to Australians"}
 
 ## Column {.tabset width="50%" title="Americans in Australia"}
-
-### Net Migration
-
-![](Migration/nom_usa_national.png){title="Net Migration of Americans to Australia"}
 
 ### Skilled Visas by Occupation
 
