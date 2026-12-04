@@ -332,3 +332,36 @@ map_h <- 11.4 * (view[["ymax"]] - view[["ymin"]]) / (view[["xmax"]] - view[["xmi
 # File name kept as "US-..." (no full stops): the dashboard reads this name
 ggsave("US-Australia distance map.png", map_pacific, width = 12, height = map_h, dpi = 200, bg = "transparent")
 showtext_auto(FALSE)
+
+# ---- Home page map (Dec 2026) ----------------------------------------------------
+# The light Pacific map beside the Home page intro: Australia and the U.S. in
+# navy, linked by gold great-circle arcs. Saved with ggplot2's own ggsave (no
+# chart footer, data file or hover map: it is a picture, not a chart).
+local({
+  sf::sf_use_s2(FALSE)
+  w <- sf::st_make_valid(sf::st_as_sf(maps::map("world2", plot = FALSE, fill = TRUE)))
+  hi <- w[sub(":.*", "", w$ID) %in% c("Australia", "USA"), ]
+  cities <- data.frame(name = c("Canberra", "Sydney", "Perth", "Washington", "San Francisco", "Honolulu"),
+                       lon = c(149.13, 151.21, 115.86, -77.04, -122.42, -157.86),
+                       lat = c(-35.28, -33.87, -31.95, 38.90, 37.77, 21.31))
+  gc <- function(a, b, n = 160) {             # great circle between two (lon, lat) points
+    la1 <- a[2] * pi / 180; lo1 <- a[1] * pi / 180; la2 <- b[2] * pi / 180; lo2 <- b[1] * pi / 180
+    d <- 2 * asin(sqrt(sin((la2 - la1) / 2)^2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2)^2))
+    f <- seq(0, 1, length.out = n); A <- sin((1 - f) * d) / sin(d); B <- sin(f * d) / sin(d)
+    x <- A * cos(la1) * cos(lo1) + B * cos(la2) * cos(lo2); y <- A * cos(la1) * sin(lo1) + B * cos(la2) * sin(lo2)
+    z <- A * sin(la1) + B * sin(la2)
+    data.frame(lon = (atan2(y, x) * 180 / pi) %% 360, lat = atan2(z, sqrt(x^2 + y^2)) * 180 / pi)
+  }
+  cc <- function(n) as.numeric(cities[cities$name == n, c("lon", "lat")])
+  pairs <- list(c("Canberra", "Washington"), c("Sydney", "San Francisco"), c("Perth", "Honolulu"))
+  arcs <- do.call(rbind, lapply(seq_along(pairs), function(k) cbind(gc(cc(pairs[[k]][1]), cc(pairs[[k]][2])), id = k)))
+  cities$lon360 <- cities$lon %% 360
+  p <- ggplot() +
+    geom_sf(data = w, fill = "#DCE2EC", colour = "#C9D1DE", linewidth = 0.15) +
+    geom_sf(data = hi, fill = "#00205B", colour = "#00205B", linewidth = 0.2) +
+    geom_path(data = arcs, aes(lon, lat, group = id), colour = "#F2A900", linewidth = 1) +
+    geom_point(data = cities, aes(lon360, lat), colour = "white", fill = "#F2A900", shape = 21, size = 2.3, stroke = 0.8) +
+    coord_sf(xlim = c(110, 296), ylim = c(-45, 55), expand = FALSE, crs = 4326, default_crs = 4326, datum = NA) +
+    theme_void() + theme(plot.background = element_rect(fill = "#F4F6FA", colour = NA), plot.margin = margin(0, 0, 0, 0))
+  ggplot2::ggsave("home_pacific_map.png", p, width = 9, height = 4.8, dpi = 150, bg = "#F4F6FA")
+})

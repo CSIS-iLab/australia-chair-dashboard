@@ -145,20 +145,17 @@ rank_fig <- function(r) if (is.null(r) || is.na(r$rank)) "a leading" else fig(pa
 # Patents: the U.S. is the largest country of origin of patent applicants in
 # Australia (IP RAPID, standard patents filed in 2025: U.S. 41%, China 10%,
 # Australia 9%; checked Nov 2026)
+stat2 <- function(page, num, label) sprintf(
+  '<a class="ov-stat" href="#%s" data-page="%s"><div class="ov-stat-num">%s</div><div class="ov-stat-label">%s</div></a>',
+  page, page, num, label)
+rank_txt <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 stats <- c(
-  stat("trade-in-services",
-       sprintf("The U.S. is Australia&rsquo;s %s services trading partner", rank_fig(svc_rank))),
-  stat("trade-in-goods",
-       sprintf("The U.S. is Australia&rsquo;s %s goods trading partner", rank_fig(goods_rank))),
-  stat("trade-overview",
-       if (isTRUE(surplus > 0)) sprintf("The U.S. runs a %s trade surplus with Australia", fig(money0(surplus, surplus_usd)))
-       else sprintf("Australia runs a %s trade surplus with the U.S.", fig(money0(-surplus, -surplus_usd)))),
-  stat("investment",
-       sprintf("The U.S. is Australia&rsquo;s %s foreign investor, investing %s", rank_word(us_in_rank), fig(money0(us_in, us_in_usd)))),
-  stat("investment",
-       sprintf("The U.S. is the %s destination for Australian investment abroad, at %s", rank_word(us_out_rank), fig(money0(us_out, us_out_usd)))),
-  stat("intellectual-property",
-       sprintf("The U.S. is the largest patent filer in Australia, with %s of applications", fig(sprintf("%.0f%%", 100 * pat$share_us))))
+  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&rsquo;s %s foreign investor", rank_word(us_in_rank))),
+  stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank))),
+  stat2("trade-in-services", rank_txt(svc_rank), "Australia&rsquo;s services trading partner"),
+  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S."),
+  stat2("trade-in-goods", rank_txt(goods_rank), "Australia&rsquo;s goods trading partner"),
+  stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia")
 )
 
 # Page buttons: trade first, as in the Key Figures; each thumbnail is the
@@ -241,7 +238,7 @@ glance_html <- if (is.null(facts) || nrow(facts) != 2) "" else {
 
 cat(paste0(
   '<div class="ov ov-home">',
-  '<section class="ov-hero">', arcs,
+  '<section class="ov-hero ov-hero2">', arcs, '<div class="ov-hero-text">',
   '<div class="ov-kicker">CSIS Australia Chair</div>',
   '<h1 class="ov-title">U.S.-Australia Economic Dashboard</h1>',
   '<p class="ov-lede">The U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built entirely from official U.S. and Australian data. Hover over any chart for exact values. ',
@@ -252,18 +249,25 @@ cat(paste0(
   '<div class="ov-meta">Updated ', trimws(gsub(" +", " ", format(Sys.time(), "%e %B %Y", tz = "America/New_York"))),
   if (!is.null(next_rel)) paste0(' &middot; Next update ', next_rel) else '',
   '<span class="ov-edition-stamp" hidden>', edition_stamp(edition), '</span></div>',
+  '</div><div class="ov-hero-map"><img src="', knitr::image_uri("Overview/home_pacific_map.png"), '" alt="Map of the Pacific: Australia and the United States linked across the ocean"></div>',
   '</section>',
   '<section class="ov-keyfig"><h2 class="ov-keyfig-title">Key Figures</h2>',
   '<div class="ov-stats">', paste(stats, collapse = ""), '</div></section>',
-  '<section class="ov-section ov-explore"><h2 class="ov-h2">Explore the Relationship</h2>',
+  # Chart of the Quarter: one chart shown large, changed each quarter (the chart,
+  # the page it opens and the line under it are set just here)
+  '<section class="ov-section ov-explore ov-explore2"><div class="ov-feature"><h2 class="ov-h2">Chart of the Quarter</h2>',
+  '<a class="ov-feature-card" href="#trade-overview" data-page="trade-overview">',
+  '<img src="', knitr::image_uri("Trade/us_au_trade_balance.png"), '" data-usd="', knitr::image_uri("Trade/us_au_trade_balance_usd.png"), '" alt="Australia&rsquo;s trade with the United States, goods and services">',
+  '<div class="ov-feature-line">', if (isTRUE(surplus > 0)) sprintf('The U.S. ran a %s trade surplus with Australia last year. ', money0(surplus, surplus_usd)) else '', '<span class="ov-feature-go">See Trade Overview &rarr;</span></div></a></div>',
+  '<div class="ov-explore-right"><h2 class="ov-h2">Explore the Relationship</h2>',
   # The 12 page buttons as a carousel, three at a time (Dec 2026): arrows and
   # dots to move, and it moves on by itself every few seconds unless the
   # pointer or keyboard focus is on it (theme/navigation.html, section 1g)
-  '<div class="ov-carousel" aria-roledescription="carousel" aria-label="Dashboard pages">',
+  '<div class="ov-carousel" data-per="2" aria-roledescription="carousel" aria-label="Dashboard pages">',
   '<button type="button" class="ov-car-btn ov-car-prev" aria-label="Previous pages">&#8249;</button>',
   '<div class="ov-car-window"><div class="ov-grid ov-car-track">', paste(tiles, collapse = ""), '</div></div>',
   '<button type="button" class="ov-car-btn ov-car-next" aria-label="Next pages">&#8250;</button>',
-  '<div class="ov-car-dots" role="tablist" aria-label="Choose pages"></div></div></section>',
+  '<div class="ov-car-dots" role="tablist" aria-label="Choose pages"></div></div></div></section>',
   # Footer: who publishes the dashboard, contact and methodology
   '<footer class="ov-footer">&copy; ', format(Sys.Date(), "%Y"), ' Center for Strategic and International Studies (CSIS), ', '<a href="https://www.csis.org/programs/australia-chair" target="_blank" rel="noopener">Australia Chair</a>. ', '<a href="#methodology" data-page="methodology">Methodology, sources and how to cite</a>.</footer>',
   '</div>',
