@@ -83,7 +83,7 @@ TITLE_SMALL <- c("a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet"
                  "about", "above", "across", "after", "against", "along", "among", "around", "as", "at",
                  "before", "behind", "below", "beneath", "beside", "between", "beyond", "by", "despite",
                  "during", "except", "from", "in", "into", "of", "on", "onto", "over", "per", "since",
-                 "through", "throughout", "to", "toward", "towards", "under", "until", "upon", "via", "vs",
+                 "through", "throughout", "to", "toward", "towards", "under", "until", "upon", "via", "vs", "versus",
                  "with", "within", "without", "including")
 TITLE_KEEP  <- c("bn", "tn", "m", "k", "km", "kt", "mt", "pj", "gwh", "twh", "mwh", "e.g.", "i.e.", "etc.", "n.e.c.", "n.i.e", "n.i.e.")
 title_case <- function(x) {
@@ -320,8 +320,16 @@ amp_and <- function(x) {
   nm <- names(x)
   keep <- grepl(paste(AMP_KEEP, collapse = "|"), x)
   x[!keep & !is.na(x)] <- gsub(" & ", " and ", x[!keep & !is.na(x)], fixed = TRUE)
+  x <- gsub("\u2019", "'", x, fixed = TRUE)    # straight apostrophes throughout
   names(x) <- if (is.null(nm)) NULL else amp_and(nm)
   x
+}
+# Titles and subtitles say "U.S." (not "United States") and "versus" (not "vs").
+head_words <- function(x) {
+  if (!is.character(x)) return(x)
+  x <- gsub("United States\\.", "U.S.", x)                     # no "U.S.." at a sentence end
+  x <- gsub("United States(?! of America)", "U.S.", x, perl = TRUE)
+  gsub("\\bvs\\.?(?= )", "versus", x, perl = TRUE)
 }
 amp_and_plot <- function(p) {
   if (!inherits(p, "ggplot")) return(p)
@@ -332,6 +340,9 @@ amp_and_plot <- function(p) {
   }
   for (el in c("title", "subtitle", "fill", "colour", "color", "x", "y"))
     if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- amp_and(p$labels[[el]])
+  for (el in c("title", "subtitle"))
+    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- head_words(p$labels[[el]])
+  if (is.character(p$labels$caption) && length(p$labels$caption) == 1) p$labels$caption <- gsub("\u2019", "'", p$labels$caption, fixed = TRUE)
   for (i in seq_along(p$scales$scales)) {
     sc <- p$scales$scales[[i]]
     if (!inherits(sc, "ScaleDiscrete")) next
@@ -357,8 +368,8 @@ amp_and_plot <- function(p) {
 house_style <- function(p, width_in = NULL) {
   if (inherits(p, "patchwork")) {
     for (k in seq_along(p$patches$plots)) p$patches$plots[[k]] <- title_case_plot(p$patches$plots[[k]])
-    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(amp_and(p$patches$annotation$title))
-    if (is.character(p$patches$annotation$subtitle)) p$patches$annotation$subtitle <- amp_and(p$patches$annotation$subtitle)
+    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(head_words(amp_and(p$patches$annotation$title)))
+    if (is.character(p$patches$annotation$subtitle)) p$patches$annotation$subtitle <- head_words(amp_and(p$patches$annotation$subtitle))
   }
   one_plot <- function(q) {
     if (!inherits(q, "ggplot")) return(q)
