@@ -292,7 +292,12 @@
     nav.className = "leftnav"; nav.setAttribute("aria-label", "Charts on this page");
     var items = [];
     var groups = [];                                                   // collapsible headings (Dec 2026): { head, body }
-    var many = cards.filter(function (c) { return c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length > 1; }).length > 1;
+    // Cards marked .leftnav-heading in the qmd (e.g. Services Traded with the
+    // U.S.) are listed under a heading, like a card with several tabs, with
+    // one entry named by a <span class="leftnav-label" hidden> in the card
+    var many = cards.filter(function (c) {
+      return c.classList.contains("leftnav-heading") || c.querySelectorAll(":scope > .card-header .nav-tabs .nav-link").length > 1;
+    }).length > 1;
     function setOpen(g, open) {
       if (!g.head.classList.contains("leftnav-toggle")) return;
       g.head.setAttribute("aria-expanded", open ? "true" : "false");
@@ -308,7 +313,8 @@
     cards.forEach(function (card) {
       card.classList.add("leftnav-card");
       var tabs = card.querySelectorAll(":scope > .card-header .nav-tabs .nav-link");
-      if (tabs.length < 2) {                                           // a card without tabs, or with one: one entry (Dec 2026)
+      var headed = card.classList.contains("leftnav-heading");         // a one-chart card that still gets a heading (Dec 2026)
+      if (tabs.length < 2 && !headed) {                                // a card without tabs, or with one: one entry (Dec 2026)
         var only = tabs[0] || null;
         var one = document.createElement("button");
         one.type = "button"; one.className = "leftnav-item leftnav-single"; one.textContent = title(card);
@@ -347,6 +353,17 @@
         var m = tab.textContent.trim().match(/^(.+?):\s+(.+)$/);
         return m ? { head: m[1], name: m[2] } : { head: null, name: tab.textContent.trim() };
       });
+      if (headed && tabs.length < 2) {
+        var only1 = tabs[0] || null;
+        var b1 = document.createElement("button");
+        b1.type = "button"; b1.className = "leftnav-item";
+        var lab = card.querySelector(".leftnav-label");                // the entry's name: <span class="leftnav-label" hidden> in the card
+        b1.textContent = lab ? lab.textContent.trim() : (only1 ? only1.textContent.trim() : title(card));
+        b1.addEventListener("click", function () { choose(card, only1, b1); });
+        body.appendChild(b1);
+        items.push({ card: card, tab: only1, btn: b1, group: g });
+        return;
+      }
       var shared = function (h) { return h && split.filter(function (x) { return x.head === h; }).length > 1; };
       var lastHead = null;
       tabs.forEach(function (tab, i) {

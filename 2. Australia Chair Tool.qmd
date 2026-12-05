@@ -491,8 +491,9 @@ if (length(files) == 0) {
 
 ## Column
 
+::: {.card .leftnav-heading title="Services Traded with the U.S."}
+<span class="leftnav-label" hidden>By Service</span>
 ```{r}
-#| title: "Services Traded with the U.S."
 #| echo: false
 #| output: asis
 #| padding: 0
@@ -624,6 +625,7 @@ if (length(svc_files) == 0) {
   ))
 }
 ```
+:::
 
 
 # Investment {orientation="columns"}
