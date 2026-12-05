@@ -387,7 +387,7 @@ if (!nzchar(bea_key)) {
       scale_fill_manual(values = setNames(unname(csis_colours[c("red", "navy")]), di_levels)) +
       scale_y_continuous(labels = lab_bn(sym), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
       scale_x_date(breaks = qtr_breaks(d$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
-      labs(hover_accuracy = 0.1, title = "U.S.-Australia direct investment flows, by quarter",
+      labs(hover_accuracy = 0.1, title = "Direct investment flows",
            subtitle = sprintf("New direct investment, net of withdrawals. Last four quarters: U.S. into Australia %s; Australia into the U.S. %s",
                               fmt_bn(tot$v[tot$series == di_levels[1]], sym), fmt_bn(tot$v[tot$series == di_levels[2]], sym)),
            x = NULL, y = NULL,

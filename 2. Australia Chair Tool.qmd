@@ -641,9 +641,9 @@ if (length(svc_files) == 0) {
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-### Flows: U.S.-Australia Direct Investment
+### Flows: Direct Investment Flows
 
-![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows between the U.S. and Australia, by Quarter"}
+![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
 
 
 # Data Centers {orientation="columns"}
