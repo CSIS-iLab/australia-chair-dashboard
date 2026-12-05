@@ -34,7 +34,7 @@
   // see TRADE below), no longer a menu of three
   var MENUS = [
     // Nov 2026: data centers and intellectual property sit under Investment
-    ["Investment", [["investment", "Foreign Investment Flows"],
+    ["Investment", [["investment", "Foreign Investment"],
                     ["data-centers", "Data Centers"],
                     ["intellectual-property", "Intellectual Property"]]]
   ];
@@ -364,7 +364,11 @@
         items.push({ card: card, tab: only1, btn: b1, group: g });
         return;
       }
-      var shared = function (h) { return h && split.filter(function (x) { return x.head === h; }).length > 1; };
+      // A card marked .leftnav-split in the qmd (e.g. Foreign Investment:
+      // Positions and Flows) puts every "Heading: Chart" tab under its heading,
+      // even a heading with one chart (Dec 2026)
+      var splitAll = card.classList.contains("leftnav-split");
+      var shared = function (h) { return h && (splitAll || split.filter(function (x) { return x.head === h; }).length > 1); };
       var lastHead = null;
       tabs.forEach(function (tab, i) {
         var sub = shared(split[i].head) ? split[i].head : null;

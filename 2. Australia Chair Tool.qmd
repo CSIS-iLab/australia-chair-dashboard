@@ -171,7 +171,7 @@ tile <- function(page, title, text, img) {
 
 tiles <- c(
   tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
-  tile("investment", "Foreign Investment Flows", "Two-way investment positions with the U.S. and Australia&#39;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
+  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
   tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
@@ -631,21 +631,19 @@ if (length(svc_files) == 0) {
 
 # Investment {orientation="columns"}
 
-## Column {.tabset width="50%" title="Foreign Investment Flows"}
+## Column {.tabset .leftnav-split title="Foreign Investment"}
 
-### By Partner
+### Positions: By Partner
 
 ![](<Investment/iip_levels_latest.png>){title="Two-Way Investment between Australia and Selected Major Partners"}
 
-### By Type of Investment
+### Positions: By Type of Investment
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-## Column {width="50%"}
+### Flows: U.S.-Australia Direct Investment
 
-::: {.card title="U.S.-Australia Direct Investment Flows, by Quarter"}
 ![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows between the U.S. and Australia, by Quarter"}
-:::
 
 
 # Data Centers {orientation="columns"}
