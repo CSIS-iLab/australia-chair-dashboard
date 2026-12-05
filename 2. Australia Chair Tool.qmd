@@ -33,6 +33,26 @@ suppressPackageStartupMessages({ library(readr); library(dplyr) })
 
 safely_num <- function(expr) tryCatch(expr, error = function(e) NULL)
 
+# CSIS Research card: the CSIS publications listed for a page in
+# research_links.csv (one row per piece: page id, title, author, date, link,
+# a one-sentence summary), newest first. Add a row there to list a new piece;
+# it appears on the next render. Pages with a card: Trade, Data Centers,
+# Intellectual Property, Critical Minerals, Economic Indicators, Research and
+# AI, Human Capital (pieces from the past two years, Dec 2026).
+research_card <- function(page) {
+  rl <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
+  rl <- if (is.null(rl)) NULL else rl[rl$page == page, ]
+  esc <- function(x) htmltools::htmlEscape(x)
+  items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else {
+    rl <- rl[order(rl$date, decreasing = TRUE), ]
+    paste0('<ul class="research-list">', paste(sprintf(
+      '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
+      esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
+  }
+  cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
+      '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
+}
+
 # Quarterly edition this render belongs to (release dates in editions/release_dates.csv)
 if (Sys.getenv("DASHBOARD_DIR") == "") Sys.setenv(DASHBOARD_DIR = normalizePath(getwd(), winslash = "/"))
 source("3. Editions.R")
@@ -629,6 +649,16 @@ if (length(svc_files) == 0) {
 :::
 
 
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("trade-overview")
+```
+
 # Investment {orientation="columns"}
 
 ## Column {.tabset .leftnav-split title="Foreign Investment"}
@@ -712,6 +742,16 @@ cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><t
 
 
 
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("data-centers")
+```
+
 # Intellectual Property {orientation="columns"}
 
 <!-- Dec 2026: grouped by Patents and Trademarks (U.S. applicants in Australia,
@@ -773,6 +813,16 @@ cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><t
 
 ![](Patents/tm_us_au_coapplied_classes.png){title="Joint U.S.-Australian Trademark Applications in Australia, by Class"}
 
+
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("intellectual-property")
+```
 
 # Critical Minerals
 
@@ -985,6 +1035,16 @@ if (!file.exists(mtab_file)) {
 }
 ```
 
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("critical-minerals")
+```
+
 # Economic Indicators {orientation="columns"}
 
 ## Column {.tabset width="50%" title="Size and Structure"}
@@ -1047,20 +1107,7 @@ if (!file.exists(mtab_file)) {
 ```{r}
 #| echo: false
 #| output: asis
-# CSIS publications related to this page, from research_links.csv (one row per
-# piece: page id, title, author, date, link, a one-sentence summary). Add a
-# row there to list a new piece; it appears here on the next render.
-rl <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
-rl <- if (is.null(rl)) NULL else rl[rl$page == "economic-indicators", ]
-esc <- function(x) htmltools::htmlEscape(x)
-items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else {
-  rl <- rl[order(rl$date, decreasing = TRUE), ]
-  paste0('<ul class="research-list">', paste(sprintf(
-    '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
-    esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
-}
-cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
-    '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
+research_card("economic-indicators")
 ```
 
 
@@ -1144,6 +1191,16 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 ![](Tech/F_rd_intensity.png){title="R&D Intensity"}
 
 
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("research-and-ai")
+```
+
 # Human Capital {orientation="columns"}
 
 ## Column {.tabset width="50%" title="Australians in the U.S."}
@@ -1174,6 +1231,16 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ![](Migration/us_citizens_temporary_visas.png){title="Temporary Visas Held by Americans in Australia, by Type"}
 
+
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+research_card("human-capital")
+```
 
 # Geography {scrolling="true"}
 
