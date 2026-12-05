@@ -118,7 +118,15 @@ cached <- function(name, expr, refresh = REFRESH, max_age = MAX_AGE_DAYS) {
     message("fetching  : ", name)
   }
   
-  value <- force(expr)
+  # If the download fails (e.g. OpenAlex is down or has changed), keep using
+  # the saved copy rather than stopping, as the other scripts do (Dec 2026)
+  value <- tryCatch(force(expr), error = function(e) {
+    if (!file.exists(f)) stop(e)
+    message(sprintf("Couldn't refresh %s (%s); using the copy saved %s", name, conditionMessage(e),
+                    format(file.mtime(f), "%d %B %Y")))
+    NULL
+  })
+  if (is.null(value)) return(readRDS(f))
   saveRDS(value, f)
   attr(value, "fetched_at") <- Sys.time()
   value
@@ -427,8 +435,11 @@ write_csv(au_institutions, "C_australian_institutions.csv")
 p_c <- au_institutions |>
   filter(technology %in% c("Artificial intelligence", "Quantum computing",
                            "Cybersecurity", "Advanced comms (5G/6G)")) |>
-  mutate(label = str_remove(label, "^The "),
-         # Facet-local ordering without tidytext: make each label unique per
+  mutate(label = str_remove(label, "^The ")) |>
+  # Data61 is part of CSIRO (Dec 2026): counted with it, not as its own institution
+  mutate(label = if_else(label == "Data61", "Commonwealth Scientific and Industrial Research Organisation", label)) |>
+  group_by(technology, label) |> summarise(n = sum(n), .groups = "drop") |>
+  mutate(# Facet-local ordering without tidytext: make each label unique per
          # facet, order globally, then strip the suffix at render time.
          label = fct_reorder(paste(label, technology, sep = "\u001f"), n)) |>
   ggplot(aes(n, label)) +
@@ -446,7 +457,7 @@ p_c <- au_institutions |>
     title    = "Leading Australian institutions by publications in each field",
     subtitle = paste0("Publications ", min(YEARS), "–", max(YEARS), ", top six institutions per field"),
     x = NULL, y = NULL, caption = paste0(OA_SRC, "
-", OA_NOTE)
+", OA_NOTE, " CSIRO includes its Data61 unit.")
   ) +
   theme_minimal(base_size = 12) +
   theme(plot.title = element_text(face = "bold", size = 15),

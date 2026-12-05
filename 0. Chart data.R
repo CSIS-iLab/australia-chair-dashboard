@@ -83,7 +83,7 @@ TITLE_SMALL <- c("a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet"
                  "about", "above", "across", "after", "against", "along", "among", "around", "as", "at",
                  "before", "behind", "below", "beneath", "beside", "between", "beyond", "by", "despite",
                  "during", "except", "from", "in", "into", "of", "on", "onto", "over", "per", "since",
-                 "through", "throughout", "to", "toward", "towards", "under", "until", "upon", "via", "vs",
+                 "through", "throughout", "to", "toward", "towards", "under", "until", "upon", "via", "vs", "versus",
                  "with", "within", "without", "including")
 TITLE_KEEP  <- c("bn", "tn", "m", "k", "km", "kt", "mt", "pj", "gwh", "twh", "mwh", "e.g.", "i.e.", "etc.", "n.e.c.", "n.i.e", "n.i.e.")
 title_case <- function(x) {
@@ -303,13 +303,77 @@ house_grid <- function(p) {
   ggplot2::theme(panel.grid.minor = none)
 }
 
+# "and", not "&", in chart text (CSIS style; Dec 2026): titles, subtitles,
+# legends, panel titles and category labels, wherever the words come from
+# (a script's own text or a source's category names, e.g. DFAT's "Minerals &
+# fuels"). Firm names keep their ampersand. Footnotes are left alone, as they
+# quote publication titles.
+AMP_KEEP <- c("Ernst & Young", "Johnson & Johnson", "Procter & Gamble", "Black & Veatch",
+              "Marsh & McLennan", "Bain & Company", "Booz Allen & Hamilton", "Simpson Thacher & Bartlett")
+amp_and <- function(x) {
+  if (is.factor(x)) {
+    new <- amp_and(levels(x))
+    if (!anyDuplicated(new)) levels(x) <- new
+    return(x)
+  }
+  if (!is.character(x)) return(x)
+  nm <- names(x)
+  keep <- grepl(paste(AMP_KEEP, collapse = "|"), x)
+  x[!keep & !is.na(x)] <- gsub(" & ", " and ", x[!keep & !is.na(x)], fixed = TRUE)
+  x <- gsub("\u2019", "'", x, fixed = TRUE)    # straight apostrophes throughout
+  names(x) <- if (is.null(nm)) NULL else amp_and(nm)
+  x
+}
+# Titles and subtitles say "U.S." (not "United States") and "versus" (not "vs").
+head_words <- function(x) {
+  if (!is.character(x)) return(x)
+  x <- gsub("United States\\.", "U.S.", x)                     # no "U.S.." at a sentence end
+  x <- gsub("United States(?! of America)", "U.S.", x, perl = TRUE)
+  gsub("\\bvs\\.?(?= )", "versus", x, perl = TRUE)
+}
+amp_and_plot <- function(p) {
+  if (!inherits(p, "ggplot")) return(p)
+  fix_df <- function(d) { if (is.data.frame(d)) d[] <- lapply(d, amp_and); d }
+  p$data <- fix_df(p$data)
+  for (i in seq_along(p$layers)) if (is.data.frame(p$layers[[i]]$data)) {
+    p$layers[[i]]$data <- fix_df(p$layers[[i]]$data)    # in place: doing it twice changes nothing
+  }
+  for (el in c("title", "subtitle", "fill", "colour", "color", "x", "y"))
+    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- amp_and(p$labels[[el]])
+  for (el in c("title", "subtitle"))
+    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- head_words(p$labels[[el]])
+  if (is.character(p$labels$caption) && length(p$labels$caption) == 1) p$labels$caption <- gsub("\u2019", "'", p$labels$caption, fixed = TRUE)
+  for (i in seq_along(p$scales$scales)) {
+    sc <- p$scales$scales[[i]]
+    if (!inherits(sc, "ScaleDiscrete")) next
+    sc <- sc$clone()
+    for (f in c("breaks", "limits", "labels")) if (is.character(sc[[f]])) sc[[f]] <- amp_and(sc[[f]])
+    if (is.function(sc$labels) && !inherits(sc$labels, "waiver")) { f0 <- sc$labels; sc$labels <- function(x) amp_and(f0(x)) }
+    # scale_*_manual(values = c(name = colour)): rename the values too
+    raw <- function(f) { if (inherits(f, "ggproto_method")) f <- environment(f)$f; f }
+    pal <- raw(sc$palette); pe <- if (is.function(pal)) environment(pal) else NULL
+    if (!is.null(pe) && exists("values", envir = pe, inherits = FALSE) && !is.null(names(pe$values)) &&
+        any(grepl(" & ", names(pe$values), fixed = TRUE))) {
+      pe2 <- new.env(parent = parent.env(pe)); for (v in ls(pe, all.names = TRUE)) assign(v, get(v, pe), pe2)
+      pe2$values <- amp_and(pe$values)
+      environment(pal) <- pe2; sc$palette <- pal
+      lim <- raw(sc$limits)
+      if (is.function(lim) && identical(environment(lim), pe)) { environment(lim) <- pe2; sc$limits <- lim }
+    }
+    p$scales$scales[[i]] <- sc
+  }
+  p
+}
+
 house_style <- function(p, width_in = NULL) {
   if (inherits(p, "patchwork")) {
     for (k in seq_along(p$patches$plots)) p$patches$plots[[k]] <- title_case_plot(p$patches$plots[[k]])
-    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(p$patches$annotation$title)
+    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(head_words(amp_and(p$patches$annotation$title)))
+    if (is.character(p$patches$annotation$subtitle)) p$patches$annotation$subtitle <- head_words(amp_and(p$patches$annotation$subtitle))
   }
   one_plot <- function(q) {
     if (!inherits(q, "ggplot")) return(q)
+    q <- amp_and_plot(q)
     cap <- tryCatch(ggplot2::get_labs(q)$caption, error = function(e) NULL)
     if (is.character(cap) && length(cap) == 1) q <- q + ggplot2::labs(caption = tidy_caption(cap))
     q <- house_marks(q)
@@ -359,6 +423,13 @@ house_style <- function(p, width_in = NULL) {
     legend.box.background = ggplot2::element_rect(fill = "transparent", colour = NA),
     legend.key        = ggplot2::element_rect(fill = "transparent", colour = NA))
   if (inherits(p, "patchwork")) p & th else if (inherits(p, "ggplot")) p + th else p
+}
+
+# A signed percentage for subtitles ("+0.4%", "-1.2%"), with a change that
+# rounds to zero shown as "0.0%" rather than "-0.0%" or "+0.0%"
+signed_pct <- function(x, digits = 1) {
+  r <- round(x, digits)
+  ifelse(r == 0, sprintf("%.*f%%", digits, 0), sprintf("%+.*f%%", digits, r))
 }
 
 # ---- Latest period named in a chart's title or subtitle -------------------------

@@ -1,7 +1,7 @@
 ﻿title,Joint U.S.-Australian trademark applications in Australia over time
 subtitle,Standard trademark applications filed in Australia
 caption,"Source: IP Australia, IP RAPID (November 2026 release).
-Counted by application date in Australia. The current year is left out until it ends."
+Counted by filing date in Australia. 2026 is excluded as the year is incomplete."
 chart_type,Line with point markers
 category_variable,filing_year
 category_axis,horizontal

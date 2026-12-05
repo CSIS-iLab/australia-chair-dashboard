@@ -12,6 +12,7 @@ format:
       - theme/chart-footer.html # data date, and CSV and chart downloads, under each chart
       - theme/report-builder.html # "Add to report" and "My report": build and print your own PDF
     scrolling: false
+    from: markdown-smart # straight apostrophes and quotes, as written
 filters:
   - theme/currency.lua   # attaches each chart's US$ version for the toggle
   - theme/chart-data.lua # attaches each chart's data (CSV) and latest period
@@ -41,7 +42,7 @@ past_editions_html <- local({
   m <- safely_num(read_manifest())
   m <- Filter(function(ed) ed$id < edition$id, m)
   if (!length(m)) return('<p>Earlier quarterly editions will be listed here.</p>')
-  paste0('<p>Each quarter&rsquo;s dashboard is kept as it was published. Charts and figures in an earlier edition are not updated.</p><ul>',
+  paste0('<p>Each quarter&#39;s dashboard is kept as it was published. Charts and figures in an earlier edition are not updated.</p><ul>',
          paste0('<li><a href="editions/', vapply(m, `[[`, "", "file"), '">', vapply(m, `[[`, "", "label"),
                 ' edition</a> (data to ', vapply(m, `[[`, "", "data_to"), ')</li>', collapse = ""), '</ul>')
 })
@@ -150,11 +151,11 @@ stat2 <- function(page, num, label) sprintf(
   page, page, num, label)
 rank_txt <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 stats <- c(
-  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&rsquo;s %s foreign investor", rank_word(us_in_rank))),
+  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank))),
   stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank))),
-  stat2("trade-overview", rank_txt(svc_rank), "Australia&rsquo;s services trading partner"),
+  stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner"),
   stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S."),
-  stat2("trade-overview", rank_txt(goods_rank), "Australia&rsquo;s goods trading partner"),
+  stat2("trade-overview", rank_txt(goods_rank), "Australia&#39;s goods trading partner"),
   stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia")
 )
 
@@ -169,13 +170,13 @@ tile <- function(page, title, text, img) {
 }
 
 tiles <- c(
-  tile("trade-overview", "Trade", "Australia&rsquo;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
-  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&rsquo;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
-  tile("data-centers", "Data Centers", "Data centers&rsquo; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
+  tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
+  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
+  tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
-  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&rsquo;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
+  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
   tile("economic-indicators", "Economic Indicators", "Size, growth and productivity of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
-  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&rsquo;s electricity mix.", "Energy/03_primary_vs_electricity.png"),
+  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/03_primary_vs_electricity.png"),
   tile("research-and-ai", "Research and AI", "Research strengths in critical technologies, collaboration with the U.S. and China, AI models and R&amp;D.", "Tech/D_collaboration_partners.png"),
   tile("human-capital", "Human Capital", "Skilled and student flows between the two countries.", "Migration/e3_visas_australians.png"),
   tile("geography", "Geography", "Two continent-sized countries at the same scale, and the distances between them.", "Overview/australia_over_us.png")
@@ -223,7 +224,7 @@ glance_html <- if (is.null(facts) || nrow(facts) != 2) "" else {
     card("Land Area", ratio_text(au$land_km2, us$land_km2, c("Australia is %.0f%% larger", "The U.S. is %.1f times larger"),
                                  "Almost exactly the same size"),
          au$land_km2, us$land_km2, sprintf("%s km&sup2;", f(au$land_km2)), sprintf("%s km&sup2;", f(us$land_km2))),
-    card("Coastline", ratio_text(au$coastline_km, us$coastline_km, c("Australia&rsquo;s coastline is %.0f%% longer", "The U.S. coastline is %.1f times longer"),
+    card("Coastline", ratio_text(au$coastline_km, us$coastline_km, c("Australia&#39;s coastline is %.0f%% longer", "The U.S. coastline is %.1f times longer"),
                                  "About the same length"),
          au$coastline_km, us$coastline_km, sprintf("%s km", f(au$coastline_km)), sprintf("%s km", f(us$coastline_km))),
     card("Population", ratio_text(au$population, us$population, c("Australia has %.0f%% more people", "The U.S. has %.0f times the people"),
@@ -239,7 +240,7 @@ cat(paste0(
   '<section class="ov-hero ov-hero2">', arcs, '<div class="ov-hero-text">',
   '<div class="ov-kicker">CSIS Australia Chair</div>',
   '<h1 class="ov-title">U.S.-Australia Economic Dashboard</h1>',
-  '<p class="ov-lede">The U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built entirely from official U.S. and Australian data. Hover over any chart for exact values. ',
+  '<p class="ov-lede">The U.S. is Australia&#39;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built from official U.S. and Australian statistics and leading international sources. Hover over any chart for exact values. ',
   '<a class="ov-contact-link" href="#methodology" data-page="methodology" data-scroll="authors">Author contact information</a></p>',
   # "Updated <date> · Next update <month>": the next update is the next ABS
   # national accounts release in editions/release_dates.csv. The edition stamp
@@ -278,7 +279,7 @@ cat(paste0(
   '});</script>'
 ))
 
-# Earlier years of the "Economy in Latest Year" charts, for the year menu
+# Earlier years of the "Economy by Year" charts, for the year menu
 # (theme/navigation.html, section 1f). Written by '1b. Economy.R' as
 # Economy/<chart>_<year>.png with Economy/year_versions.csv listing them.
 # Only their addresses go in the page: the files are published beside the
@@ -349,21 +350,21 @@ if (!is.null(yv) && nrow(yv)) {
 
 ### By Year
 
-![](Trade/us_au_trade_balance.png){title="Australia's Trade with the United States, Goods and Services, Calendar Years"}
+![](Trade/us_au_trade_balance.png){title="U.S. Trade Balance with Australia, Goods and Services, Calendar Years"}
 
 ### Quarterly: Goods
 
-![](Trade/us_au_trade_quarterly.png){title="Australia's Trade with the United States, Goods, Quarterly"}
+![](Trade/us_au_trade_quarterly.png){title="U.S. Trade Balance with Australia, Goods, Quarterly"}
 
 ### Quarterly: Services
 
-![](Trade/us_au_services_quarterly.png){title="Australia's Trade with the United States, Services, Quarterly"}
+![](Trade/us_au_services_quarterly.png){title="U.S. Trade Balance with Australia, Services, Quarterly"}
 
 ## Column {.tabset title="Goods Traded with the U.S."}
 
-### Top Ten Products
+### Top Ten Goods
 
-![](Trade/goods_top10_us.png){title="Top Ten Goods Traded with the United States"}
+![](Trade/goods_top10_us.png){title="Top Ten Goods Traded with the U.S."}
 
 ### All Products
 
@@ -491,8 +492,9 @@ if (length(files) == 0) {
 
 ## Column
 
+::: {.card .leftnav-heading title="Services Traded with the U.S."}
+<span class="leftnav-label" hidden>By Service</span>
 ```{r}
-#| title: "Services Traded with the U.S."
 #| echo: false
 #| output: asis
 #| padding: 0
@@ -624,48 +626,90 @@ if (length(svc_files) == 0) {
   ))
 }
 ```
+:::
 
 
 # Investment {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australia's International Investment"}
+## Column {.tabset .leftnav-split title="Foreign Investment"}
 
-### By Partner
+### Positions: By Partner
 
 ![](<Investment/iip_levels_latest.png>){title="Two-Way Investment between Australia and Selected Major Partners"}
 
-### By Type of Investment
+### Positions: By Type of Investment
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-## Column {width="50%"}
+### Flows: Direct Investment Flows
 
-::: {.card title="U.S.-Australia Direct Investment Flows, by Quarter"}
-![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows between the United States and Australia, by Quarter"}
-:::
+![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
 
 
 # Data Centers {orientation="columns"}
 
-## Column {.tabset width="50%" title="Data Centers' Share of Electricity Use"}
-
-### Australia and the U.S.
-
-![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the United States"}
-
 ## Column {.tabset .dc-au width="50%" title="Australian Investment in Data Centers"}
-
-### Capital Investment
-
-![](<Data centres/08_divj_financial_year.png>){title="Information Media & Telecommunications Capital Expenditure"}
 
 ### Commercial Buildings
 
-![](<Data centres/14_commercial_nec_building.png>){title="Building Work on Commercial Buildings Not Elsewhere Classified"}
+![](<Data centres/14_commercial_nec_building.png>){title="Building Work on Data Centers and Other Commercial Buildings"}
+
+### Capital Investment
+
+![](<Data centres/08_divj_financial_year.png>){title="Information Media and Telecommunications Capital Expenditure"}
 
 ### Computer Imports
 
-![](<Data centres/15_computer_imports.png>){title="Imports of Computers and Parts, and Equipment Spending by the Industry"}
+![](<Data centres/15_computer_imports.png>){title="Australian Imports of Computers and Parts"}
+
+## Column {width="50%"}
+
+::: {.card title="Major U.S. Investments in Australian Data Centers"}
+```{r}
+#| echo: false
+#| output: asis
+# Major U.S. company commitments to Australian data centers (Dec 2026). These
+# are company announcements, not ABS data; edit the rows here when a new one
+# is announced. Amounts are as announced, in Australian dollars; US$ uses the
+# RBA's average exchange rate in the month each was announced, so the A$/US$
+# toggle switches them with the rest of the page.
+us_dc <- data.frame(
+  company = c("Amazon Web Services", "Blackstone (with CPP Investments)", "Microsoft"),
+  url     = c("https://aboutamazon.com/news/aws/amazon-data-center-investment-in-australia",
+              "https://www.blackstone.com/news/press/blackstone-announces-agreement-to-acquire-airtrunk-in-a-a24b-transaction/",
+              "https://news.microsoft.com/en-au/features/microsoft-announces-a5-billion-investment-in-computing-capacity-and-capability-to-help-australia-seize-the-ai-era/"),
+  aud_bn  = c(20, 24, 5),
+  month   = c("2025-06", "2024-09", "2023-10"),             # announced
+  what    = c("Planned investment in data center infrastructure, 2025 to 2029",
+              "Acquisition of AirTrunk, Australia's largest data center operator",
+              "Expansion of hyperscale cloud and AI infrastructure over two years"),
+  when    = c("Announced June 2025", "Agreed September 2024; completed December 2024", "Announced October 2023"),
+  stringsAsFactors = FALSE)
+fx_d <- tryCatch(read.csv("Overview/fx_aud_usd_daily.csv", stringsAsFactors = FALSE), error = function(e) NULL)
+us_dc$usd_bn <- if (is.null(fx_d)) NA_real_ else
+  us_dc$aud_bn * sapply(us_dc$month, function(m) mean(fx_d$usd[substr(fx_d$date, 1, 7) == m], na.rm = TRUE))
+# "$" written as &#36; so Pandoc does not read text between two dollar signs as math
+bn_txt <- function(x, sym) ifelse(is.na(x), "n/a", paste0(sub("$", "&#36;", sym, fixed = TRUE), sub("\\.0$", "", sprintf("%.1f", x)), "bn"))
+amt <- sprintf('<span data-aud-text="%s" data-usd-text="%s">%s</span>',
+               bn_txt(us_dc$aud_bn, "A$"), bn_txt(us_dc$usd_bn, "US$"), bn_txt(us_dc$aud_bn, "A$"))
+esc <- function(x) htmltools::htmlEscape(x)
+cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><th class="num">Amount</th><th>Investment</th><th>Date</th></tr></thead><tbody>',
+    paste(sprintf('<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a></td><td class="num">%s</td><td>%s</td><td>%s</td></tr>',
+                  esc(us_dc$url), esc(us_dc$company), amt, esc(us_dc$what), esc(us_dc$when)), collapse = ""),
+    '</tbody></table>',
+    '<p class="us-dc-note">Figures are company announcements, not ABS data, and are not adjusted for inflation. ',
+    'Amounts were announced in A&#36;; US&#36; figures use the Reserve Bank of Australia&#39;s average exchange rate in the month each was announced. ',
+    'Sources: ',
+    '<a href="', esc(us_dc$url[1]), '" target="_blank" rel="noopener">Amazon news release</a> (June 2025); ',
+    '<a href="', esc(us_dc$url[3]), '" target="_blank" rel="noopener">Microsoft Australia news release</a> (October 2023); ',
+    '<a href="', esc(us_dc$url[2]), '" target="_blank" rel="noopener">Blackstone press release</a> on the AirTrunk acquisition (September 2024).</p></div>', sep = "")
+```
+:::
+
+::: {.card title="Data Centers' Share of Electricity Use"}
+![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the U.S."}
+:::
+
 
 
 # Intellectual Property {orientation="columns"}
@@ -744,33 +788,33 @@ mines <- read_excel(xlsx_path, sheet = "CM Mines and Deposits 2025", skip = 12) 
   filter(!is.na(Name), !is.na(Latitude), !is.na(Longitude))
 
 family_of <- c(
-  "Antimony" = "Electronics & semiconductors",
-  "Bismuth +/- Cobalt +/- Indium" = "Electronics & semiconductors",
-  "Chromium +/- Cobalt +/- PGE +/- Nickel" = "Alloy & superalloy metals",
-  "Cobalt" = "Battery & energy storage",
-  "Fluorine" = "Electronics & semiconductors",
-  "Graphite" = "Battery & energy storage",
-  "Heavy mineral sands - Titanium, Zirconium" = "Mineral sands (titanium & zirconium)",
-  "Heavy mineral sands - Titanium, Zirconium, REE" = "Mineral sands (titanium & zirconium)",
-  "High Purity Alumina" = "Electronics & semiconductors",
-  "Indium" = "Electronics & semiconductors",
-  "Lithium +/- Tantalum +/- Niobium" = "Battery & energy storage",
-  "Magnesium" = "Alloy & superalloy metals",
-  "Manganese Ore" = "Battery & energy storage",
-  "Molybdenum +/- Rhenium" = "Alloy & superalloy metals",
-  "Nickel +/- Cobalt +/- PGE" = "Battery & energy storage",
-  "Platinum Group Elements (PGE) +/- Cobalt +/- Nickel" = "Platinum group & catalysts",
-  "REE, Niobium +/- Zirconium, Hafnium, Tantalum, Gallium" = "Rare earths & magnet metals",
-  "Rare Earth Elements (REE)" = "Rare earths & magnet metals",
-  "Scandium +/- Cobalt +/- PGE +/- Nickel" = "Rare earths & magnet metals",
-  "Silicon (High purity silica/quartz)" = "Electronics & semiconductors",
-  "Titanium" = "Mineral sands (titanium & zirconium)",
-  "Titanium, Vanadium" = "Mineral sands (titanium & zirconium)",
-  "Tungsten" = "Alloy & superalloy metals",
-  "Tungsten, Molybdenum" = "Alloy & superalloy metals",
-  "Vanadium" = "Battery & energy storage",
-  "Vanadium +/- REE +/- Gallium" = "Battery & energy storage",
-  "Vanadium, Molybdenum" = "Battery & energy storage"
+  "Antimony" = "Electronics and semiconductors",
+  "Bismuth +/- Cobalt +/- Indium" = "Electronics and semiconductors",
+  "Chromium +/- Cobalt +/- PGE +/- Nickel" = "Alloy and superalloy metals",
+  "Cobalt" = "Battery and energy storage",
+  "Fluorine" = "Electronics and semiconductors",
+  "Graphite" = "Battery and energy storage",
+  "Heavy mineral sands - Titanium, Zirconium" = "Mineral sands (titanium and zirconium)",
+  "Heavy mineral sands - Titanium, Zirconium, REE" = "Mineral sands (titanium and zirconium)",
+  "High Purity Alumina" = "Electronics and semiconductors",
+  "Indium" = "Electronics and semiconductors",
+  "Lithium +/- Tantalum +/- Niobium" = "Battery and energy storage",
+  "Magnesium" = "Alloy and superalloy metals",
+  "Manganese Ore" = "Battery and energy storage",
+  "Molybdenum +/- Rhenium" = "Alloy and superalloy metals",
+  "Nickel +/- Cobalt +/- PGE" = "Battery and energy storage",
+  "Platinum Group Elements (PGE) +/- Cobalt +/- Nickel" = "Platinum group and catalysts",
+  "REE, Niobium +/- Zirconium, Hafnium, Tantalum, Gallium" = "Rare earths and magnet metals",
+  "Rare Earth Elements (REE)" = "Rare earths and magnet metals",
+  "Scandium +/- Cobalt +/- PGE +/- Nickel" = "Rare earths and magnet metals",
+  "Silicon (High purity silica/quartz)" = "Electronics and semiconductors",
+  "Titanium" = "Mineral sands (titanium and zirconium)",
+  "Titanium, Vanadium" = "Mineral sands (titanium and zirconium)",
+  "Tungsten" = "Alloy and superalloy metals",
+  "Tungsten, Molybdenum" = "Alloy and superalloy metals",
+  "Vanadium" = "Battery and energy storage",
+  "Vanadium +/- REE +/- Gallium" = "Battery and energy storage",
+  "Vanadium, Molybdenum" = "Battery and energy storage"
 )
 mines$Family <- unname(family_of[mines$`Commodity Group`])
 mines$Family[is.na(mines$Family)] <- "Other"
@@ -905,23 +949,23 @@ if (!file.exists(mtab_file)) {
     '</style>',
     '<table class="mt-table"><thead><tr>',
     head_cell("Mineral", "text"),
-    head_cell("Australia&rsquo;s share of world production", "num"),
+    head_cell("Australia&#39;s share of world production", "num"),
     head_cell("World rank as producer", "num", "mt-rank"),
-    head_cell("Australia&rsquo;s share of world reserves", "num"),
+    head_cell("Australia&#39;s share of world reserves", "num"),
     head_cell("World rank by reserves", "num", "mt-rank"),
     head_cell("U.S. net import reliance (share of U.S. use imported)", "num"),
-    head_cell("Australia&rsquo;s share of U.S. imports, 2021&ndash;24", "num"),
-    head_cell("China&rsquo;s share of U.S. imports, 2021&ndash;24", "num"),
+    head_cell("Australia&#39;s share of U.S. imports, 2021&ndash;24", "num"),
+    head_cell("China&#39;s share of U.S. imports, 2021&ndash;24", "num"),
     '</tr></thead><tbody>', rows, '</tbody></table>',
     '<p class="mt-note">Click a column heading to sort; click again to reverse. ',
     'Bars show each value out of 100%. ',
     'Source: USGS, Mineral Commodity Summaries 2026 data release (doi:10.5066/P1WKQ63T); 2025 values are USGS estimates. ',
     'Alumina is refinery output; all others are mine output. Titanium import share covers all titanium mineral concentrates. ',
     'Import reliance for lead, zinc and tin is for refined metal, for rare earths compounds and metals, and for zirconium ores and concentrates; ',
-    '&lsquo;&gt;&rsquo; and &lsquo;&lt;&rsquo; are USGS bounds. &lsquo;Not a major source&rsquo;: USGS does not list that country among the main U.S. suppliers. ',
+    '&#39;&gt;&#39; and &#39;&lt;&#39; are USGS bounds. &#39;Not a major source&#39;: USGS does not list that country among the main U.S. suppliers. ',
     'Import shares are for the same form as the import reliance figure (e.g. refined metal; for zirconium, ores and concentrates). Reserves are as estimated by USGS; n/a where USGS gives no world total. ',
     'World totals for lithium and bauxite exclude U.S. output, which USGS withholds. ',
-    'Some countries&rsquo; output is withheld for antimony; ranks count only published figures. ',
+    'Some countries&#39; output is withheld for antimony; ranks count only published figures. ',
     '<a href="', csv_uri, '" download="minerals_au_us.csv">Download data (CSV)</a></p>',
     '</div>',
     '<script>(function(){',
@@ -943,23 +987,23 @@ if (!file.exists(mtab_file)) {
 
 # Economic Indicators {orientation="columns"}
 
-## Column {.tabset width="50%" title="Economy in Latest Year"}
+## Column {.tabset width="50%" title="Economy by Year"}
 
-### Australia vs U.S. States
+### GDP of Australia and U.S. States
 
 ![](<Economy/au_vs_us_states.png>){title="GDP of Australia and U.S. States"}
 
-### Relative Size
+### GDP and GDP per Person
 
-![](<Economy/au_us_size.png>){title="Aggregate GDP and GDP per Person, Australia and the United States"}
+![](<Economy/au_us_size.png>){title="Aggregate GDP and GDP per Person, Australia and the U.S."}
 
-### OECD Comparison
+### Largest OECD Economies
 
 ![](<Economy/oecd_comparison.png>){title="Largest OECD Economies"}
 
-### Industry Composition
+### Industry Shares of the Economy
 
-![](Economy/industry_shares_au_us.png){title="Industry Shares of the Economy, Australia and the United States"}
+![](Economy/industry_shares_au_us.png){title="Industry Shares of the Economy, Australia and the U.S."}
 
 ## Column {.tabset .econ-over-time width="50%" title="Economy over Time"}
 
@@ -969,31 +1013,31 @@ if (!file.exists(mtab_file)) {
      comes from the view-<Label> class),
      one shown at a time; the toggle sits above them like the Goods/Services tabs -->
 ::: {.card .view-toggle .view-Annual}
-![](<Economy/gdp_au_us.png>){title="Real GDP, Australia and the United States"}
+![](<Economy/gdp_au_us.png>){title="Real GDP, Australia and the U.S."}
 :::
 
 ::: {.card .view-toggle .view-Quarterly}
-![](<Economy/gdp_growth_quarterly_au_us.png>){title="Quarterly Real GDP Growth, Australia and the United States"}
+![](<Economy/gdp_growth_quarterly_au_us.png>){title="Quarterly Real GDP Growth, Australia and the U.S."}
 :::
 
 ### GDP per Person
 
 ::: {.card .view-toggle .view-Annual}
-![](<Economy/gdp_per_capita_au_us.png>){title="Real GDP per Person, Australia and the United States"}
+![](<Economy/gdp_per_capita_au_us.png>){title="Real GDP per Person, Australia and the U.S."}
 :::
 
 ::: {.card .view-toggle .view-Quarterly}
-![](<Economy/gdp_per_capita_growth_quarterly_au_us.png>){title="Quarterly Growth in Real GDP per Person, Australia and the United States"}
+![](<Economy/gdp_per_capita_growth_quarterly_au_us.png>){title="Quarterly Growth in Real GDP per Person, Australia and the U.S."}
 :::
 
 ### Productivity
 
 ::: {.card .view-toggle .view-Annual}
-![](<Economy/productivity_both_au_us.png>){title="Labor Productivity, Australia and the United States"}
+![](<Economy/productivity_both_au_us.png>){title="Labor Productivity, Australia and the U.S."}
 :::
 
 ::: {.card .view-toggle .view-Quarterly}
-![](<Economy/productivity_growth_quarterly_au_us.png>){title="Quarterly Growth in Labor Productivity, Australia and the United States"}
+![](<Economy/productivity_growth_quarterly_au_us.png>){title="Quarterly Growth in Labor Productivity, Australia and the U.S."}
 :::
 
 ## Column {.tabset title="CSIS Research"}
@@ -1024,13 +1068,13 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ## Column {.tabset width="50%" title="Energy Security"}
 
-### Energy Security
+### Self-Sufficiency
 
-![](Energy/08_self_sufficiency_by_fuel.png){title="Energy Self-Sufficiency by Fuel, Australia and the United States"}
+![](Energy/08_self_sufficiency_by_fuel.png){title="Energy Self-Sufficiency by Fuel, Australia and the U.S."}
 
 ### Clean Tech Imports
 
-![](Energy/08_clean_tech_imports_china.png){title="Reliance on China for Solar Panels, Batteries and Electric Cars, Australia and the United States"}
+![](Energy/08_clean_tech_imports_china.png){title="Reliance on China for Solar Panels, Batteries and Electric Cars, Australia and the U.S."}
 
 ## Column {.tabset .energy-costs width="50%" title="Prices and Costs"}
 
@@ -1040,18 +1084,18 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ### Cost of New Solar and Wind
 
-![](Energy/06_lcoe_au_us.png){title="Cost of New Solar and Wind, Australia and the United States"}
+![](Energy/06_lcoe_au_us.png){title="Cost of New Solar and Wind, Australia and the U.S."}
 
 ## Column {.tabset width="50%" title="Electricity Mix"}
 
 ### Generation by Source
 
 ::: {.card .view-toggle .view-Latest}
-![](Energy/03_primary_vs_electricity.png){title="Electricity Generation by Source, Australia and the United States"}
+![](Energy/03_primary_vs_electricity.png){title="Electricity Generation by Source, Australia and the U.S."}
 :::
 
 ::: {.card .view-toggle .view-Over_Time}
-![](Energy/01_fuel_mix_timeseries.png){title="Electricity Generation by Source over Time, Australia and the United States"}
+![](Energy/01_fuel_mix_timeseries.png){title="Electricity Generation by Source over Time, Australia and the U.S."}
 :::
 
 ### Generation by State
@@ -1060,16 +1104,16 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ### Carbon-Free by Technology
 
-![](Energy/05_carbon_free_by_technology.png){title="Carbon-Free Electricity Generation by Technology, Australia and the United States"}
+![](Energy/05_carbon_free_by_technology.png){title="Carbon-Free Electricity Generation by Technology, Australia and the U.S."}
 
-### Targets
+### Clean Electricity Targets
 
-![](Energy/04_renewables_vs_target.png){title="Clean Electricity Targets, Australia and the United States"}
+![](Energy/04_renewables_vs_target.png){title="Clean Electricity Targets, Australia and the U.S."}
 
 
 # Research and AI {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australia's Research Strengths"}
+## Column {.tabset width="50%" title="Research Strengths"}
 
 ### Share of World Research
 
@@ -1081,17 +1125,13 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 ![](Tech/G_share_over_time.png){title="Share of World Publications over Time, by Critical Technology"}
 :::
 
-### Quality vs Volume
-
-![](Tech/B_quality_vs_volume.png){title="Australian Share of World Publications: All Papers and Top 10% Cited"}
-
-### Institutions
+### Leading Australian Institutions
 
 ![](Tech/C_australian_institutions.png){title="Leading Australian Institutions by Publications in Each Field"}
 
 ## Column {.tabset width="50%" title="Collaboration and Capability"}
 
-### Collaboration: U.S. vs China
+### Collaboration: U.S. versus China
 
 ![](Tech/D_collaboration_partners.png){title="Australian Publications with U.S. and Chinese Co-Authors"}
 
@@ -1106,7 +1146,7 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 # Human Capital {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australians in the United States"}
+## Column {.tabset width="50%" title="Australians in the U.S."}
 
 ### Skilled Visas: Visas Issued
 
@@ -1120,7 +1160,7 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 ![](Migration/e3_employers_cities.png){title="Skilled Professional Jobs Certified for Australians, by Employer and City"}
 
-### Students and Exchange
+### Student and Exchange Visas
 
 ![](Migration/student_exchange_visas_australians.png){title="Student and Exchange Visas Issued to Australians"}
 
@@ -1169,8 +1209,8 @@ cat(paste0(
   '<section class="ov-section"><h2 class="ov-h2">Methodology, Sources and How to Cite</h2>',
   '<p>The economic side of the U.S.-Australia alliance, from investment and trade to critical minerals, energy, and technology, ',
   'is increasingly central to the relationship, yet the data needed to understand it are scattered across more than 20 institutions ',
-  'in two countries. This dashboard brings that information together in one place, offering a regularly updated view built entirely ',
-  'from official U.S. and Australian data. Every chart is refreshed each quarter and can be downloaded with its data from the links under the chart.</p>',
+  'in two countries. This dashboard brings that information together in one place, offering a regularly updated view built ',
+  'from official U.S. and Australian statistics and leading international sources. The dashboard is updated each quarter as new data are released, and every chart can be downloaded with its data from the links under the chart.</p>',
 
   # Authors and contact (linked from the Home page)
   '<h3 id="authors">Authors and Contact</h3><ul class="ov-authors">',
@@ -1180,16 +1220,16 @@ cat(paste0(
   '<li><a href="https://www.csis.org/people/kathryn-paik" target="_blank" rel="noopener">Kathryn Paik</a>, Deputy Director and Senior Fellow, Australia Chair (<a href="mailto:KPaik@csis.org">KPaik@csis.org</a>)</li></ul>',
 
   '<h3>Years</h3><ul>',
-  '<li>Australia&rsquo;s <strong>financial year</strong> runs July to June; the U.S. federal <strong>fiscal year</strong> runs October to September. Both are labeled by the year they end, so 2024-25 is shown as 2025.</li>',
+  '<li>Australia&#39;s <strong>financial year</strong> runs July to June; the U.S. federal <strong>fiscal year</strong> runs October to September. Both are labeled by the year they end, so 2024-25 is shown as 2025.</li>',
   '<li>U.S. data are calendar years unless labeled fiscal year; Australian data are calendar years unless labeled financial year. Each chart states which it uses.</li>',
-  '<li>The <strong>&ldquo;Data to&rdquo;</strong> line under each chart gives the latest period it covers.</li></ul>',
+  '<li>The <strong>"Data to"</strong> line under each chart gives the latest period it covers.</li></ul>',
 
   '<h3>Currency</h3><ul>',
   '<li>Every dollar chart is drawn twice, once in Australian dollars and once in U.S. dollars, and the <strong>$AUD / $USD</strong> ',
   'button switches which version you see.</li>',
-  '<li>Each figure is converted at the Reserve Bank of Australia&rsquo;s exchange rate for its own period: the average rate for ',
+  '<li>Each figure is converted at the Reserve Bank of Australia&#39;s exchange rate for its own period: the average rate for ',
   'that year, quarter or month, or the rate on the day for values measured at a point in time, such as the stock of investment at 31 December.</li>',
-  '<li>Rates are refreshed from the RBA each time the dashboard is updated (currently quarterly). A finished period&rsquo;s average ',
+  '<li>Rates are refreshed from the RBA each time the dashboard is updated (currently quarterly). A finished period&#39;s average ',
   'rate is fixed, so updates do not change the U.S. dollar figures for 2024-25 or any earlier period; only figures for a period still ',
   'in progress, or forward-looking figures such as expected capital expenditure, can shift.</li>',
   '<li>Money is shown in billions (bn) or trillions (tn) of dollars.</li></ul>',
@@ -1214,7 +1254,7 @@ cat(paste0(
 
   '<h3>Contact</h3>',
   '<p>The dashboard is produced by the <a href="https://www.csis.org/programs/australia-chair" target="_blank" rel="noopener">',
-  'Australia Chair at CSIS</a>. Questions and corrections are welcome through the program&rsquo;s page.</p>',
+  'Australia Chair at CSIS</a>. Questions and corrections are welcome through the program&#39;s page.</p>',
   '</section></div>'
 ))
 ```

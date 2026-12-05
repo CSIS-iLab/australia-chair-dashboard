@@ -61,10 +61,10 @@
     panel.innerHTML =
       '<div class="rb-head"><b>My report</b><button type="button" class="rb-close" aria-label="Close">&#10005;</button></div>' +
       '<label class="rb-lab">Report title<input type="text" class="rb-title" placeholder="U.S.-Australia Economic Dashboard: selected charts" value="' + esc(state.title) + '"></label>' +
-      (n ? '<ol class="rb-list">' + list + '</ol>' : '<p class="rb-empty">No charts yet. Use &ldquo;+ Add to report&rdquo; under any chart.</p>') +
+      (n ? '<ol class="rb-list">' + list + '</ol>' : '<p class="rb-empty">No charts yet. Use "+ Add to report" under any chart.</p>') +
       '<div class="rb-actions"><button type="button" class="rb-print"' + (n ? "" : " disabled") + '>Print / Save as PDF</button>' +
       '<button type="button" class="rb-clear"' + (n ? "" : " disabled") + '>Clear</button></div>' +
-      '<p class="rb-note">Charts print in the currency showing (A$ or US$). Choose &ldquo;Save as PDF&rdquo; in the print dialog to keep a file.</p>';
+      '<p class="rb-note">Charts print in the currency showing (A$ or US$). Choose "Save as PDF" in the print dialog to keep a file.</p>';
   }
 
   document.addEventListener("click", function (e) {

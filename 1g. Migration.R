@@ -715,12 +715,64 @@ write_csv(lca_trend |> mutate(group = as.character(group)), "e3_jobs_trend_tidy.
 # Drop company-type suffixes; DOL already gives names in mixed case
 tidy_name <- function(x) str_squish(str_remove(x, regex(",?\\s*(inc|llc|l\\.l\\.c|llp|corp|corporation|ltd)\\.?$",
                                                          ignore_case = TRUE)))
+# One name per firm (Dec 2026): a firm's U.S. entities are counted together
+# (Amazon.com Services, Amazon Web Services and Amazon Data Services are all
+# "Amazon"), and names DOL gives in capitals are put in title case
+EMPLOYER_GROUPS <- c(
+  "^amazon"                          = "Amazon",
+  "^macquarie"                       = "Macquarie",
+  "^google|^alphabet"                = "Google",
+  "^meta platforms|^facebook"        = "Meta",
+  "^microsoft"                       = "Microsoft",
+  "^apple( inc)?$|^apple$"           = "Apple",
+  "^deloitte"                        = "Deloitte",
+  "^pricewaterhouse|^pwc"            = "PwC",
+  "^ernst & young|^ey "              = "EY",
+  "^kpmg"                            = "KPMG",
+  "^goldman sachs"                   = "Goldman Sachs",
+  "^jp ?morgan|^j\\.p\\. morgan"       = "JPMorgan Chase",
+  "^morgan stanley"                  = "Morgan Stanley",
+  "^cognizant"                       = "Cognizant",
+  "^infosys"                         = "Infosys",
+  "^accenture"                       = "Accenture",
+  "^salesforce"                      = "Salesforce",
+  "^nvidia"                          = "NVIDIA",
+  "^atlassian"                       = "Atlassian",
+  "^canva"                           = "Canva",
+  "^rio tinto"                       = "Rio Tinto",
+  "^westpac"                         = "Westpac",
+  "^commonwealth bank"               = "Commonwealth Bank of Australia",
+  "^australia and new zealand banking" = "ANZ"
+)
+employer_name <- function(x) {
+  x <- tidy_name(x)
+  low <- str_to_lower(x)
+  out <- x
+  for (pat in names(EMPLOYER_GROUPS)) out[str_detect(low, pat)] <- EMPLOYER_GROUPS[[pat]]
+  caps <- out == toupper(out) & str_detect(out, "[A-Z]{4,}") & !(out %in% EMPLOYER_GROUPS)
+  out[caps] <- str_replace_all(str_to_title(out[caps]), c("\\bUs\\b" = "US", "\\bUsa\\b" = "USA", "\\bLlc\\b" = "LLC"))
+  out
+}
+# One name per city: New York's five boroughs (Brooklyn, Queens, the Bronx,
+# Staten Island, Manhattan) and spellings such as "New York City" are counted
+# as New York City; misspellings of Washington, D.C. and Los Angeles are fixed
+city_name <- function(city, state) {
+  c0 <- str_squish(str_remove_all(str_to_lower(city), "[,.]"))
+  st <- toupper(str_squish(state))
+  c0 <- case_when(
+    st == "NY" & str_detect(c0, "^(new york|nw york|new york city|nyc|brooklyn|brooklyn ny|queens|bronx|the bronx|staten island|manhattan|long island city)$") ~ "new york city",
+    st == "DC" & str_detect(c0, "^washington") ~ "washington",
+    st == "CA" & c0 %in% c("los angelese", "la") ~ "los angeles",
+    st == "CA" & c0 %in% c("s san francisco") ~ "south san francisco",
+    TRUE ~ c0)
+  paste0(str_to_title(c0), ", ", st)
+}
 top_emp <- e3_lca |>
-  mutate(item = tidy_name(employer)) |>
+  mutate(item = employer_name(employer)) |>
   count(item, name = "lcas") |> slice_max(lcas, n = 12, with_ties = FALSE) |>
   mutate(panel = "Top employers")
 top_city <- e3_lca |>
-  mutate(item = paste0(str_to_title(worksite_city), ", ", toupper(worksite_state))) |>
+  mutate(item = city_name(worksite_city, worksite_state)) |>
   count(item, name = "lcas") |> slice_max(lcas, n = 12, with_ties = FALSE) |>
   mutate(panel = "Top worksite cities")
 
@@ -741,7 +793,7 @@ p_lca_ec <- ggplot(emp_city, aes(lcas, item)) +
        subtitle = sprintf("Certified Labor Condition Applications, top employers and worksite cities, U.S. fiscal year %d", lca_fy),
        x = NULL, y = NULL,
        caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data.\n",
-                        "Employer names lightly standardized, first listed worksite. Visa class E-3. ",
+                        "Employer names standardized, with each firm's U.S. entities counted together (e.g. Amazon); New York City includes all five boroughs. First listed worksite. Visa class E-3. ",
                         LCA_NOTE)) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(),

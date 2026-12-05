@@ -236,8 +236,8 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
     mutate(txt = paste(sub("United States", "U.S.", country),
                        ifelse(is.na(lo), hi, ifelse(is.na(hi), lo, paste(lo, "to", hi)))))
   note <- if (!zoom || nrow(off) == 0) "" else
-    if (zoom_twin) paste0("\nZoomed in. Off the scale: ", paste(off$txt, collapse = "; "), ".") else
-      paste0("\nThe largest swings run off the scale (", paste(off$txt, collapse = "; "), ").")
+    if (zoom_twin) paste0(" Zoomed in. Off the scale: ", paste(off$txt, collapse = "; "), ".") else
+      paste0(" The largest swings run off the scale (", paste(off$txt, collapse = "; "), ").")
   x_dates <- scale_x_date(breaks = seq(as.Date("2000-01-01"), Sys.Date(), by = "5 years"),
                           date_labels = "%Y", limits = range(d$date))
   growth <- ggplot(filter(d, !is.na(yoy)), aes(date, yoy, colour = country)) +
@@ -248,8 +248,8 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
                        breaks = if (zoom) seq(2 * ceiling(ylim[1] / 2), 2 * floor(ylim[2] / 2), 2) else scales::breaks_width(5)) +
     x_dates +
     coord_cartesian(ylim = if (zoom) ylim else NULL) +
-    labs(title = paste(measure, "growth, Australia and the United States"),
-         subtitle = paste0("Quarterly data: % change on the same quarter a year earlier.", note),
+    labs(title = "Growth",
+         subtitle = paste(strwrap(paste0("% change on the same quarter a year earlier.", note), 52), collapse = "\n"),
          x = NULL, y = NULL) +
     theme_csis()
   # Shown as % gain or loss since the base year (an index with base = 0%),
@@ -262,14 +262,25 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
     scale_y_continuous(labels = function(x) ifelse(x > 0, paste0("+", x, "%"), paste0(x, "%"))) +
     (if (zoom_level) scale_x_date(breaks = seq(as.Date(paste0(base_year, "-01-01")), Sys.Date(), by = "1 year"),
                                   date_labels = "%Y", limits = range(dl$date)) else x_dates) +
-    labs(title = paste(measure, "level"),
-         subtitle = paste0("% change since ", base_year, " (", base_year, " average = 0%). Quarterly data.",
-                           if (zoom_level) paste0(" Zoomed in: ", base_year, " onwards.") else ""),
-         x = NULL, y = NULL, caption = caption) +
+    labs(title = "Level",
+         subtitle = paste(strwrap(paste0("% change since ", base_year, " (", base_year, " average = 0%).",
+                           if (zoom_level) paste0(" Zoomed in: ", base_year, " onwards.") else ""), 52), collapse = "\n"),
+         x = NULL, y = NULL) +
     theme_csis() +
-    theme(legend.position = "none")
-  # One title per panel (no overall title above them, which repeated the first)
-  growth / level + plot_annotation(theme = theme_csis())
+    # The legend is drawn over the growth panel only; here it is kept but
+    # invisible, so that both panels start at the same height
+    guides(colour = guide_legend(override.aes = list(colour = NA))) +
+    theme(legend.text = element_text(colour = "transparent"))
+  # Growth and level side by side under one title (Dec 2026: drawn at the
+  # same size as the dashboard's other charts, 9 x 5 inches, so the text is
+  # not shrunk to fit the card). The two subtitles line up, so both panels
+  # start at the same height.
+  n_sub <- function(p) length(strsplit(p$labels$subtitle, "\n", fixed = TRUE)[[1]])
+  pad <- n_sub(growth) - n_sub(level)
+  if (pad > 0) level <- level + labs(subtitle = paste0(level$labels$subtitle, strrep("\n ", pad)))
+  if (pad < 0) growth <- growth + labs(subtitle = paste0(growth$labels$subtitle, strrep("\n ", -pad)))
+  (growth | level) +
+    plot_annotation(title = title, subtitle = "Quarterly data.", caption = caption, theme = theme_csis())
 }
 
 # 1. Real GDP growth ------------------------------------------------------
@@ -380,14 +391,14 @@ save_plot(p_gdp_idx, "gdp_index_au_us.png")
 save_zoom_set <- function(df, title, measure, caption, stem, ylim) {
   for (g in c(FALSE, TRUE)) for (i in c(FALSE, TRUE)) {
     p <- growth_and_level(df, title, measure, caption, zoom = g, zoom_twin = g, ylim = ylim, zoom_level = i)
-    save_plot(p, paste0(stem, if (g) "_zoom" else "", if (i) "_izoom" else "", ".png"), width = 8, height = 8)
+    save_plot(p, paste0(stem, if (g) "_zoom" else "", if (i) "_izoom" else "", ".png"), width = 9, height = 5)
   }
 }
 p_gdp_both <- growth_and_level(
   bind_rows(gdp_au, gdp_us), "Real GDP, Australia and the United States", "Real GDP",
   paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); ",
          "U.S. BEA, NIPA Table 1.1.6.", GDP_MEASURE_NOTE), zoom_twin = TRUE, ylim = c(-1.5, 5.5))
-save_plot(p_gdp_both, "gdp_au_us_zoom.png", width = 8, height = 8)
+save_plot(p_gdp_both, "gdp_au_us_zoom.png", width = 9, height = 5)
 # Full range (every quarter on the scale), shown first on the dashboard;
 # clicking the chart switches to the zoomed-in version above
 p_gdp_full <- growth_and_level(
@@ -395,7 +406,7 @@ p_gdp_full <- growth_and_level(
   paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); ",
          "U.S. BEA, NIPA Table 1.1.6.", GDP_MEASURE_NOTE),
   zoom = FALSE)
-save_plot(p_gdp_full, "gdp_au_us.png", width = 8, height = 8)
+save_plot(p_gdp_full, "gdp_au_us.png", width = 9, height = 5)
 save_zoom_set(bind_rows(gdp_au, gdp_us), "Real GDP, Australia and the United States", "Real GDP",
               paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); ",
                      "U.S. BEA, NIPA Table 1.1.6.", GDP_MEASURE_NOTE), "gdp_au_us", c(-1.5, 5.5))
@@ -497,11 +508,11 @@ prod_caption <- paste("Sources: ABS, Australian System of National Accounts; U.S
 p_prod_both <- growth_and_level(
   prod |> select(date, value, country), "Labor productivity, Australia and the United States",
   "Labor productivity", prod_caption, zoom_twin = TRUE, ylim = c(-2.5, 4.5))
-save_plot(p_prod_both, "productivity_both_au_us_zoom.png", width = 8, height = 8)
+save_plot(p_prod_both, "productivity_both_au_us_zoom.png", width = 9, height = 5)
 p_prod_full <- growth_and_level(
   prod |> select(date, value, country), "Labor productivity, Australia and the United States",
   "Labor productivity", prod_caption, zoom = FALSE)
-save_plot(p_prod_full, "productivity_both_au_us.png", width = 8, height = 8)
+save_plot(p_prod_full, "productivity_both_au_us.png", width = 9, height = 5)
 save_zoom_set(prod |> select(date, value, country), "Labor productivity, Australia and the United States",
               "Labor productivity", prod_caption, "productivity_both_au_us", c(-2.5, 4.5))
 
@@ -544,11 +555,11 @@ pc_caption <- paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.
 p_gdp_pc_both <- growth_and_level(
   bind_rows(pc_au, pc_us), "Real GDP per person, Australia and the United States", "Real GDP per person",
   pc_caption, zoom_twin = TRUE, ylim = c(-2.5, 4.5))
-save_plot(p_gdp_pc_both, "gdp_per_capita_au_us_zoom.png", width = 8, height = 8)
+save_plot(p_gdp_pc_both, "gdp_per_capita_au_us_zoom.png", width = 9, height = 5)
 p_gdp_pc_full <- growth_and_level(
   bind_rows(pc_au, pc_us), "Real GDP per person, Australia and the United States", "Real GDP per person",
   pc_caption, zoom = FALSE)
-save_plot(p_gdp_pc_full, "gdp_per_capita_au_us.png", width = 8, height = 8)
+save_plot(p_gdp_pc_full, "gdp_per_capita_au_us.png", width = 9, height = 5)
 save_zoom_set(bind_rows(pc_au, pc_us), "Real GDP per person, Australia and the United States", "Real GDP per person",
               pc_caption, "gdp_per_capita_au_us", c(-2.5, 4.5))
 
@@ -683,7 +694,7 @@ gva_groups <- gva |>
     grepl("Mining", industry)                                              ~ "Mining",
     grepl("Manufact|Construct|Agricult|Electricity", industry)             ~ "Goods-producing",
     grepl("Financ|Profession|Rental|Administrative|Information", industry) ~ "Business services",
-    grepl("Health|Education|Public admin", industry)                       ~ "Public & social",
+    grepl("Health|Education|Public admin", industry)                       ~ "Public and social",
     TRUE                                                                   ~ "Other services"
   )) |>
   group_by(date, group) |>
@@ -701,7 +712,7 @@ contrib <- gva_groups |>
   ungroup() |>
   filter(!is.na(contribution)) |>
   mutate(group = factor(group, levels = c("Mining", "Goods-producing", "Business services",
-                                          "Public & social", "Other services")))
+                                          "Public and social", "Other services")))
 
 contrib_total <- contrib |>
   group_by(date) |>
@@ -855,11 +866,11 @@ make_states <- function(cur) {
   ggplot(states_plot |> mutate(value = value * conv), aes(value, name, fill = is_au)) +
   geom_col(width = 0.72) +                     # values are in the hover pop-ups (below)
   scale_fill_manual(values = c(`TRUE`  = csis_colours[["navy"]],
-                               `FALSE` = "#E8A9AB"), guide = "none") +   # US states: light red
+                               `FALSE` = csis_colours[["red"]]), guide = "none") +   # US states: red, as the subtitle says
   scale_x_continuous(labels = label_number(prefix = sym, suffix = "tn", accuracy = 1),
                      expand = expansion(mult = c(0, 0.07))) +
   labs(title = "GDP of Australia and U.S. states",
-       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia in blue, the 15 largest U.S. states in red."),
+       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia in navy, the 15 largest U.S. states in red."),
        x = NULL, y = NULL,
        caption = paste0("Sources: U.S. BEA, GDP by state (SAGDP2); ", GDP_SRC_AU(cur), " for Australia.",
                         if (au_yr != states_yr) paste0(" Australia ", au_yr, ".") else "",
@@ -957,7 +968,7 @@ make_oecd_rank <- function(cur) {
   scale_fill_manual(values = c(au = csis_colours[["navy"]], us = csis_colours[["red"]],
                                other = csis_colours[["ltgrey"]]), guide = "none") +
   scale_x_continuous(labels = label_dollar(prefix = sym, suffix = "tn", accuracy = 1),
-                     expand = expansion(mult = c(0, 0.2))) +                 # room for the U.S. value label
+                     expand = expansion(mult = c(0, 0.32))) +                # room for the U.S. value label
   labs(title = "Largest OECD economies by nominal GDP",
        subtitle = paste0("Nominal GDP, current ", sym, ", ", oecd_yr,
                          ". Ranking is among all 38 OECD members."),
@@ -1018,15 +1029,24 @@ p_oecd_pc <- ranked_pc |>
 save_plot(p_oecd_pc, "oecd_gdp_per_person_ppp.png", width = 8, height = 6.2)
 
 # Both rankings in one image, for the dashboard's "OECD comparison" tab
+# Dec 2026: the two rankings side by side at 9.5 x 5.5 inches (they were one
+# above the other at 8 x 11, which the dashboard shrank to about a third of
+# its size, so the text was much smaller than on the other charts)
 make_oecd_both <- function(cur) {
-  (make_oecd_rank(cur) + labs(title = "Nominal GDP", caption = NULL)) /
-    (p_oecd_pc + labs(title = "GDP per person, purchasing power parity",
-                      caption = paste0(make_oecd_rank(cur)$labels$caption,
-                                       "
-GDP per person: World Bank WDI (GDP per capita, PPP, current international $)."))) +
-    plot_annotation(title = "Largest OECD economies", theme = theme_csis())
+  r <- make_oecd_rank(cur)
+  wrap <- function(x) paste(strwrap(x, 50), collapse = "\n")
+  ((r + labs(title = "Nominal GDP", subtitle = wrap(sub("\\. Ranking is among all 38 OECD members\\.$", ".", r$labels$subtitle)),
+            caption = NULL)) |
+    (p_oecd_pc + labs(title = "GDP per person",
+                      subtitle = wrap(sub("\\. Ranking is among all 38 OECD members\\.$", ".", p_oecd_pc$labels$subtitle)),
+                      caption = NULL))) +
+    plot_annotation(title = "Largest OECD economies",
+                    subtitle = "Ranked among all 38 OECD members; Australia in navy and the U.S. in red.",
+                    caption = paste0(r$labels$caption,
+                                     "\nGDP per person: World Bank WDI (GDP per capita, PPP, current international $)."),
+                    theme = theme_csis())
 }
-save_both(make_oecd_both, "oecd_comparison.png", save_plot, width = 8, height = 11, dpi = 200)   # tall, small text
+save_both(make_oecd_both, "oecd_comparison.png", save_plot, width = 9.5, height = 5.5)
 
 # Earlier years of the "Economy in Latest Year" charts (Dec 2026 trial) --------
 # For the dashboard's year menu: each of the four charts is drawn again for
@@ -1109,7 +1129,7 @@ for (y in YEAR_FROM:(oecd_yr - 1)) {
     mutate(rank = row_number(), who = case_when(country == "Australia" ~ "au", country == "United States" ~ "us", TRUE ~ "other"))
   mk_rank <- with_vars(make_oecd_rank, list(oecd_yr = y, oecd_plot = op))
   mk <- with_vars(make_oecd_both, list(make_oecd_rank = mk_rank, p_oecd_pc = pc_plot_for(rp, y)))
-  save_both(mk, sprintf("oecd_comparison_%d.png", y), save_plot, width = 8, height = 11, dpi = 200)
+  save_both(mk, sprintf("oecd_comparison_%d.png", y), save_plot, width = 9.5, height = 5.5)
   year_rows[[length(year_rows) + 1]] <- data.frame(chart = "oecd_comparison", year = y)
 }
 

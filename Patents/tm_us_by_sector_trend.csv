@@ -12,12 +12,12 @@ value_units,Number
 value_axis_min,auto
 value_axis_max,auto
 series_variable,class_group
-series_colours,"Technology & telecoms=#00205B; Health, pharma & beauty=#D2232A; Chemicals & materials=#0098A8; Machinery, vehicles & tools=#F2A900; Fashion & household=#565A5C; Leisure, media & education=#7b4ea3; Food, drink & hospitality=#8c6d31; Business & financial services=#4ba3c3"
+series_colours,"Technology and telecoms=#00205B; Health, pharma and beauty=#D2232A; Chemicals and materials=#0098A8; Machinery, vehicles and tools=#F2A900; Fashion and household=#565A5C; Leisure, media and education=#7b4ea3; Food, drink and hospitality=#8c6d31; Business and financial services=#4ba3c3"
 layers,Line (linewidth=1) | Point (size=1.6)
 title_style,Bold
 notes,Sectors are groups of Nice classes defined for this analysis. Fractional counts: each application split equally across its Nice classes.
 
-filing_year,Business & financial services,Chemicals & materials,Fashion & household,"Food, drink & hospitality","Health, pharma & beauty","Leisure, media & education","Machinery, vehicles & tools",Technology & telecoms
+filing_year,Business and financial services,Chemicals and materials,Fashion and household,"Food, drink and hospitality","Health, pharma and beauty","Leisure, media and education","Machinery, vehicles and tools",Technology and telecoms
 1990,213.2,315.8,570.8,236.2,495,569.3,252.6,882.3
 1991,156.9,288.1,632.9,305.3,673.4,782.6,284.1,837.6
 1992,201.6,371.4,551.4,256.3,710.5,525.6,326.1,800.2

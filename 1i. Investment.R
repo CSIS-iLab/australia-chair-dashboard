@@ -296,8 +296,10 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
   # value at the end of each bar (also in the hover pop-ups)
   geom_text(aes(label = label), position = position_dodge(width = 0.8), hjust = -0.12,
             size = 3.1, colour = csis_grey, family = font_family, na.rm = TRUE) +
-  scale_fill_manual(values = c("Australian investment abroad"    = csis_teal,
-                               "Foreign investment in Australia" = csis_navy),
+  # Australian investment in navy, foreign investment in Australia in teal
+  # (the dashboard's colour rule: Australia navy, others teal)
+  scale_fill_manual(values = c("Australian investment abroad"    = csis_navy,
+                               "Foreign investment in Australia" = csis_teal),
                     breaks = c("Australian investment abroad",
                                "Foreign investment in Australia")) +
   scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
@@ -410,7 +412,7 @@ make_iip_type <- function(cur) {
       caption  = paste0("Source: ABS, International Investment Position, Australia: Supplementary Statistics, Tables 2 and 5.",
                         "\nDirect = a lasting interest (10% or more of voting power). Portfolio = shares and bonds.",
                         " Other = loans, deposits, trade credit, derivatives and reserves.",
-                        if (any(by_type$np)) "\nSome partner-type values are not published by the ABS and are left out." else "",
+                        if (any(by_type$np)) "\nSome partner-type values are not published by the ABS and are left out, so totals here can be lower than on the By Partner chart. Published components only." else "\nPublished components only.",
                         if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
       x = NULL, y = NULL, fill = NULL
     ) +
