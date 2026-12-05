@@ -508,25 +508,49 @@ save_both(make_p3_4, "03_epm_by_industry_actual_expected.png", save_csis, height
 make_p8 <- function(cur) {
 fy_divj <- actual_fy_for(cur) %>%
   filter(industry == IMT, ref_fy >= 2010)
+# Dec 2026: the next financial year's expected spending, from the latest
+# estimate firms have made for it (estimates 1-6; see section 8), as a
+# lighter bar after the actual years. The expected series loaded here are for
+# equipment, plant and machinery only, so the bar is equipment only.
+exp_divj <- estimates_for(cur) %>%
+  filter(industry == IMT, est < 7L, ref_fy > max(fy_divj$ref_fy)) %>%
+  filter(ref_fy == min(ref_fy)) %>%
+  group_by(asset) %>% filter(est == max(est)) %>% ungroup()
+exp_est <- if (nrow(exp_divj)) max(exp_divj$est) else NA_integer_
+exp_fy  <- if (nrow(exp_divj)) exp_divj$ref_fy[1] else NA_integer_
 # Years with a suppressed quarter have no full-year total; keep them on the
 # axis with a label rather than closing up the gap.
-all_fy <- seq(min(fy_divj$ref_fy), max(fy_divj$ref_fy))
-np_fy  <- setdiff(all_fy, fy_divj$ref_fy)
-fy_divj <- fy_divj %>% mutate(fy = factor(fy_label(ref_fy), levels = fy_label(all_fy)))
+all_fy <- seq(min(fy_divj$ref_fy), max(c(fy_divj$ref_fy, exp_fy), na.rm = TRUE))
+np_fy  <- setdiff(all_fy, c(fy_divj$ref_fy, exp_fy))
+lab_of <- function(f) ifelse(!is.na(exp_fy) & f == exp_fy, paste0(fy_label(f), "\n(expected)"), fy_label(f))
+d <- bind_rows(fy_divj %>% transmute(ref_fy, asset, value = actual, kind = "Actual"),
+               exp_divj %>% transmute(ref_fy, asset, value, kind = "Expected")) %>%
+  mutate(fy = factor(lab_of(ref_fy), levels = lab_of(all_fy)))
+exp_tot <- sum(exp_divj$value) / 1000
 
-ggplot(fy_divj, aes(fy, actual / 1000, fill = asset)) +   # A$ billion
+ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
   geom_col(width = 0.7) +
-  annotate("text", x = fy_label(np_fy), y = 0, label = "Not\npublished", vjust = -0.3,
+  annotate("text", x = lab_of(np_fy), y = 0, label = "Not\npublished", vjust = -0.3,
            size = 2.8, lineheight = 0.9, family = "source_sans",
            colour = csis_colours[["grey"]]) +
+  { if (nrow(exp_divj)) annotate("text", x = lab_of(exp_fy), y = exp_tot, vjust = -0.4,
+           label = sprintf("%s%.0fbn", cur_sym[[cur]], exp_tot), size = 3.2, family = "source_sans",
+           colour = csis_colours[["navy"]]) } +
   scale_x_discrete(drop = FALSE) +
   scale_fill_manual(values = c(csis_colours[["navy"]], csis_colours[["teal"]])) +
+  scale_alpha_manual(values = c(Actual = 1, Expected = 0.45), guide = "none") +
   scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
-                     expand = expansion(c(0, 0.05))) +
+                     expand = expansion(c(0, 0.1))) +
   labs(
     title    = "Information Media and Telecommunications capital expenditure",
+    subtitle = paste0("Data centers are part of this industry; the ABS does not report them separately.",
+                      if (nrow(exp_divj)) {
+                        epm_now <- sum(fy_divj$actual[fy_divj$asset == EPM & fy_divj$ref_fy == max(fy_divj$ref_fy)]) / 1000
+                        sprintf("\nLighter bar: equipment firms expect to buy in %s (the ABS's %s estimate), against %s%.0fbn in %s.",
+                                fy_label(exp_fy), est_name(exp_est), cur_sym[[cur]], epm_now, fy_label(max(fy_divj$ref_fy)))
+                      } else ""),
     y = NULL, x = NULL,
-    caption  = src_cp(cur, "Financial years (July to June), complete years only.")
+    caption  = src_cp(cur, "Financial years (July to June). Actual years are complete years only.")
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
@@ -739,30 +763,30 @@ bld_for <- function(cur) bld |>
   mutate(smooth = if (first(measure) == "done") roll4(value) else roll12(value)) |>
   ungroup() |>
   filter(date >= as.Date("2010-01-01"))
-bld_lbl <- c(approved = "Value of building approved, per month (12-month moving average)",
-             done     = "Value of work done, per year (rolling four-quarter sum)")
+# Dec 2026: both on an annual basis, on one scale: approvals as a rolling
+# 12-month sum and work done as a rolling four-quarter sum
+bld_lbl <- c(approved = "Value of building approved (rolling 12-month sum)",
+             done     = "Value of work done (rolling four-quarter sum)")
 make_p14 <- function(cur) {
-  d <- bld_for(cur) |> mutate(panel = factor(bld_lbl[measure], levels = bld_lbl))
-  ggplot(d, aes(date)) +
-    geom_line(data = filter(d, measure == "approved"), aes(y = value / 1000),
-              colour = csis_colours[["teal"]], alpha = 0.25, linewidth = 0.4) +
-    geom_line(aes(y = smooth / 1000, colour = measure), linewidth = 0.9) +
-    facet_wrap(~panel, ncol = 1, scales = "free_y") +
-    scale_colour_manual(values = c(approved = csis_colours[["teal"]], done = csis_colours[["navy"]]),
-                        guide = "none") +
-    scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.5),
+  d <- bld_for(cur) |>
+    mutate(per_year = if_else(measure == "approved", smooth * 12, smooth),
+           series = factor(bld_lbl[measure], levels = bld_lbl)) |>
+    filter(!is.na(per_year))
+  ggplot(d, aes(date, per_year / 1000, colour = series)) +
+    geom_line(linewidth = 0.9) +
+    scale_colour_manual(values = setNames(c(csis_colours[["teal"]], csis_colours[["navy"]]), bld_lbl)) +
+    scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
-    labs(title = "Building work on commercial buildings not elsewhere classified",
-         subtitle = paste("Private sector. Approvals: 12-month moving average, monthly values faint. The ABS includes",
-                          "\ndata centers in this category, alongside other commercial buildings it does not list separately"),
-         x = NULL, y = NULL,
+    labs(title = "Building work on data centers and other commercial buildings",
+         subtitle = paste("Private sector, value per year. The ABS counts data centers in commercial buildings",
+                          "\nnot elsewhere classified, with other buildings it does not list separately."),
+         x = NULL, y = NULL, colour = NULL,
          caption = paste("Sources: ABS, Building Activity, Australia (cat. no. 8752.0), Table 51;",
                          "ABS, Building Approvals, Australia (cat. no. 8731.0), Table 51.\nCurrent prices, original.",
-                         if (cur == "USD") fx_note[["USD"]] else "")) +
-    theme(strip.text = element_text(face = "bold", hjust = 0, colour = csis_colours[["navy"]]))
+                         if (cur == "USD") fx_note[["USD"]] else ""))
 }
-save_both(make_p14, "14_commercial_nec_building.png", save_csis, height = 6)
+save_both(make_p14, "14_commercial_nec_building.png", save_csis, height = 5)
 
 # 13f. Computers and parts imported (SITC 752 + 759)
 # ABS Data API, merchandise imports by SITC and country of origin, monthly,
@@ -792,6 +816,23 @@ imp_for <- function(cur) imp |>
   filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
 # Dec 2026: computer imports only (the second panel, the industry's
 # equipment capex, repeated the Capital Investment chart and was dropped)
+# Dec 2026: label the 2026 jump in imports from Taiwan (12-month average,
+# December 2025 against the latest month)
+tw_label <- function(d, cur) {
+  tw <- d |> filter(origin == "TAIW", !is.na(smooth))
+  if (!nrow(tw)) return(NULL)
+  last <- tw |> slice_tail(n = 1)
+  base <- tw |> filter(date <= as.Date("2025-12-01")) |> slice_tail(n = 1)
+  if (!nrow(base) || last$smooth < 2 * base$smooth) return(NULL)
+  lab <- sprintf("Imports from Taiwan jumped in 2026:\n%s%.1fbn a month, up from %s%.2fbn in Dec 2025",
+                 cur_sym[[cur]], last$smooth / 1000, cur_sym[[cur]], base$smooth / 1000)
+  ytop <- max(d$smooth, na.rm = TRUE) / 1000
+  list(annotate("text", x = as.Date("2023-09-01"), y = ytop * 0.8, label = lab, hjust = 1, vjust = 0.5,
+                size = 3.2, lineheight = 0.95, family = "source_sans", colour = csis_colours[["teal"]]),
+       annotate("curve", x = as.Date("2023-10-01"), y = ytop * 0.8, xend = last$date - 20, yend = last$smooth / 1000 + ytop * 0.03,
+                curvature = -0.25, colour = csis_colours[["teal"]], linewidth = 0.4,
+                arrow = grid::arrow(length = grid::unit(0.08, "inches"))))
+}
 make_p15 <- function(cur) {
   d <- imp_for(cur) |> mutate(series = factor(imp_lbl[origin], levels = imp_lbl))
   ggplot(d, aes(date)) +
@@ -807,8 +848,10 @@ make_p15 <- function(cur) {
     scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.1),
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
-    labs(title = "Imports of computers and parts",
-         subtitle = paste0("Australian imports per month, ", cur_sym[[cur]], " billion, current prices. 12-month moving average; monthly values faint"),
+    tw_label(d, cur) +
+    labs(title = "Australian imports of computers and parts",
+         subtitle = paste0("Includes data center servers, which the ABS does not report separately, as well as ordinary computers.",
+                           "\nPer month, ", cur_sym[[cur]], " billion, current prices. 12-month moving average; monthly values faint."),
          x = NULL, y = NULL,
          caption = paste("Source: ABS, merchandise imports by SITC and country of origin (ABS Data API),",
                          "SITC 752 (computers) and 759 (parts).",

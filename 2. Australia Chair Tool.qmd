@@ -650,23 +650,71 @@ if (length(svc_files) == 0) {
 
 ## Column {.tabset .dc-au width="50%" title="Australian Investment in Data Centers"}
 
+### Commercial Buildings
+
+![](<Data centres/14_commercial_nec_building.png>){title="Building Work on Data Centers and Other Commercial Buildings"}
+
 ### Capital Investment
 
 ![](<Data centres/08_divj_financial_year.png>){title="Information Media and Telecommunications Capital Expenditure"}
 
-### Commercial Buildings
-
-![](<Data centres/14_commercial_nec_building.png>){title="Building Work on Commercial Buildings Not Elsewhere Classified"}
-
 ### Computer Imports
 
-![](<Data centres/15_computer_imports.png>){title="Imports of Computers and Parts"}
+![](<Data centres/15_computer_imports.png>){title="Australian Imports of Computers and Parts"}
 
 ## Column {width="50%"}
+
+::: {.card title="Major U.S. Investments in Australian Data Centers"}
+```{r}
+#| echo: false
+#| output: asis
+# Major U.S. company commitments to Australian data centers (Dec 2026). These
+# are company announcements, not ABS data; edit the rows here when a new one
+# is announced. Amounts are as announced, in Australian dollars.
+us_dc <- data.frame(
+  company = c("Amazon Web Services", "Blackstone (with CPP Investments)", "Microsoft"),
+  amount  = c("A$20bn", "A$24bn", "A$5bn"),
+  what    = c("Planned investment in data center infrastructure, 2025 to 2029",
+              "Acquisition of AirTrunk, Australia's largest data center operator",
+              "Expansion of hyperscale cloud and AI infrastructure over two years"),
+  when    = c("Announced June 2025", "Agreed September 2024; completed December 2024", "Announced October 2023"),
+  stringsAsFactors = FALSE)
+esc <- function(x) htmltools::htmlEscape(x)
+cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><th class="num">Amount</th><th>Investment</th><th>Date</th></tr></thead><tbody>',
+    paste(sprintf('<tr><td class="us-dc-co">%s</td><td class="num">%s</td><td>%s</td><td>%s</td></tr>',
+                  esc(us_dc$company), esc(us_dc$amount), esc(us_dc$what), esc(us_dc$when)), collapse = ""),
+    '</tbody></table>',
+    '<p class="us-dc-note">Figures are company announcements, not ABS data, and are not adjusted for inflation. ',
+    'Sources: Amazon news release (June 2025) and the Prime Minister of Australia&#39;s office; ',
+    'Microsoft Australia news release (October 2023); Blackstone press release on the AirTrunk acquisition (September 2024).</p></div>', sep = "")
+```
+:::
 
 ::: {.card title="Data Centers' Share of Electricity Use"}
 ![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the U.S."}
 :::
+
+## Column {.tabset title="CSIS Research"}
+
+### Related Analysis
+
+```{r}
+#| echo: false
+#| output: asis
+# CSIS publications on data centers, from research_links.csv (page id
+# "data-centers"). None listed yet (Dec 2026); add rows there to show them.
+rl <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
+rl <- if (is.null(rl)) NULL else rl[rl$page == "data-centers", ]
+esc <- function(x) htmltools::htmlEscape(x)
+items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else {
+  rl <- rl[order(rl$date, decreasing = TRUE), ]
+  paste0('<ul class="research-list">', paste(sprintf(
+    '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
+    esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
+}
+cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
+    '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
+```
 
 
 # Intellectual Property {orientation="columns"}

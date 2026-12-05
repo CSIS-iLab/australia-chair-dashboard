@@ -842,3 +842,12 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 .ov.ov-home .ov-car-track > .ov-tile .ov-thumb { height: 240px !important; }
 @media (max-width: 1100px) { .ov.ov-home .ov-hero2 { grid-template-columns: 1fr; } .ov.ov-home .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 @media (max-width: 1100px) { .ov.ov-home .ov-hero-map { display: none !important; } }   // narrow screens: the intro alone, no full-width map
+
+// Major U.S. investments in Australian data centers (Data Centers page, Dec 2026)
+.us-dc { padding: 6px 10px; max-width: 900px; }
+.us-dc-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.us-dc-table th { font-family: $headings-font-family; color: $navy; text-align: left; font-weight: 600; padding: 6px 8px; border-bottom: 2px solid $navy; }
+.us-dc-table td { padding: 8px; border-top: 1px solid $rule; vertical-align: top; line-height: 1.4; }
+.us-dc-table .num { text-align: right; white-space: nowrap; font-weight: 600; color: $navy; }
+.us-dc-co { font-weight: 600; }
+.us-dc-note { font-size: 0.82rem; color: $muted; margin-top: 10px; line-height: 1.4; }
