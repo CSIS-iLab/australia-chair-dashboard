@@ -337,6 +337,75 @@ save_both(make_iip, file.path(OUT_DIR, "iip_levels_latest.png"),
 
 
 # ------------------------------------------------------------------------------
+# 3b. U.S. over time (Dec 2026): the "Over Time" view of Positions: By Partner
+# ------------------------------------------------------------------------------
+# The same Tables 2 and 5 carry every year the ABS publishes (from 2001), one
+# column per year. Each country's first row is its total (all types of
+# investment); the United States row is read for every year.
+read_us_series <- function(path) {
+  g <- as.matrix(suppressMessages(read_excel(path, sheet = 2, col_names = FALSE,
+                                             col_types = "text", .name_repair = "minimal")))
+  yr_row <- which.max(rowSums(!is.na(matrix(cell_year(as.vector(g)), nrow = nrow(g)))))
+  yrs <- cell_year(g[yr_row, ])
+  r <- which(grepl(PARTNERS[["United States"]], trimws(g[, 1]), perl = TRUE))[1]
+  stopifnot("United States row not found" = !is.na(r))
+  cols <- which(!is.na(yrs))
+  data.frame(year = yrs[cols], value_bn = abs(cell_num(g[r, cols])) / 1000) |>
+    filter(!is.na(value_bn))
+}
+us_ts <- bind_rows(
+  read_us_series(tab_paths[["abroad"]])  |> mutate(direction = "Australian investment in the U.S."),
+  read_us_series(tab_paths[["foreign"]]) |> mutate(direction = "U.S. investment in Australia")
+) |>
+  mutate(usd_per_aud = fx_on(as.Date(paste0(year, "-12-31"))),
+         direction = factor(direction, levels = c("Australian investment in the U.S.", "U.S. investment in Australia")))
+stopifnot("U.S. series do not end in the chart's year" = max(us_ts$year) == YEAR)
+write.csv(us_ts, file.path(OUT_DIR, "iip_us_over_time.csv"), row.names = FALSE)
+US_FROM <- min(us_ts$year)
+
+make_iip_us_ts <- function(cur) {
+  d <- us_ts |> mutate(value_bn = if (cur == "USD") value_bn * usd_per_aud else value_bn)
+  last <- d |> filter(year == max(year)) |> mutate(label = bar_label_ts(value_bn, cur))
+  ggplot(d, aes(year, value_bn, colour = direction)) +
+    geom_line(linewidth = 1.1) +
+    geom_point(data = last, size = 2.4) +
+    geom_text(data = last, aes(label = label), hjust = -0.15, size = 3.3,
+              family = font_family, show.legend = FALSE) +
+    scale_colour_manual(values = c("Australian investment in the U.S." = csis_navy,
+                                   "U.S. investment in Australia"      = csis_teal)) +
+    scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
+                       limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
+    scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = c(0.02, 0.14))) +
+    labs(
+      title    = "Two-way investment between Australia and the U.S.",
+      subtitle = sprintf("Level of investment at 31 December each year, %d to %d, %s billion. All types of investment.",
+                         US_FROM, YEAR, cur_sym[[cur]]),
+      caption  = paste("Source: ABS, International Investment Position, Australia:",
+                       "Supplementary Statistics, Tables 2 and 5.",
+                       if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December of each year." else ""),
+      x = NULL, y = NULL, colour = NULL
+    ) +
+    theme_minimal(base_size = 12, base_family = font_family) +
+    theme(
+      plot.title         = element_text(face = "bold", colour = csis_navy, size = rel(1.2)),
+      plot.subtitle      = element_text(colour = csis_grey, margin = margin(b = 8)),
+      plot.caption       = element_text(colour = csis_grey, hjust = 0, size = rel(0.75)),
+      plot.title.position   = "plot",
+      plot.caption.position = "plot",
+      legend.position    = "top",
+      legend.justification = "left",
+      panel.grid.minor   = element_blank(),
+      panel.grid.major.x = element_blank(),
+      axis.text          = element_text(colour = csis_grey),
+      plot.margin        = margin(10, 25, 10, 10)
+    )
+}
+bar_label_ts <- function(v, cur) ifelse(v >= 1000, sprintf("%s%.2ftn", cur_sym[[cur]], v / 1000),
+                                        sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(v), big.mark = ","))))
+save_both(make_iip_us_ts, file.path(OUT_DIR, "iip_us_over_time.png"),
+          function(p, f) ggsave(f, p, width = 9, height = 5.5, dpi = 200, bg = "white"))
+
+# ------------------------------------------------------------------------------
 # 4. By type of investment: direct, portfolio and other
 # ------------------------------------------------------------------------------
 # Direct investment (a lasting interest, 10% or more of voting power) behaves

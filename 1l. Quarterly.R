@@ -401,6 +401,54 @@ if (!nzchar(bea_key)) {
   # US$ data: the A$ version is the default file name, as for every other chart
   save_both(make_di, "Investment/us_au_direct_investment_quarterly.png", save_plot)
   write.csv(di, "Investment/us_au_direct_investment_quarterly_tidy.csv", row.names = FALSE)
+
+  # Annual view (Dec 2026): BEA's annual series for the same two indicators,
+  # every complete calendar year it publishes (from 2003). The year in
+  # progress is left out until BEA publishes its annual figure. A$ uses the
+  # RBA's average rate for each year.
+  dia <- bind_rows(lapply(c(ind_assets, ind_liab), function(i)
+    bea_api(method = "GetData", DataSetName = "ITA", Indicator = i, AreaOrCountry = "Australia",
+            Frequency = "A", Year = "ALL")$Data)) |>
+    transmute(indicator = Indicator, year = as.integer(TimePeriod),
+              value_bn = suppressWarnings(as.numeric(gsub(",", "", DataValue))) / 1000) |>
+    filter(!is.na(year)) |>
+    mutate(series = factor(ifelse(indicator == ind_assets, di_levels[1], di_levels[2]), di_levels))
+  # Years BEA leaves blank (not published, to avoid disclosing individual
+  # companies) stay in as gaps in the line rather than being joined up
+  dia_gaps <- dia |> filter(is.na(value_bn), year >= min(dia$year[!is.na(dia$value_bn)]))
+  dia <- dia |> filter(year >= min(year[!is.na(value_bn)]))
+  stopifnot("BEA annual direct investment flows not found" = n_distinct(dia$series) == 2)
+  dia_from <- min(dia$year)
+  make_di_annual <- function(cur) {
+    sym <- cur_sym[[cur]]
+    d <- if (cur == "AUD") mutate(dia, value_bn = usd_to_aud(value_bn, fx_calendar_year(year))) else dia
+    last <- d |> filter(year == max(year), !is.na(value_bn))
+    ggplot(d, aes(year, value_bn, colour = series)) +
+      geom_hline(yintercept = 0, colour = csis_colours[["grey"]], linewidth = 0.4) +
+      geom_line(linewidth = 1.1, na.rm = TRUE) +
+      geom_point(data = d |> filter(!is.na(value_bn)), size = 1.4, na.rm = TRUE) +
+      scale_colour_manual(values = setNames(unname(csis_colours[c("red", "navy")]), di_levels)) +
+      scale_y_continuous(labels = lab_bn(sym), breaks = function(l) pretty(l), expand = expansion(mult = 0.04)) +
+      scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = 0.02)) +
+      labs(hover_accuracy = 0.1, title = "Direct investment flows",
+           subtitle = sprintf("New direct investment each year, net of withdrawals, %d to %d. %d: U.S. into Australia %s; Australia into the U.S. %s",
+                              dia_from, max(d$year), max(d$year),
+                              fmt_bn(last$value_bn[last$series == di_levels[1]], sym),
+                              fmt_bn(last$value_bn[last$series == di_levels[2]], sym)),
+           x = NULL, y = NULL,
+           caption = paste0("Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia), directional basis, annual.\n",
+                            "Notes: Financial flows as recorded by the U.S.; BEA publishes them by country from ", dia_from,
+                            ". Calendar years; the current year is shown once complete. Negative values are net withdrawals.",
+                            if (nrow(dia_gaps)) paste0(" Gaps: not published by BEA (",
+                              paste(vapply(split(dia_gaps$year, droplevels(dia_gaps$series)), function(y) paste(y, collapse = " and "), ""),
+                                    c(`U.S. direct investment in Australia` = "for U.S. into Australia",
+                                      `Australian direct investment in the U.S.` = "for Australia into the U.S.")[levels(droplevels(dia_gaps$series))],
+                                    collapse = "; "), ").") else "",
+                            if (cur == "AUD") " Converted to A$ at the RBA's average exchange rate for each year." else "")) +
+      theme_csis()
+  }
+  save_both(make_di_annual, "Investment/us_au_direct_investment_annual.png", save_plot)
+  write.csv(dia, "Investment/us_au_direct_investment_annual_tidy.csv", row.names = FALSE)
 }
 
 # ---- 5. Quarterly services trade with the U.S. (BEA) ----------------------------

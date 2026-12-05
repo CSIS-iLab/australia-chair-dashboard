@@ -665,7 +665,14 @@ research_card("trade-overview")
 
 ### Positions: By Partner
 
+<!-- Latest Year / Over Time switch, top right of the chart (theme/navigation.html, 1d) -->
+::: {.card .view-toggle .view-Latest_Year}
 ![](<Investment/iip_levels_latest.png>){title="Two-Way Investment between Australia and Selected Major Partners"}
+:::
+
+::: {.card .view-toggle .view-Over_Time}
+![](<Investment/iip_us_over_time.png>){title="Two-Way Investment between Australia and the U.S."}
+:::
 
 ### Positions: By Type of Investment
 
@@ -673,7 +680,13 @@ research_card("trade-overview")
 
 ### Flows: Direct Investment Flows
 
+::: {.card .view-toggle .view-Quarterly}
 ![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
+:::
+
+::: {.card .view-toggle .view-Annual}
+![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
+:::
 
 
 # Data Centers {orientation="columns"}
