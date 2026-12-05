@@ -648,12 +648,6 @@ if (length(svc_files) == 0) {
 
 # Data Centers {orientation="columns"}
 
-## Column {width="50%"}
-
-::: {.card title="Data Centers' Share of Electricity Use"}
-![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the U.S."}
-:::
-
 ## Column {.tabset .dc-au width="50%" title="Australian Investment in Data Centers"}
 
 ### Capital Investment
@@ -667,6 +661,12 @@ if (length(svc_files) == 0) {
 ### Computer Imports
 
 ![](<Data centres/15_computer_imports.png>){title="Imports of Computers and Parts"}
+
+## Column {width="50%"}
+
+::: {.card title="Data Centers' Share of Electricity Use"}
+![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the U.S."}
+:::
 
 
 # Intellectual Property {orientation="columns"}
@@ -1082,11 +1082,7 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 ![](Tech/G_share_over_time.png){title="Share of World Publications over Time, by Critical Technology"}
 :::
 
-### Quality versus Volume
-
-![](Tech/B_quality_vs_volume.png){title="Australian Share of World Publications: All Papers and Top 10% Cited"}
-
-### Institutions
+### Leading Australian Institutions
 
 ![](Tech/C_australian_institutions.png){title="Leading Australian Institutions by Publications in Each Field"}
 
