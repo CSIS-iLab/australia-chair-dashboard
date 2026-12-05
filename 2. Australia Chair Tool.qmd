@@ -239,7 +239,7 @@ cat(paste0(
   '<section class="ov-hero ov-hero2">', arcs, '<div class="ov-hero-text">',
   '<div class="ov-kicker">CSIS Australia Chair</div>',
   '<h1 class="ov-title">U.S.-Australia Economic Dashboard</h1>',
-  '<p class="ov-lede">The U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built entirely from official U.S. and Australian data. Hover over any chart for exact values. ',
+  '<p class="ov-lede">The U.S. is Australia&rsquo;s most important economic partner as well as its closest ally. Data on the U.S.-Australia economic relationship are scattered across more than 20 institutions in the two countries; this dashboard brings them together in one regularly updated view, built from official U.S. and Australian statistics and leading international sources. Hover over any chart for exact values. ',
   '<a class="ov-contact-link" href="#methodology" data-page="methodology" data-scroll="authors">Author contact information</a></p>',
   # "Updated <date> · Next update <month>": the next update is the next ABS
   # national accounts release in editions/release_dates.csv. The edition stamp
@@ -349,15 +349,15 @@ if (!is.null(yv) && nrow(yv)) {
 
 ### By Year
 
-![](Trade/us_au_trade_balance.png){title="Australia's Trade with the United States, Goods and Services, Calendar Years"}
+![](Trade/us_au_trade_balance.png){title="U.S. Trade Balance with Australia, Goods and Services, Calendar Years"}
 
 ### Quarterly: Goods
 
-![](Trade/us_au_trade_quarterly.png){title="Australia's Trade with the United States, Goods, Quarterly"}
+![](Trade/us_au_trade_quarterly.png){title="U.S. Trade Balance with Australia, Goods, Quarterly"}
 
 ### Quarterly: Services
 
-![](Trade/us_au_services_quarterly.png){title="Australia's Trade with the United States, Services, Quarterly"}
+![](Trade/us_au_services_quarterly.png){title="U.S. Trade Balance with Australia, Services, Quarterly"}
 
 ## Column {.tabset title="Goods Traded with the U.S."}
 
@@ -647,17 +647,17 @@ if (length(svc_files) == 0) {
 
 # Data Centers {orientation="columns"}
 
-## Column {.tabset width="50%" title="Data Centers' Share of Electricity Use"}
+## Column {width="50%"}
 
-### Australia and the U.S.
-
+::: {.card title="Data Centers' Share of Electricity Use"}
 ![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the United States"}
+:::
 
 ## Column {.tabset .dc-au width="50%" title="Australian Investment in Data Centers"}
 
 ### Capital Investment
 
-![](<Data centres/08_divj_financial_year.png>){title="Information Media & Telecommunications Capital Expenditure"}
+![](<Data centres/08_divj_financial_year.png>){title="Information Media and Telecommunications Capital Expenditure"}
 
 ### Commercial Buildings
 
@@ -665,7 +665,7 @@ if (length(svc_files) == 0) {
 
 ### Computer Imports
 
-![](<Data centres/15_computer_imports.png>){title="Imports of Computers and Parts, and Equipment Spending by the Industry"}
+![](<Data centres/15_computer_imports.png>){title="Imports of Computers and Parts"}
 
 
 # Intellectual Property {orientation="columns"}
@@ -744,33 +744,33 @@ mines <- read_excel(xlsx_path, sheet = "CM Mines and Deposits 2025", skip = 12) 
   filter(!is.na(Name), !is.na(Latitude), !is.na(Longitude))
 
 family_of <- c(
-  "Antimony" = "Electronics & semiconductors",
-  "Bismuth +/- Cobalt +/- Indium" = "Electronics & semiconductors",
-  "Chromium +/- Cobalt +/- PGE +/- Nickel" = "Alloy & superalloy metals",
-  "Cobalt" = "Battery & energy storage",
-  "Fluorine" = "Electronics & semiconductors",
-  "Graphite" = "Battery & energy storage",
-  "Heavy mineral sands - Titanium, Zirconium" = "Mineral sands (titanium & zirconium)",
-  "Heavy mineral sands - Titanium, Zirconium, REE" = "Mineral sands (titanium & zirconium)",
-  "High Purity Alumina" = "Electronics & semiconductors",
-  "Indium" = "Electronics & semiconductors",
-  "Lithium +/- Tantalum +/- Niobium" = "Battery & energy storage",
-  "Magnesium" = "Alloy & superalloy metals",
-  "Manganese Ore" = "Battery & energy storage",
-  "Molybdenum +/- Rhenium" = "Alloy & superalloy metals",
-  "Nickel +/- Cobalt +/- PGE" = "Battery & energy storage",
-  "Platinum Group Elements (PGE) +/- Cobalt +/- Nickel" = "Platinum group & catalysts",
-  "REE, Niobium +/- Zirconium, Hafnium, Tantalum, Gallium" = "Rare earths & magnet metals",
-  "Rare Earth Elements (REE)" = "Rare earths & magnet metals",
-  "Scandium +/- Cobalt +/- PGE +/- Nickel" = "Rare earths & magnet metals",
-  "Silicon (High purity silica/quartz)" = "Electronics & semiconductors",
-  "Titanium" = "Mineral sands (titanium & zirconium)",
-  "Titanium, Vanadium" = "Mineral sands (titanium & zirconium)",
-  "Tungsten" = "Alloy & superalloy metals",
-  "Tungsten, Molybdenum" = "Alloy & superalloy metals",
-  "Vanadium" = "Battery & energy storage",
-  "Vanadium +/- REE +/- Gallium" = "Battery & energy storage",
-  "Vanadium, Molybdenum" = "Battery & energy storage"
+  "Antimony" = "Electronics and semiconductors",
+  "Bismuth +/- Cobalt +/- Indium" = "Electronics and semiconductors",
+  "Chromium +/- Cobalt +/- PGE +/- Nickel" = "Alloy and superalloy metals",
+  "Cobalt" = "Battery and energy storage",
+  "Fluorine" = "Electronics and semiconductors",
+  "Graphite" = "Battery and energy storage",
+  "Heavy mineral sands - Titanium, Zirconium" = "Mineral sands (titanium and zirconium)",
+  "Heavy mineral sands - Titanium, Zirconium, REE" = "Mineral sands (titanium and zirconium)",
+  "High Purity Alumina" = "Electronics and semiconductors",
+  "Indium" = "Electronics and semiconductors",
+  "Lithium +/- Tantalum +/- Niobium" = "Battery and energy storage",
+  "Magnesium" = "Alloy and superalloy metals",
+  "Manganese Ore" = "Battery and energy storage",
+  "Molybdenum +/- Rhenium" = "Alloy and superalloy metals",
+  "Nickel +/- Cobalt +/- PGE" = "Battery and energy storage",
+  "Platinum Group Elements (PGE) +/- Cobalt +/- Nickel" = "Platinum group and catalysts",
+  "REE, Niobium +/- Zirconium, Hafnium, Tantalum, Gallium" = "Rare earths and magnet metals",
+  "Rare Earth Elements (REE)" = "Rare earths and magnet metals",
+  "Scandium +/- Cobalt +/- PGE +/- Nickel" = "Rare earths and magnet metals",
+  "Silicon (High purity silica/quartz)" = "Electronics and semiconductors",
+  "Titanium" = "Mineral sands (titanium and zirconium)",
+  "Titanium, Vanadium" = "Mineral sands (titanium and zirconium)",
+  "Tungsten" = "Alloy and superalloy metals",
+  "Tungsten, Molybdenum" = "Alloy and superalloy metals",
+  "Vanadium" = "Battery and energy storage",
+  "Vanadium +/- REE +/- Gallium" = "Battery and energy storage",
+  "Vanadium, Molybdenum" = "Battery and energy storage"
 )
 mines$Family <- unname(family_of[mines$`Commodity Group`])
 mines$Family[is.na(mines$Family)] <- "Other"
@@ -1169,8 +1169,8 @@ cat(paste0(
   '<section class="ov-section"><h2 class="ov-h2">Methodology, Sources and How to Cite</h2>',
   '<p>The economic side of the U.S.-Australia alliance, from investment and trade to critical minerals, energy, and technology, ',
   'is increasingly central to the relationship, yet the data needed to understand it are scattered across more than 20 institutions ',
-  'in two countries. This dashboard brings that information together in one place, offering a regularly updated view built entirely ',
-  'from official U.S. and Australian data. Every chart is refreshed each quarter and can be downloaded with its data from the links under the chart.</p>',
+  'in two countries. This dashboard brings that information together in one place, offering a regularly updated view built ',
+  'from official U.S. and Australian statistics and leading international sources. The dashboard is updated each quarter as new data are released, and every chart can be downloaded with its data from the links under the chart.</p>',
 
   # Authors and contact (linked from the Home page)
   '<h3 id="authors">Authors and Contact</h3><ul class="ov-authors">',

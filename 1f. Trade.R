@@ -939,10 +939,14 @@ if (length(missing) > 0) {
 # end-of-line labels ("#1 China"), so the US position is visible.
 short_name <- function(x) recode(x, "United States of America" = "United States")
 # US always red (one colour per country across the dashboard); others in turn
-partner_colours <- function(countries) {
-  others <- setdiff(countries, "United States of America")
-  pal <- unname(csis_colours[c("navy", "teal", "gold", "grey", "ltgrey")])
-  setNames(c(csis_colours[["red"]], pal[seq_along(others)]), c("United States of America", others))
+# One colour rule across the dashboard (Dec 2026): Australia navy, the U.S.
+# red, China CSIS gold, every other partner teal or grey
+OTHER_PARTNER_COLS <- c(csis_colours[["teal"]], csis_colours[["grey"]], "#7FCBD3", csis_colours[["ltgrey"]], "#3E5C8A")
+partner_colours <- function(countries, us = "United States of America") {
+  others <- setdiff(countries, c(us, "China"))
+  cols <- setNames(c(csis_colours[["red"]], OTHER_PARTNER_COLS[seq_along(others)]), c(us, others))
+  if ("China" %in% countries) cols <- c(cols, China = csis_colours[["gold"]])
+  cols[countries]
 }
 exp_rank <- dfat_countries |>
   filter(year == max(year)) |>
@@ -1427,8 +1431,7 @@ make_svc_long <- function(fl) function(cur) {
     left_join(ranks |> select(partner, rank) |> mutate(partner = factor(partner, levels = top5)), by = "partner") |>
     mutate(label = paste0("#", rank, " ", partner))
   others <- setdiff(top5, "United States")
-  pal <- unname(csis_colours[c("navy", "teal", "gold", "grey", "ltgrey")])
-  cols <- setNames(c(csis_colours[["red"]], pal[seq_along(others)]), c("United States", others))
+  cols <- partner_colours(c("United States", others), us = "United States")
   ggplot(d, aes(year, value_bn, colour = partner, group = partner)) +
     geom_line(linewidth = 0.9) +
     geom_point(size = 1.4) +
@@ -2275,7 +2278,7 @@ bn_label <- function(x) ifelse(x < 0, paste0("-", sym, abs(x), "bn"), paste0(sym
 
 ggplot() +
   geom_col(data = bal, aes(year, surplus, fill = "U.S. trade surplus"), width = 0.7) +
-  geom_line(data = bal, aes(year, surplus_ex_gold, linetype = "U.S. surplus excluding gold"),
+  geom_line(data = bal, aes(year, surplus_ex_gold, linetype = "U.S. trade surplus excluding gold"),
             colour = csis_colours[["grey"]], linewidth = 0.6) +
   geom_point(data = bal, aes(year, surplus_ex_gold), shape = 21, size = 1.4,
              colour = csis_colours[["grey"]], fill = "white") +
@@ -2290,7 +2293,7 @@ ggplot() +
   # (No gold label on the chart: the dashed line and the footnote cover gold)
   scale_colour_manual(values = setNames(unname(csis_colours[c("navy", "red")]), flow_levels)) +
   scale_fill_manual(values = c("U.S. trade surplus" = "#F7D98B")) +
-  scale_linetype_manual(values = c("U.S. surplus excluding gold" = "22")) +
+  scale_linetype_manual(values = c("U.S. trade surplus excluding gold" = "22")) +
   scale_y_continuous(labels = bn_label,                                  # a label every 20bn
                      limits = function(l) c(20 * floor(min(0, l[1]) / 20), 20 * ceiling(l[2] / 20)),   # top label above the highest line
                      breaks = function(l) seq(20 * floor(l[1] / 20), 20 * ceiling(l[2] / 20), by = 20)) +
@@ -2299,13 +2302,13 @@ ggplot() +
   guides(colour = guide_legend(order = 1), fill = guide_legend(order = 2),
          linetype = guide_legend(order = 3)) +
   labs(
-    title    = "Australia's trade with the United States",
+    title    = "U.S. trade balance with Australia",
     subtitle = paste0(if (INCLUDE_SERVICES) "Goods and services" else "Goods", ", calendar years"),
     x = NULL, y = NULL,
     caption  = paste0(
       "Sources: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0)",
       if (INCLUDE_SERVICES) "; ABS, International Trade: Supplementary Information, Calendar Year" else "",
-      ".\nU.S. surplus = Australian imports from the U.S. less Australian exports to the U.S.",   # notes (run on after the sources)
+      ".\nU.S. trade surplus = Australian imports from the U.S. less Australian exports to the U.S.",   # notes (run on after the sources)
       " The dashed line leaves out non-monetary gold (SITC 971) from both exports and imports.",
       if (cur == "USD") fx_note[["USD"]] else ""
     )
@@ -2330,7 +2333,7 @@ local({
     k <- if (cur == "USD") fx_calendar_year(c(last$year, prev$year)) else c(1, 1)
     s <- cur_sym[[cur]]
     sprintf(paste("Exports to the U.S. rose from %s to %s in %d, and %s of the rise was non-monetary gold.",
-                  "The U.S. surplus was %s, or %s excluding gold."),
+                  "The U.S. trade surplus was %s, or %s excluding gold."),
             fmt_bn(prev$au_exports * k[2], s), fmt_bn(last$au_exports * k[1], s), last$year,
             fmt_bn(last$gold_au_exports * k[1] - prev$gold_au_exports * k[2], s),
             fmt_bn(last$surplus * k[1], s), fmt_bn(last$surplus_ex_gold * k[1], s))
@@ -2393,13 +2396,15 @@ make_top10 <- function(cur) {
                        gold_bn("Exports"), gold_bn("Imports"), top_yr)
   d <- top10 |>
     mutate(v = us_m * k / 1000,
-           product = stringr::str_wrap(product, 34),
+           product = stringr::str_wrap(product, 36),
            key = paste(flow, product, sep = "||"),
            key = reorder(key, v))
   ggplot(d, aes(v, key, fill = flow)) +
     geom_col(width = 0.7, show.legend = FALSE) +
   # values are in the hover pop-ups, not printed on the bars
-    facet_wrap(~flow, scales = "free", ncol = 2, labeller = label_wrap_gen(26)) +   # panel titles wrap, not clip
+    # One value scale for both panels (Dec 2026), so bars of the same value are
+    # the same length on both sides
+    facet_wrap(~flow, scales = "free_y", ncol = 2, labeller = label_wrap_gen(26)) +   # panel titles wrap, not clip
     scale_y_discrete(labels = function(x) sub("^.*\\|\\|", "", x)) +
     scale_fill_manual(values = c("Australian exports to the U.S." = csis_colours[["navy"]],
                                  "Australian imports from the U.S." = csis_colours[["red"]])) +
@@ -2416,7 +2421,7 @@ make_top10 <- function(cur) {
           panel.grid.major.x = element_line(colour = "#E6E7E8", linewidth = 0.4),
           strip.text = element_text(face = "bold", hjust = 0, colour = csis_colours[["navy"]]))
 }
-save_both(make_top10, "goods_top10_us.png", save_csis, width = 11, height = 6)
+save_both(make_top10, "goods_top10_us.png", save_csis, width = 9.5, height = 6)   # Dec 2026: was 11 x 6, which shrank its text on the dashboard
 
 # ------------------------------------------------------------------------------
 # Takeaways under each Trade chart

@@ -452,8 +452,8 @@ cat("\n--- U.S.-applicant patents ---\n")
 print(tail(annual_us, 15))
 
 p_count <- ggplot(annual_us, aes(filing_year, n_us)) +
-  geom_line(linewidth = 0.8, colour = "#00205B") +
-  geom_point(size = 1.4, colour = "#00205B") +
+  geom_line(linewidth = 0.8, colour = "#D2232A") +
+  geom_point(size = 1.4, colour = "#D2232A") +
   scale_x_continuous(breaks = scales::pretty_breaks(8)) +
   scale_y_continuous(labels = scales::comma) +
   labs(
@@ -707,11 +707,11 @@ cat("\n--- U.S.-applicant trademarks ---\n")
 print(tail(tm_annual_us, 15))
 fwrite(tm_annual_us, file.path(out_dir, "annual_us_trade_marks_full.csv"))
 
-tm_subtitle_basis <- gsub("_", " ", tm_date_basis)
+tm_subtitle_basis <- if (tm_date_basis == "application_date") "filing date" else gsub("_", " ", tm_date_basis)   # one term throughout: "filing date"
 
 p_tm_count <- ggplot(tm_annual_us, aes(filing_year, n_us)) +
-  geom_line(linewidth = 0.8, colour = "#00205B") +
-  geom_point(size = 1.4, colour = "#00205B") +
+  geom_line(linewidth = 0.8, colour = "#D2232A") +
+  geom_point(size = 1.4, colour = "#D2232A") +
   scale_x_continuous(breaks = scales::pretty_breaks(8)) +
   scale_y_continuous(labels = scales::comma) +
   labs(
@@ -719,7 +719,7 @@ p_tm_count <- ggplot(tm_annual_us, aes(filing_year, n_us)) +
     subtitle = paste0("Standard trademark applications, by ", tm_subtitle_basis),
     x = NULL, y = "Applications",
     caption  = paste0("Source: IP Australia, IP RAPID (November 2026 release).\n",
-                      "Counted by application date in Australia. The current year is left out until it ends.")
+                      "Counted by filing date in Australia. ", tm_year_max + 1L, " is excluded as the year is incomplete.")
   ) +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(),
@@ -735,7 +735,7 @@ p_tm_share <- ggplot(tm_annual_us, aes(filing_year, share_us)) +
        subtitle = "Share of all standard trademark applications with a known U.S. applicant or owner",
        x = NULL, y = NULL,
        caption = paste0("Source: IP Australia, IP RAPID (November 2026 release).\n",
-                        "Counted by application date in Australia. The current year is left out until it ends.")) +
+                        "Counted by filing date in Australia. ", tm_year_max + 1L, " is excluded as the year is incomplete.")) +
   theme_minimal(base_size = 12) +
   theme(panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold"))
@@ -747,7 +747,7 @@ ggsave("us_applicants_tm_count.png", p_tm_count, width = 9, height = 5, dpi = 15
 ggsave("us_applicants_tm_share.png", p_tm_share, width = 9, height = 5, dpi = 150)
 export_chart_csv(p_tm_count, "us_applicants_tm_count.csv", y_format = "number")
 export_chart_csv(p_tm_share, "us_applicants_tm_share.csv", y_format = "percent",
-                 notes = "Denominator is all standard trademark applications; years are application dates in Australia")
+                 notes = "Denominator is all standard trademark applications; years are filing dates in Australia")
 
 
 # ==============================================================================
@@ -1040,17 +1040,20 @@ field_hover     <- function(x) sub("^([0-9]+) (.*)$", "Field \\1: \\2", x)
 class_name_only <- function(x) sub("^Class [0-9]+: ", "", x)
 
 # Chart 1: US share by field (recent window)
-plot_fs <- ft[n_all >= min_field_n][order(share_us)]
+# The 15 fields with the highest U.S. share are drawn (Dec 2026: all 35 made
+# the text tiny); the CSV keeps every field
+plot_fs_all <- ft[n_all >= min_field_n][order(share_us)]
+plot_fs <- tail(plot_fs_all, 15)
 plot_fs[, field := factor(field, levels = field)]
 
 p_field_share <- ggplot(plot_fs, aes(share_us, field)) +
-  geom_col(fill = "#00205B", width = 0.7) +
+  geom_col(fill = "#D2232A", width = 0.7) +
   scale_y_discrete(labels = field_name_only) +
   geom_vline(xintercept = tot_share_us, linetype = "dashed", colour = "grey40") +
   scale_x_continuous(labels = scales::percent_format(accuracy = 1),
                      expand = expansion(mult = c(0, 0.05))) +
   labs(title    = "U.S. share of patent applications in Australia, by field",
-       subtitle = paste0("Standard complete applications, ", window_lab,
+       subtitle = paste0("The 15 fields with the highest U.S. share. Standard complete applications, ", window_lab,
                          ". Dashed line = U.S. share across all fields"),
        x = NULL, y = NULL,
        caption  = "Source: IP Australia, IP RAPID (November 2026 release). Fields: WIPO technology concordance.") +
@@ -1090,13 +1093,17 @@ collab_annual[, share_of_us_with_au := n_us_au / n_us]
 fwrite(collab_annual, file.path(out_dir, "us_au_coapplied_annual_full.csv"))
 
 # Chart 3: co-applied patents per year
-p_collab_trend <- ggplot(collab_annual, aes(filing_year, n_us_au)) +
+# Starts in 2003 (Dec 2026): before then IP Australia recorded far fewer
+# co-applicants (about 13 joint applications a year, against 80+ from 2003),
+# a change in recording rather than a real jump
+COLLAB_FROM <- 2003L
+p_collab_trend <- ggplot(collab_annual[filing_year >= COLLAB_FROM], aes(filing_year, n_us_au)) +
   geom_line(linewidth = 0.8, colour = "#0098A8") +
   geom_point(size = 1.4, colour = "#0098A8") +
   scale_x_continuous(breaks = scales::pretty_breaks(8)) +
   scale_y_continuous(labels = scales::comma, limits = c(0, NA)) +
   labs(title    = "Joint U.S.-Australian patent applications in Australia over time",
-       subtitle = "Standard complete applications filed in Australia",
+       subtitle = paste0("Standard complete applications filed in Australia, ", COLLAB_FROM, " onwards"),
        x = NULL, y = "Applications",
        caption  = paste0("Source: IP Australia, IP RAPID (November 2026 release).
 ", LAG_NOTE)) +
@@ -1191,12 +1198,12 @@ cat("\nShare of pairs flagged as possible same corporate group: ",
 print(p_field_share); print(p_sector_trend); print(p_collab_trend)
 print(p_collab_fields); print(p_collab_states)
 
-ggsave("us_share_by_field.png",       p_field_share,   width = 9, height = 8, dpi = 200)   # tall chart, small text
+ggsave("us_share_by_field.png",       p_field_share,   width = 9, height = 5.5, dpi = 150)   # top 15 (was all fields at 9 x 8, small text)
 ggsave("us_by_sector_trend.png",      p_sector_trend,  width = 9, height = 5, dpi = 150)
 ggsave("us_au_coapplied_trend.png",   p_collab_trend,  width = 9, height = 5, dpi = 150)
 ggsave("us_au_coapplied_fields.png",  p_collab_fields, width = 9, height = 6, dpi = 150)
 # Pop-ups name the WIPO field number, which the axis labels leave out
-write_hover(p_field_share, "us_share_by_field.png", width = 9, height = 8, dpi = 200,
+write_hover(p_field_share, "us_share_by_field.png", width = 9, height = 5.5, dpi = 150,
             spots = hbar_spots(function(cat, series, v)
               sprintf("<b>%s</b><br>U.S. share: %.0f%%", field_hover(cat), 100 * v)))
 write_hover(p_collab_fields, "us_au_coapplied_fields.png", width = 9, height = 6, dpi = 150,
@@ -1204,7 +1211,7 @@ write_hover(p_collab_fields, "us_au_coapplied_fields.png", width = 9, height = 6
               sprintf("<b>%s</b><br>Co-applied applications: %s", field_hover(cat), format(round(v, 1), big.mark = ","))))
 ggsave("us_au_coapplied_states.png",  p_collab_states, width = 9, height = 5, dpi = 150)
 
-export_chart_csv(p_field_share, "us_share_by_field.csv", y_format = "percent",
+export_chart_csv(local({ q <- p_field_share; q$data <- plot_fs_all[, field := factor(field, levels = field)]; q }), "us_share_by_field.csv", y_format = "percent",   # every field
                  chart_type = "Horizontal bar with reference line",
                  notes = paste0("Fields with fewer than ", min_field_n,
                                 " applications in the window are omitted. Reference line = U.S. share across all fields."))
@@ -1264,32 +1271,32 @@ tm_min_class_n  <- 100
 
 # Short Nice class labels (paraphrased headings, Nice 12th edition numbering)
 nice_labels <- c(
-  "Chemicals", "Paints & coatings", "Cosmetics & cleaning", "Industrial oils & fuels",
+  "Chemicals", "Paints and coatings", "Cosmetics and cleaning", "Industrial oils and fuels",
   "Pharmaceuticals", "Metal goods", "Machinery", "Hand tools",
-  "Computers, software & electronics", "Medical devices", "Lighting, heating & appliances",
-  "Vehicles", "Firearms & explosives", "Jewellery & watches", "Musical instruments",
-  "Paper & printed matter", "Rubber & plastics", "Leather goods & bags",
-  "Non-metal building materials", "Furniture", "Housewares", "Ropes & raw fibres",
-  "Yarns & threads", "Textiles", "Clothing & footwear", "Haberdashery", "Floor coverings",
-  "Toys & sporting goods", "Meat, dairy & processed food", "Staple foods & confectionery",
-  "Agricultural produce", "Beer & soft drinks", "Alcoholic beverages", "Tobacco",
-  "Advertising & business services", "Financial & insurance services",
-  "Construction & repair", "Telecommunications", "Transport & storage",
-  "Treatment of materials", "Education & entertainment",
-  "Scientific & technology services", "Food & accommodation services",
-  "Medical & beauty services", "Legal & security services"
+  "Computers, software and electronics", "Medical devices", "Lighting, heating and appliances",
+  "Vehicles", "Firearms and explosives", "Jewellery and watches", "Musical instruments",
+  "Paper and printed matter", "Rubber and plastics", "Leather goods and bags",
+  "Non-metal building materials", "Furniture", "Housewares", "Ropes and raw fibres",
+  "Yarns and threads", "Textiles", "Clothing and footwear", "Haberdashery", "Floor coverings",
+  "Toys and sporting goods", "Meat, dairy and processed food", "Staple foods and confectionery",
+  "Agricultural produce", "Beer and soft drinks", "Alcoholic beverages", "Tobacco",
+  "Advertising and business services", "Financial and insurance services",
+  "Construction and repair", "Telecommunications", "Transport and storage",
+  "Treatment of materials", "Education and entertainment",
+  "Scientific and technology services", "Food and accommodation services",
+  "Medical and beauty services", "Legal and security services"
 )
 
 # Broad groups for the trend chart. This grouping is our own, not an official one.
 nice_groups <- list(
-  "Technology & telecoms"          = c(9, 38, 42),
-  "Health, pharma & beauty"        = c(3, 5, 10, 44),
-  "Chemicals & materials"          = c(1, 2, 4, 6, 17, 19),
-  "Machinery, vehicles & tools"    = c(7, 8, 11, 12, 13),
-  "Fashion & household"            = c(14, 18, 20:27),
-  "Leisure, media & education"     = c(15, 16, 28, 41),
-  "Food, drink & hospitality"      = c(29:34, 43),
-  "Business & financial services"  = c(35, 36, 37, 39, 40, 45)
+  "Technology and telecoms"          = c(9, 38, 42),
+  "Health, pharma and beauty"        = c(3, 5, 10, 44),
+  "Chemicals and materials"          = c(1, 2, 4, 6, 17, 19),
+  "Machinery, vehicles and tools"    = c(7, 8, 11, 12, 13),
+  "Fashion and household"            = c(14, 18, 20:27),
+  "Leisure, media and education"     = c(15, 16, 28, 41),
+  "Food, drink and hospitality"      = c(29:34, 43),
+  "Business and financial services"  = c(35, 36, 37, 39, 40, 45)
 )
 nice_group_lookup <- data.table(
   class_no = unlist(nice_groups),
@@ -1402,17 +1409,20 @@ print(tct[, .(class_label, n_all = round(n_all), share_us = round(share_us, 3),
 fwrite(tct, file.path(out_dir, "tm_classes_us_share_full.csv"))
 
 # Chart 1: US share by Nice class (recent window)
-plot_tc <- tct[n_all >= tm_min_class_n][order(share_us)]
+# The 15 classes with the highest U.S. share are drawn (Dec 2026: all 45 made
+# the text tiny); the CSV keeps every class
+plot_tc_all <- tct[n_all >= tm_min_class_n][order(share_us)]
+plot_tc <- tail(plot_tc_all, 15)
 plot_tc[, class_label := factor(class_label, levels = class_label)]
 
 p_tm_class_share <- ggplot(plot_tc, aes(share_us, class_label)) +
-  geom_col(fill = "#00205B", width = 0.7) +
+  geom_col(fill = "#D2232A", width = 0.7) +
   scale_y_discrete(labels = class_name_only) +
   geom_vline(xintercept = tm_tot_share_us, linetype = "dashed", colour = "grey40") +
   scale_x_continuous(labels = scales::percent_format(accuracy = 1),
                      expand = expansion(mult = c(0, 0.05))) +
   labs(title    = "U.S. share of trademark applications in Australia, by class",
-       subtitle = paste0("Standard trademark applications, ", tm_window_lab,
+       subtitle = paste0("The 15 classes with the highest U.S. share. Standard trademark applications, ", tm_window_lab,
                          ". Dashed line = U.S. share across all classes"),
        x = NULL, y = NULL,
        caption  = "Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened.") +
@@ -1462,7 +1472,7 @@ p_tm_collab_trend <- ggplot(tm_collab_annual, aes(filing_year, n_us_au)) +
        subtitle = "Standard trademark applications filed in Australia",
        x = NULL, y = "Applications",
        caption  = paste0("Source: IP Australia, IP RAPID (November 2026 release).\n",
-                         "Counted by application date in Australia. The current year is left out until it ends.")) +
+                         "Counted by filing date in Australia. ", tm_year_max + 1L, " is excluded as the year is incomplete.")) +
   theme_chart()
 
 # Chart 4: co-applied trademarks by Nice class (recent window, top 15)
@@ -1555,12 +1565,12 @@ fwrite(dcast(tm_gs_mix, filing_year ~ goods_services, value.var = "N", fill = 0L
 print(p_tm_class_share); print(p_tm_group_trend); print(p_tm_collab_trend)
 print(p_tm_collab_classes); print(p_tm_collab_states)
 
-ggsave("tm_us_share_by_class.png",       p_tm_class_share,    width = 9, height = 11, dpi = 200)   # tall chart, small text
+ggsave("tm_us_share_by_class.png",       p_tm_class_share,    width = 9, height = 5.5, dpi = 150)   # top 15 (was all classes at 9 x 11, small text)
 ggsave("tm_us_by_sector_trend.png",      p_tm_group_trend,    width = 9, height = 5.5, dpi = 150)
 ggsave("tm_us_au_coapplied_trend.png",   p_tm_collab_trend,   width = 9, height = 5, dpi = 150)
 ggsave("tm_us_au_coapplied_classes.png", p_tm_collab_classes, width = 9, height = 6, dpi = 150)
 # Pop-ups name the Nice class number, which the axis labels leave out
-write_hover(p_tm_class_share, "tm_us_share_by_class.png", width = 9, height = 11, dpi = 200,
+write_hover(p_tm_class_share, "tm_us_share_by_class.png", width = 9, height = 5.5, dpi = 150,
             spots = hbar_spots(function(cat, series, v)
               sprintf("<b>%s</b><br>U.S. share: %.0f%%", cat, 100 * v)))
 write_hover(p_tm_collab_classes, "tm_us_au_coapplied_classes.png", width = 9, height = 6, dpi = 150,
@@ -1572,7 +1582,7 @@ class_note <- if (tm_class_method == "fractional") {
   "Fractional counts: each application split equally across its Nice classes."
 } else "Class counts: each application counted once in every class it covers."
 
-export_chart_csv(p_tm_class_share, "tm_us_share_by_class.csv", y_format = "percent",
+export_chart_csv(local({ q <- p_tm_class_share; q$data <- plot_tc_all[, class_label := factor(class_label, levels = class_label)]; q }), "tm_us_share_by_class.csv", y_format = "percent",   # every class
                  chart_type = "Horizontal bar with reference line",
                  notes = paste0("Classes with fewer than ", tm_min_class_n,
                                 " applications in the window are omitted. ", class_note))

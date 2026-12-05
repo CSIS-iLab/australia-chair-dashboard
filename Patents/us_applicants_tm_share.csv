@@ -1,7 +1,7 @@
 ﻿title,U.S. share of trademark applications in Australia
 subtitle,Share of all standard trademark applications with a known U.S. applicant or owner
 caption,"Source: IP Australia, IP RAPID (November 2026 release).
-Counted by application date in Australia. The current year is left out until it ends."
+Counted by filing date in Australia. 2026 is excluded as the year is incomplete."
 chart_type,Line with point markers
 x_variable,filing_year
 x_axis_label,(none)
@@ -14,7 +14,7 @@ line_colour,#D2232A
 line_width_mm,1
 point_size,1.6
 title_style,Bold
-notes,Denominator is all standard trademark applications; years are application dates in Australia
+notes,Denominator is all standard trademark applications; years are filing dates in Australia
 
 filing_year,share_us
 1990,16.1

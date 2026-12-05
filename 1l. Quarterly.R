@@ -148,13 +148,13 @@ make_trade_q <- function(cur) {
     guides(colour = guide_legend(order = 1), fill = guide_legend(order = 2)) +
     # Same title as the annual chart (Trade/us_au_trade_balance.png); the
     # subtitle says which trade and how often
-    labs(hover_accuracy = 0.1, title = "Australia's trade with the United States",
+    labs(hover_accuracy = 0.1, title = "U.S. trade balance with Australia",
          subtitle = "Goods, quarterly",
          x = NULL, y = NULL,
          caption = paste0(
            "Source: ABS, International Trade in Goods (cat. no. 5368.0), Tables 14a and 14b; monthly values summed to quarters.\n",
            "Notes: The ABS does not publish services trade by country each quarter; see the Services tab (BEA data). ",
-           "U.S. surplus = Australian imports from the U.S. less Australian exports to the U.S. ",
+           "U.S. trade surplus = Australian imports from the U.S. less Australian exports to the U.S. ",
            "Exports are free on board; imports are at customs value. Includes non-monetary gold, ",
            "which drove much of the rise in exports to the U.S. in 2025. Not seasonally adjusted.",
            if (cur == "USD") fx_note[["USD"]] else "")) +
@@ -216,8 +216,8 @@ p_gdp_q <- ggplot(gdp_q, aes(date, growth, fill = country)) +
   scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
   scale_x_date(breaks = qtr_breaks(gdp_q$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
   labs(hover_accuracy = 0.1, title = "Quarterly real GDP growth, Australia and the United States",
-       subtitle = sprintf("%% change on the previous quarter. Australia %+.1f%% in %s; U.S. %+.1f%% in %s",
-                          last_au$growth, qtr_label(last_au$date), last_us$growth, qtr_label(last_us$date)),
+       subtitle = sprintf("%% change on the previous quarter. Australia %s in %s; U.S. %s in %s",
+                          signed_pct(last_au$growth), qtr_label(last_au$date), signed_pct(last_us$growth), qtr_label(last_us$date)),
        x = NULL, y = NULL,
        caption = paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); U.S. BEA, NIPA Table 1.1.6.\n",
                         "Notes: Chain volume measures (Australia) and chained dollars (U.S.), seasonally adjusted. ",
@@ -254,8 +254,8 @@ quarterly_growth_chart <- function(levels_df, title, what, caption, file) {
     scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
     scale_x_date(breaks = qtr_breaks(g$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
     labs(hover_accuracy = 0.1, title = title,
-         subtitle = sprintf("%% change in %s on the previous quarter. Australia %+.1f%% in %s; U.S. %+.1f%% in %s",
-                            what, la$growth, qtr_label(la$date), lu$growth, qtr_label(lu$date)),
+         subtitle = sprintf("%% change in %s on the previous quarter. Australia %s in %s; U.S. %s in %s",
+                            what, signed_pct(la$growth), qtr_label(la$date), signed_pct(lu$growth), qtr_label(lu$date)),
          x = NULL, y = NULL, caption = caption) +
     theme_csis()
   save_plot(p, file)
@@ -313,9 +313,9 @@ p_tot <- ggplot(tot_shown, aes(date, value)) +
   scale_x_date(breaks = qtr_breaks(tot_shown$date), labels = qtr_label,
                expand = expansion(mult = c(0.02, 0.09))) +
   labs(hover_accuracy = 0.1, title = "Australia's terms of trade",
-       subtitle = sprintf("Export prices relative to import prices, index (%s). %s: %.1f, %+.1f%% on the previous quarter",
+       subtitle = sprintf("Export prices relative to import prices, index (%s). %s: %.1f, %s on the previous quarter",
                           ref_lab, qtr_label(lt$date), lt$value,
-                          100 * (lt$value / tot_shown$value[nrow(tot_shown) - 1] - 1)),
+                          signed_pct(100 * (lt$value / tot_shown$value[nrow(tot_shown) - 1] - 1))),
        x = NULL, y = NULL,
        caption = paste0("Source: ABS, Australian National Accounts (cat. no. 5206.0), Table 1.\n",
                         "Notes: Seasonally adjusted. A rise means a unit of exports buys more imports. ",
@@ -440,13 +440,13 @@ if (nzchar(bea_key)) {
       scale_y_continuous(labels = lab_bn(sym), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
       scale_x_date(breaks = qtr_breaks(d$quarter), labels = qtr_label, expand = expansion(mult = c(0.02, 0.02))) +
       guides(colour = guide_legend(order = 1), fill = guide_legend(order = 2)) +
-      labs(hover_accuracy = 0.1, title = "Australia's trade with the United States",
+      labs(hover_accuracy = 0.1, title = "U.S. trade balance with Australia",
            subtitle = "Services, quarterly",
            x = NULL, y = NULL,
            caption = paste0(
              "Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia).\n",
              "Notes: U.S. data, seasonally adjusted. Australian exports to the U.S. are U.S. imports of services from Australia, ",
-             "and Australian imports from the U.S. are U.S. exports to Australia. U.S. surplus = U.S. exports less U.S. imports. ",
+             "and Australian imports from the U.S. are U.S. exports to Australia. U.S. trade surplus = U.S. exports less U.S. imports. ",
              "BEA figures differ from the ABS services data in the annual chart (timing, valuation and coverage).",
              if (cur == "AUD") fx_note_aud_from_usd else "")) +
       theme_csis() +

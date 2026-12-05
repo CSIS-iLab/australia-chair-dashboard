@@ -10,7 +10,7 @@ y_axis_label,Applications
 y_units_format,Count; axis labels shown with thousands separator
 y_axis_min,auto
 y_axis_max,auto
-line_colour,#00205B
+line_colour,#D2232A
 line_width_mm,1
 point_size,1.6
 title_style,Bold

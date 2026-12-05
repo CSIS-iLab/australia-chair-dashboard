@@ -217,9 +217,12 @@ stopifnot(abs(check$twh - 286.8) < 0.5, abs(check$renew_pct - 39.5) < 0.5)
 # 2. Shared aesthetics
 # ------------------------------------------------------------------------------
 
-fuel_levels <- c("Black coal", "Brown coal", "Other", "Gas", "Oil",
-                 "Bioenergy", "Hydro", "Wind", "Utility-scale solar", "Rooftop solar",
-                 "Geothermal")
+# One order for fuels on every energy chart (Dec 2026): coal, gas, oil,
+# nuclear, hydro, wind, utility solar, rooftop solar, bioenergy, then
+# geothermal and other
+fuel_levels <- c("Black coal", "Brown coal", "Gas", "Oil",
+                 "Hydro", "Wind", "Utility-scale solar", "Rooftop solar",
+                 "Bioenergy", "Geothermal", "Other")
 
 # Related sources in related hues, each still easy to tell apart: fossil fuels
 # in charcoal and browns, solar in golds, wind and hydro in blues, bioenergy
@@ -231,6 +234,7 @@ fuel_cols <- c(
   "Utility-scale solar" = "#F2A900", "Rooftop solar" = "#FFD966",
   "Geothermal"    = "#C48BC0"
 )
+NUCLEAR_COL <- "#6A3D9A"   # nuclear: the same purple on every chart
 
 theme_csis <- function() {
   theme_minimal(base_size = 12) +
@@ -309,11 +313,11 @@ stopifnot(n_distinct(us_gen$fuel) >= 10)
 
 # Both countries in one set of fuel groups: Australia's black and brown coal
 # become Coal; the US adds Nuclear.
-cmp_levels <- c("Coal", "Other", "Gas", "Oil", "Nuclear", "Bioenergy", "Geothermal",
-                "Hydro", "Wind", "Utility-scale solar", "Rooftop solar")
+cmp_levels <- c("Coal", "Gas", "Oil", "Nuclear", "Hydro", "Wind", "Utility-scale solar", "Rooftop solar",
+                "Bioenergy", "Geothermal", "Other")
 cmp_cols <- c(fuel_cols[c("Other", "Gas", "Oil", "Bioenergy", "Geothermal", "Hydro", "Wind",
                           "Utility-scale solar", "Rooftop solar")],
-              Coal = "#2E2E2E", Nuclear = "#6A3D9A")
+              Coal = "#2E2E2E", Nuclear = NUCLEAR_COL)
 cmp_lab  <- c("Rooftop solar" = "Rooftop / small-scale solar", "Gas" = "Natural gas")
 CMP_RENEW <- c("Hydro", "Wind", "Utility-scale solar", "Rooftop solar", "Bioenergy", "Geothermal")
 to_cmp <- function(f) if_else(f %in% c("Black coal", "Brown coal"), "Coal", f)
@@ -502,11 +506,11 @@ comparison <- bind_rows(
   mutate(fuel = factor(fuel, levels = cmp_levels),
          country = factor(country, levels = c("United States", "Australia")))
 
-# Sources in order of Australia's share, largest (coal) first, left to right;
-# every source kept. Dark text on the light colors so labels stay readable.
-au_order <- comparison |> filter(country == "Australia") |> arrange(desc(share)) |> pull(fuel) |> as.character()
+# Sources in the dashboard's one fuel order, left to right (Dec 2026; they
+# were in order of Australia's share); every source kept. Dark text on the
+# light colors so labels stay readable.
 comparison <- comparison |>
-  mutate(fuel = factor(fuel, levels = c(au_order, setdiff(cmp_levels, au_order))),
+  mutate(fuel = factor(fuel, levels = cmp_levels),
          ink  = if_else(fuel %in% c("Utility-scale solar", "Rooftop solar", "Wind", "Other", "Geothermal"), "dark", "light"))
 p3 <- ggplot(comparison, aes(share, country, fill = fuel)) +
   geom_col(width = 0.6, position = position_stack(reverse = TRUE)) +   # shares are in the hover pop-ups
@@ -663,7 +667,7 @@ write_csv(bind_rows(renew_hist |> mutate(series = "Australia: renewables (year =
 # none of Australia's; rooftop solar is Australia's largest single source.
 # ------------------------------------------------------------------------------
 
-CARBON_FREE <- c("Nuclear", "Geothermal", "Bioenergy", "Hydro", "Wind", "Utility-scale solar", "Rooftop solar")
+CARBON_FREE <- c("Nuclear", "Hydro", "Wind", "Utility-scale solar", "Rooftop solar", "Bioenergy", "Geothermal")
 cf_ts <- mix_ts |>
   filter(fuel %in% CARBON_FREE, year >= 2005) |>
   mutate(fuel = factor(as.character(fuel), levels = CARBON_FREE),
@@ -706,9 +710,9 @@ export_chart_csv(p5, "05_carbon_free_by_technology.csv",
 # the charts compare shares.
 # ------------------------------------------------------------------------------
 
-PE_LEVELS <- c("Coal", "Oil", "Gas", "Nuclear", "Renewables")
-pe_cols   <- c(Coal = "#2c2c2a", Oil = fuel_cols[["Oil"]], Gas = fuel_cols[["Gas"]],
-               Nuclear = "#b8478c", Renewables = fuel_cols[["Wind"]])
+PE_LEVELS <- c("Coal", "Gas", "Oil", "Nuclear", "Renewables")
+pe_cols   <- c(Coal = "#2E2E2E", Gas = fuel_cols[["Gas"]], Oil = fuel_cols[["Oil"]],
+               Nuclear = NUCLEAR_COL, Renewables = fuel_cols[["Wind"]])
 PE_SRC <- paste0("Sources: DCCEEW, Australian Energy Statistics, Table C (primary energy consumption); ",
                  "EIA, Monthly Energy Review, Table 1.3 (primary energy consumption by source).")
 
@@ -792,7 +796,7 @@ export_chart_csv(pe1, "08_energy_source_au_us.csv",
 # ------------------------------------------------------------------------------
 
 SEC_LEVELS <- c("Coal", "Natural gas", "Crude oil", "Refined fuels", "Biofuels and biomass", "Electricity")
-sec_cols   <- c(Coal = "#2c2c2a", `Natural gas` = fuel_cols[["Gas"]], `Crude oil` = fuel_cols[["Oil"]],
+sec_cols   <- c(Coal = "#2E2E2E", `Natural gas` = fuel_cols[["Gas"]], `Crude oil` = fuel_cols[["Oil"]],
                 `Refined fuels` = "#c98a6b", `Biofuels and biomass` = fuel_cols[["Bioenergy"]], Electricity = "#8c96a3")
 
 # Table J: one sheet, a "Fuel type" header row with one column per financial
@@ -1138,7 +1142,8 @@ if (ct_key == "") {
          x = NULL, y = NULL,
          caption = paste0("Sources: UN Comtrade (Australia); U.S. Census Bureau (U.S.).\n",
                           "Notes: Solar before 2022 is HS 854140, which also includes LEDs and other light-sensitive devices; from 2022 HS 854142-43 ",
-                          "(cells and panels only). Lithium-ion batteries HS 850760; electric cars HS 870380 (battery electric).")) +
+                          "(cells and panels only). Lithium-ion batteries HS 850760; electric cars HS 870380 (battery electric). ",
+                          "Australia's electric-car share jumps in 2021, when Tesla began supplying Model 3s to Australia from its Shanghai factory rather than the U.S.")) +
     theme_csis() +
     theme(legend.position = "top", legend.justification = "left", strip.text = element_text(face = "bold", size = 11),
           panel.grid.major.x = element_blank())

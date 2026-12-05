@@ -101,12 +101,12 @@ registry <- tribble(
   "A3517210L",    "Actual",      EPM,    "Mining",                           "CP",
   "A124792081J",  "Actual",      EPM,    "Non-Mining",                       "CP",
   "A3517213V",    "Actual",      EPM,    "Manufacturing",                    "CP",
-  "A3517216A",    "Actual",      EPM,    "Electricity, Gas, Water & Waste",  "CP",
+  "A3517216A",    "Actual",      EPM,    "Electricity, Gas, Water and Waste",  "CP",
   "A3517219J",    "Actual",      EPM,    "Construction",                     "CP",
   "A3517222W",    "Actual",      EPM,    "Wholesale Trade",                  "CP",
   "A3517225C",    "Actual",      EPM,    "Retail Trade",                     "CP",
-  "A83728708X",   "Actual",      EPM,    "Accommodation & Food Services",    "CP",
-  "A3517228K",    "Actual",      EPM,    "Transport, Postal & Warehousing",  "CP",
+  "A83728708X",   "Actual",      EPM,    "Accommodation and Food Services",    "CP",
+  "A3517228K",    "Actual",      EPM,    "Transport, Postal and Warehousing",  "CP",
   "A3517231X",    "Actual",      EPM,    IMT,                                "CP",
   # Expected ST, B&S
   "A124795991X",  "Expected ST", BS,     "Total",                            "CP",
@@ -117,12 +117,12 @@ registry <- tribble(
   "A3517211R",    "Expected ST", EPM,    "Mining",                           "CP",
   "A124796664J",  "Expected ST", EPM,    "Non-Mining",                       "CP",
   "A3517214W",    "Expected ST", EPM,    "Manufacturing",                    "CP",
-  "A3517217C",    "Expected ST", EPM,    "Electricity, Gas, Water & Waste",  "CP",
+  "A3517217C",    "Expected ST", EPM,    "Electricity, Gas, Water and Waste",  "CP",
   "A3517220T",    "Expected ST", EPM,    "Construction",                     "CP",
   "A3517223X",    "Expected ST", EPM,    "Wholesale Trade",                  "CP",
   "A3517226F",    "Expected ST", EPM,    "Retail Trade",                     "CP",
-  "A83728686W",   "Expected ST", EPM,    "Accommodation & Food Services",    "CP",
-  "A3517229L",    "Expected ST", EPM,    "Transport, Postal & Warehousing",  "CP",
+  "A83728686W",   "Expected ST", EPM,    "Accommodation and Food Services",    "CP",
+  "A3517229L",    "Expected ST", EPM,    "Transport, Postal and Warehousing",  "CP",
   "A3517232A",    "Expected ST", EPM,    IMT,                                "CP",
   # Expected LT, B&S
   "A124794221K",  "Expected LT", BS,     "Total",                            "CP",
@@ -226,8 +226,8 @@ make_p1 <- function(cur) cp_for(cur) %>%
   scale_y_continuous(labels = label_comma(), expand = expansion(c(0, 0.05))) +
   scale_x_date(date_breaks = "3 years", date_labels = "%Y") +
   labs(
-    title    = "Information Media & Telecommunications capital expenditure by asset type",
-    subtitle = "Information Media & Telecommunications capital expenditure, rolling four-quarter sum",
+    title    = "Information Media and Telecommunications capital expenditure by asset type",
+    subtitle = "Information Media and Telecommunications capital expenditure, rolling four-quarter sum",
     y = y_lab(cur), x = NULL,
     caption  = src_cp(cur)
   )
@@ -249,7 +249,7 @@ p2 <- cp %>%
                      expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
   scale_x_date(date_breaks = "3 years", date_labels = "%Y") +
   labs(
-    title    = "Information Media & Telecommunications share of all-industry capex",
+    title    = "Information Media and Telecommunications share of all-industry capex",
     subtitle = "Share of all-industry capital expenditure, rolling four-quarter sum",
     y = "Share of total", x = NULL,
     caption  = paste(SRC, "Current price, original.", GAPS)
@@ -416,7 +416,7 @@ plot_estimate_paths <- function(ind, ast, ttl, sub, n_years = 8, cur = "AUD") {
 
 make_p6 <- function(cur) plot_estimate_paths(
   IMT, EPM,
-  "Information Media & Telecommunications equipment capex: estimates and outturn",
+  "Information Media and Telecommunications equipment capex: estimates and outturn",
   "Equipment, plant and machinery; each line is one financial year, latest in blue",
   cur = cur)
 save_both(make_p6, "06_actual_vs_expected_epm_divj.png", save_csis)
@@ -453,13 +453,13 @@ make_p7 <- function(cur) {
 # above or below the first estimate made a year ahead.
 rz <- realisation_for(cur) %>%
   filter(industry %in% c(IMT, "Total"), asset == EPM, ref_fy >= 2012) %>%
-  mutate(who = if_else(industry == IMT, "Information Media & Telecommunications",
+  mutate(who = if_else(industry == IMT, "Information Media and Telecommunications",
                        "All industries"))
 all_fy <- seq(min(rz$ref_fy), max(rz$ref_fy))
 # A suppressed quarter means no full-year outturn (e.g. 2015-16, March 2016 not published)
 np_fy  <- setdiff(all_fy, rz$ref_fy[rz$industry == IMT])
 rz <- rz %>% mutate(fy = factor(fy, levels = fy_label(all_fy)),
-                    who = factor(who, levels = c("Information Media & Telecommunications",
+                    who = factor(who, levels = c("Information Media and Telecommunications",
                                                  "All industries")))
 
 ggplot(rz, aes(fy, ratio, fill = who)) +
@@ -472,7 +472,7 @@ ggplot(rz, aes(fy, ratio, fill = who)) +
            size = 2.8, lineheight = 0.9, family = "source_sans",
            colour = csis_colours[["grey"]]) +
   scale_x_discrete(drop = FALSE) +
-  scale_fill_manual(values = c("Information Media & Telecommunications" = csis_colours[["navy"]],
+  scale_fill_manual(values = c("Information Media and Telecommunications" = csis_colours[["navy"]],
                                "All industries" = csis_colours[["ltgrey"]])) +
   scale_y_continuous(labels = function(x) paste0(x, "x"), expand = expansion(c(0, 0.12))) +
   labs(
@@ -524,7 +524,7 @@ ggplot(fy_divj, aes(fy, actual / 1000, fill = asset)) +   # A$ billion
   scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
                      expand = expansion(c(0, 0.05))) +
   labs(
-    title    = "Information Media & Telecommunications capital expenditure",
+    title    = "Information Media and Telecommunications capital expenditure",
     y = NULL, x = NULL,
     caption  = src_cp(cur, "Financial years (July to June), complete years only.")
   ) +
@@ -764,7 +764,7 @@ make_p14 <- function(cur) {
 }
 save_both(make_p14, "14_commercial_nec_building.png", save_csis, height = 6)
 
-# 13f. Computers and parts imported (SITC 752 + 759), next to IMT equipment capex
+# 13f. Computers and parts imported (SITC 752 + 759)
 # ABS Data API, merchandise imports by SITC and country of origin, monthly,
 # A$ thousand. Monthly imports are shown as a trailing 12-month moving
 # average (monthly values faint); IMT capex is quarterly (rolling four-quarter
@@ -790,39 +790,31 @@ imp_for <- function(cur) imp |>
   mutate(value = if (cur == "USD") value * fx_or_latest(fx_month(date)) else value) |>
   group_by(origin) |> mutate(smooth = roll12(value)) |> ungroup() |>
   filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
+# Dec 2026: computer imports only (the second panel, the industry's
+# equipment capex, repeated the Capital Investment chart and was dropped)
 make_p15 <- function(cur) {
-  p_imp <- "Imports of computers and parts, per month (12-month moving average)"
-  p_cap <- "Information Media & Telecommunications equipment capex, per year (rolling four-quarter sum)"
-  d_imp <- imp_for(cur) |> mutate(series = imp_lbl[origin], panel = p_imp)
-  d_cap <- imt_epm |>
-    mutate(value = if (cur == "USD") value * fx_or_latest(fx_quarter(date)) else value,
-           smooth = roll4(value), series = "Equipment capex, information media and telecoms", panel = p_cap) |>
-    filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
-  d <- bind_rows(d_imp, d_cap) |> mutate(panel = factor(panel, levels = c(p_imp, p_cap)))
+  d <- imp_for(cur) |> mutate(series = factor(imp_lbl[origin], levels = imp_lbl))
   ggplot(d, aes(date)) +
-    geom_line(data = filter(d, panel == p_imp), aes(y = value / 1000, group = series, colour = series),
+    geom_line(aes(y = value / 1000, group = series, colour = series),
               alpha = 0.25, linewidth = 0.4, show.legend = FALSE) +
     geom_line(aes(y = smooth / 1000, colour = series), linewidth = 0.9) +
-    facet_wrap(~panel, ncol = 1, scales = "free_y") +
-    scale_colour_manual(values = c(`All countries` = csis_colours[["navy"]],
+    # Colour rule: the U.S. red, China gold, others teal or grey
+    scale_colour_manual(values = c(`All countries` = csis_colours[["grey"]],
                                    `From the U.S.` = csis_colours[["red"]],   # must match imp_lbl
                                    `From China` = csis_colours[["gold"]],
-                                   `From Taiwan` = csis_colours[["teal"]],
-                                   `Equipment capex, information media and telecoms` = csis_colours[["grey"]]),
-                        breaks = c(unname(imp_lbl), "Equipment capex, information media and telecoms")) +
-    scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.5),
+                                   `From Taiwan` = csis_colours[["teal"]]),
+                        breaks = unname(imp_lbl)) +
+    scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.1),
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
-    labs(title = "Imports of computers and parts, and equipment spending by the industry",
-         subtitle = "Current prices. Imports: 12-month moving average, monthly values faint",
+    labs(title = "Imports of computers and parts",
+         subtitle = paste0("Australian imports per month, ", cur_sym[[cur]], " billion, current prices. 12-month moving average; monthly values faint"),
          x = NULL, y = NULL,
-         caption = paste("Sources: ABS, merchandise imports by SITC and country of origin (ABS Data API),",
-                         "SITC 752 (computers) and 759 (parts);\nABS (cat. no. 5625.0) for capex.",
-                         GAPS, if (cur == "USD") fx_note[["USD"]] else "")) +
-    guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
-    theme(strip.text = element_text(face = "bold", hjust = 0, colour = csis_colours[["navy"]]))
+         caption = paste("Source: ABS, merchandise imports by SITC and country of origin (ABS Data API),",
+                         "SITC 752 (computers) and 759 (parts).",
+                         GAPS, if (cur == "USD") fx_note[["USD"]] else ""))
 }
-save_both(make_p15, "15_computer_imports.png", save_csis, height = 6.5)
+save_both(make_p15, "15_computer_imports.png", save_csis, height = 5)
 
 # 13g. Cost to run: industrial electricity prices in US data centre states
 eia <- ref_get("eia_industrial_price")

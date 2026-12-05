@@ -1,5 +1,5 @@
 ﻿title,Joint U.S.-Australian patent applications in Australia over time
-subtitle,Standard complete applications filed in Australia
+subtitle,"Standard complete applications filed in Australia, 2003 onwards"
 caption,"Source: IP Australia, IP RAPID (November 2026 release).
 Counted by filing date in Australia (for international PCT applications, the date they entered Australia). 2026 is excluded as the year is incomplete."
 chart_type,Line with point markers
@@ -19,19 +19,6 @@ title_style,Bold
 notes,Applications with at least one U.S. and one Australian applicant/patentee.
 
 filing_year,n_us_au
-1990,2
-1991,5
-1992,5
-1993,13
-1994,4
-1995,5
-1996,9
-1997,5
-1998,16
-1999,11
-2000,16
-2001,13
-2002,46
 2003,80
 2004,91
 2005,89

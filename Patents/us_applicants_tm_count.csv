@@ -1,7 +1,7 @@
 ﻿title,Trademark applications in Australia with a U.S. applicant
-subtitle,"Standard trademark applications, by application date"
+subtitle,"Standard trademark applications, by filing date"
 caption,"Source: IP Australia, IP RAPID (November 2026 release).
-Counted by application date in Australia. The current year is left out until it ends."
+Counted by filing date in Australia. 2026 is excluded as the year is incomplete."
 chart_type,Line with point markers
 x_variable,filing_year
 x_axis_label,(none)
@@ -10,7 +10,7 @@ y_axis_label,Applications
 y_units_format,Count; axis labels shown with thousands separator
 y_axis_min,auto
 y_axis_max,auto
-line_colour,#00205B
+line_colour,#D2232A
 line_width_mm,1
 point_size,1.6
 title_style,Bold

@@ -78,17 +78,23 @@ img[data-zoom][data-zoomed="true"] { cursor: zoom-out; }
   }
 
   // Zoomable charts (data-zoom, from theme/chart-hover.lua): two panels,
-  // growth on top and level below, each zoomed on its own. Clicking a panel,
+  // growth on the left and level on the right (Dec 2026; growth on top and
+  // level below before), each zoomed on its own. Clicking a panel,
   // or its button under the chart, zooms that panel in and back out; the
   // picture shown is the version for the two panels' states, and the hover
   // map follows it.
   function panelSplit(img) {
-    // The gap between the two panels: the largest vertical gap between data points
-    var ys = spots(img).filter(function (q) { return q.y0 === q.y1; }).map(function (q) { return q.y0; })
-      .sort(function (a, b) { return a - b; });
-    var best = 0, at = 0.5;
-    for (var i = 1; i < ys.length; i++) if (ys[i] - ys[i - 1] > best) { best = ys[i] - ys[i - 1]; at = (ys[i] + ys[i - 1]) / 2; }
-    return at;
+    // The gap between the two panels: the largest gap between data points,
+    // across for a wide chart (panels side by side), else down (one above
+    // the other)
+    function gap(axis) {
+      var v = spots(img).filter(function (q) { return q.y0 === q.y1 && q.x0 === q.x1; })
+        .map(function (q) { return q[axis + "0"]; }).sort(function (a, b) { return a - b; });
+      var best = 0, at = 0.5;
+      for (var i = 1; i < v.length; i++) if (v[i] - v[i - 1] > best) { best = v[i] - v[i - 1]; at = (v[i] + v[i - 1]) / 2; }
+      return { axis: axis, best: best, at: at };
+    }
+    return img.naturalWidth > 1.3 * img.naturalHeight ? gap("x") : gap("y");
   }
   document.querySelectorAll("img[data-zoom]").forEach(function (img) {
     var full = img.getAttribute("src");
@@ -120,7 +126,8 @@ img[data-zoom][data-zoomed="true"] { cursor: zoom-out; }
     img.addEventListener("click", function (e) {
       var p = where(img, e);
       if (!p) return;
-      if (p.y < panelSplit(img)) state.g = !state.g; else state.i = !state.i;
+      var sp = panelSplit(img);
+      if (p[sp.axis] < sp.at) state.g = !state.g; else state.i = !state.i;
       show();
     });
     var card = img.closest(".card");
