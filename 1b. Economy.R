@@ -107,15 +107,18 @@ dir.create(RAW_DIR, showWarnings = FALSE)
 # The OECD API (sdmx.oecd.org) sits behind Cloudflare, which turns away
 # requests that claim to be a browser but aren't ("Mozilla/5.0" on its own is
 # a well-known bot signature). OECD requests therefore say what they are, in
-# R's own User-Agent; the BEA still gets "Mozilla/5.0", which it needs.
+# R's own User-Agent; the BEA still gets "Mozilla/5.0", which it needs; the
+# IMF gets R's default User-Agent (it refuses both).
 fetch_us <- function(url, dest, max_age_days = 7) {
   if (file.exists(dest) &&
       difftime(Sys.time(), file.mtime(dest), units = "days") <= max_age_days) return(dest)
   message("Downloading ", basename(dest))
   ua  <- if (grepl("oecd\\.org", url)) paste0("R/", getRversion(), " (CSIS Australia Chair dashboard)") else "Mozilla/5.0"
+  if (grepl("imf\\.org", url)) ua <- NULL   # the IMF refuses both of the above; R's own default works
   tmp <- tempfile(fileext = paste0(".", tools::file_ext(dest)))
   ok  <- tryCatch({
-    utils::download.file(url, tmp, mode = "wb", quiet = TRUE, headers = c(`User-Agent` = ua)) == 0 &&
+    utils::download.file(url, tmp, mode = "wb", quiet = TRUE,
+                         headers = if (is.null(ua)) NULL else c(`User-Agent` = ua)) == 0 &&
       file.size(tmp) > 0 &&
       !grepl("<html", readChar(tmp, min(2000, file.size(tmp)), useBytes = TRUE), ignore.case = TRUE)
   }, error = function(e) { message("  ", conditionMessage(e)); FALSE }, warning = function(w) { message("  ", conditionMessage(w)); FALSE })
@@ -621,7 +624,7 @@ IND_GROUPS <- tribble(
   "Real estate (excluding owner-occupied housing)", "L-L68A",
   "Professional, scientific and technical",       "M",
   "Administrative and support",                   "N",
-  "Public administration and defence",            "O",
+  "Public administration and defense",            "O",
   "Education",                                    "P",
   "Health and social work",                       "Q",
   "Arts and recreation",                          "R",
@@ -659,7 +662,12 @@ if (any(chk$gap > 0.01)) warning("OECD industry groups differ from the total by 
 
 au_yr_lab <- sprintf("%d-%02d", ind_yr, (ind_yr + 1) %% 100)   # Australia's financial year
 
-ind_order <- ind_share |> filter(country == "Australia") |> arrange(share) |> pull(group)
+# Ordered by the gap between the two countries, largest gap at the top (Dec 2026)
+ind_order <- ind_share |> select(country, group, share) |>
+  tidyr::pivot_wider(names_from = country, values_from = share) |>
+  arrange(abs(Australia - `United States`)) |> pull(group)
+ind_sub <- function(y) sprintf("Share of value added. Australia: financial year %d-%02d; U.S.: %d. Largest gaps at the top.",
+                               y, (y + 1) %% 100, y)
 p_ind <- ind_share |>
   mutate(group = factor(group, levels = ind_order),
          country = factor(country, levels = c("United States", "Australia"))) |>
@@ -669,7 +677,7 @@ p_ind <- ind_share |>
   scale_x_continuous(labels = label_percent(scale = 1, accuracy = 1), breaks = seq(0, 30, 2),
                      expand = expansion(mult = c(0, 0.12))) +
   labs(title = "Industry shares of the economy, Australia and the United States",
-       subtitle = sprintf("Share of value added, %d", ind_yr),
+       subtitle = ind_sub(ind_yr),
        x = NULL, y = NULL,
        caption = paste0("Source: OECD National Accounts, value added by economic activity (Table 6A, ISIC Rev.4), ",
                         "from ABS and BEA data.\nIndustries are classified by activity in both countries, so ",
@@ -859,18 +867,36 @@ states_plot <- comb |>
   arrange(value) |>
   mutate(name = factor(name, levels = name))
 
+ordinal <- function(n) {
+  suffix <- if (n %% 100 %in% 11:13) "th"
+  else switch(as.character(n %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
+  paste0(n, suffix)
+}
+
+# "fourth" rather than "4th", up to tenth
+ordinal_word <- function(n) if (n <= 10) c("first", "second", "third", "fourth", "fifth", "sixth",
+                                           "seventh", "eighth", "ninth", "tenth")[n] else ordinal(n)
+
 # Drawn twice; the source is in US$, the A$ version uses the year's average rate.
 make_states <- function(cur) {
   conv <- if (cur == "AUD") 1 / fx_calendar_year(states_yr) else 1
   sym  <- cur_sym[[cur]]
-  ggplot(states_plot |> mutate(value = value * conv), aes(value, name, fill = is_au)) +
-  geom_col(width = 0.72) +                     # values are in the hover pop-ups (below)
+  d <- states_plot |> mutate(value = value * conv)
+  # Value labels on Australia and the states either side of it (Dec 2026)
+  i <- which(levels(d$name) == "Australia")
+  lab <- d |> filter(name %in% levels(d$name)[intersect(c(i - 1, i, i + 1), seq_along(levels(d$name)))])
+  au_rank <- sum(d$value > d$value[d$is_au]) + 1
+  ggplot(d, aes(value, name, fill = is_au)) +
+  geom_col(width = 0.72) +                     # other values are in the hover pop-ups (below)
+  geom_text(data = lab, aes(label = paste0(sym, sprintf("%.2f", value), "tn")), hjust = -0.12,
+            size = 4.2, family = "source_sans", colour = csis_colours[["grey"]]) +
   scale_fill_manual(values = c(`TRUE`  = csis_colours[["navy"]],
                                `FALSE` = csis_colours[["red"]]), guide = "none") +   # US states: red, as the subtitle says
   scale_x_continuous(labels = label_number(prefix = sym, suffix = "tn", accuracy = 1),
                      expand = expansion(mult = c(0, 0.07))) +
   labs(title = "GDP of Australia and U.S. states",
-       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia in navy, the 15 largest U.S. states in red."),
+       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia (navy) would rank ", ordinal_word(au_rank),
+                         " among U.S. states (red, the 15 largest)."),
        x = NULL, y = NULL,
        caption = paste0("Sources: U.S. BEA, GDP by state (SAGDP2); ", GDP_SRC_AU(cur), " for Australia.",
                         if (au_yr != states_yr) paste0(" Australia ", au_yr, ".") else "",
@@ -937,12 +963,6 @@ ranked <- wb_oecd |>
 stopifnot(nrow(ranked) == length(oecd_members), sum(ranked$is_au) == 1)
 
 au_rank <- ranked$rank[ranked$is_au]
-
-ordinal <- function(n) {
-  suffix <- if (n %% 100 %in% 11:13) "th"
-  else switch(as.character(n %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
-  paste0(n, suffix)
-}
 
 message(sprintf("Australia is the %s-largest OECD economy in %d (US$%.2f tn)",
                 ordinal(au_rank), oecd_yr, ranked$gdp_usd[ranked$is_au] / 1e12))
@@ -1043,7 +1063,7 @@ make_oecd_both <- function(cur) {
     plot_annotation(title = "Largest OECD economies",
                     subtitle = "Ranked among all 38 OECD members; Australia in navy and the U.S. in red.",
                     caption = paste0(r$labels$caption,
-                                     "\nGDP per person: World Bank WDI (GDP per capita, PPP, current international $)."),
+                                     "\nGDP per person: World Bank WDI (GDP per capita, PPP, current international $). These are international dollars at purchasing power parity, so they do not change with the A$/US$ toggle."),
                     theme = theme_csis())
 }
 save_both(make_oecd_both, "oecd_comparison.png", save_plot, width = 9.5, height = 5.5)
@@ -1147,7 +1167,7 @@ for (y in ind_years) {
   lab <- sprintf("%d-%02d", y, (y + 1) %% 100)
   p <- p_ind %+% (sh |> mutate(group = factor(group, levels = ind_order),
                                country = factor(country, levels = c("United States", "Australia")))) +
-    labs(subtitle = sprintf("Share of value added, %d", y),
+    labs(subtitle = ind_sub(y),
          caption = sub("Australia: financial year [0-9]{4}-[0-9]{2}; United States: calendar [0-9]{4}\\.",
                        sprintf("Australia: financial year %s; United States: calendar %d.", lab, y), p_ind$labels$caption))
   save_plot(p, sprintf("industry_shares_au_us_%d.png", y), width = 8.5, height = 8)
@@ -1162,6 +1182,52 @@ readr::write_csv(yv[order(yv$chart, -yv$year), ], "year_versions.csv")
 message("Year versions: ", paste(sprintf("%s %d-%d", unique(yv$chart),
                                          tapply(yv$year, yv$chart, min)[unique(yv$chart)],
                                          tapply(yv$year, yv$chart, max)[unique(yv$chart)]), collapse = "; "))
+
+# Government debt (Dec 2026) ----------------------------------------------
+# General government gross debt, % of GDP, from the IMF World Economic Outlook
+# (latest edition, via the IMF DataMapper API; series GGXWDG_NGDP). Years up to
+# the last complete calendar year are drawn solid; the WEO's projections after
+# that are dashed. Australia's figures are for financial years as the IMF
+# reports them (the year ending June), the U.S. calendar years.
+imf_debt_file <- fetch_us("https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP/AUS/USA",
+                          file.path(RAW_DIR, "imf_weo_gov_debt.json"))
+imf_debt_raw <- jsonlite::fromJSON(imf_debt_file)$values$GGXWDG_NGDP
+debt <- bind_rows(lapply(names(c(AUS = 1, USA = 1)), function(code) {
+  v <- imf_debt_raw[[code]]
+  data.frame(country = c(AUS = "Australia", USA = "United States")[[code]],
+             year = as.integer(names(v)), value = as.numeric(unlist(v)))
+})) |>
+  filter(year >= 2000, !is.na(value))
+stopifnot("IMF debt data missing a country" = n_distinct(debt$country) == 2)
+debt_last_actual <- year(Sys.Date()) - 1
+debt <- debt |> mutate(kind = if_else(year <= debt_last_actual, "Actual", "IMF projection"))
+# The projection line starts at the last actual year so the two join up
+debt_proj <- debt |> filter(year >= debt_last_actual)
+debt_end <- debt |> filter(year == debt_last_actual)
+
+p_debt <- ggplot(debt, aes(year, value, colour = country)) +
+  geom_line(data = filter(debt, kind == "Actual"), linewidth = 1.1) +
+  geom_line(data = debt_proj, linewidth = 1.1, linetype = "22", alpha = 0.8) +
+  geom_point(data = debt_end, size = 2.4) +
+  geom_text(data = debt_end, aes(label = sprintf("%.0f%%", value)), vjust = -1.1,
+            size = 4.2, family = "source_sans", show.legend = FALSE) +
+  annotate("text", x = debt_last_actual + 1, y = min(debt_proj$value[debt_proj$country == "Australia"]) - 9,
+           label = "IMF projections", hjust = 0, size = 3.8, family = "source_sans", colour = csis_colours[["grey"]]) +
+  scale_colour_manual(values = au_us_colours) +
+  scale_y_continuous(labels = label_percent(scale = 1, accuracy = 1), limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.08))) +
+  scale_x_continuous(breaks = seq(2000, 2035, 5), expand = expansion(mult = c(0.01, 0.03))) +
+  labs(title = "Government debt, Australia and the United States",
+       subtitle = sprintf("General government gross debt, %% of GDP. Actual to %d; dashed lines are IMF projections.",
+                         debt_last_actual),
+       x = NULL, y = NULL,
+       caption = paste0("Source: IMF, World Economic Outlook (latest edition), general government gross debt (GGXWDG_NGDP). ",
+                        "Note: General government includes all levels of government (federal, state and local). ",
+                        "Australia's years are financial years ending in June. U.S. series starts in 2001. A ratio to GDP, so the same in A$ and US$.")) +
+  theme_csis() +
+  theme(axis.text = element_text(size = rel(1.05), colour = csis_colours[["grey"]]),
+        legend.text = element_text(size = rel(1.1)))
+save_plot(p_debt, "gov_debt_au_us.png", width = 9, height = 5)
 
 # Takeaways under each chart ---------------------------------------------
 
@@ -1207,6 +1273,11 @@ local({
     "An hour of work produced about $%.0f of GDP in Australia and $%.0f in the United States in %d (constant PPP US$), a gap of %.0f%%.",
     lv$value[lv$country == "Australia"], lv$value[lv$country == "United States"], max(lv$year),
     100 * (lv$value[lv$country == "United States"] / lv$value[lv$country == "Australia"] - 1)))
+
+  de <- debt_end
+  takeaway(ec("gov_debt_au_us.png"), sprintf(
+    "Government debt was %.0f%% of GDP in Australia and %.0f%% in the U.S. in %d.",
+    de$value[de$country == "Australia"], de$value[de$country == "United States"], debt_last_actual))
 
   w <- ind_share |> select(country, group, share) |>
     tidyr::pivot_wider(names_from = country, values_from = share) |>

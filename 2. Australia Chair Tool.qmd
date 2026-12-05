@@ -279,7 +279,7 @@ cat(paste0(
   '});</script>'
 ))
 
-# Earlier years of the "Economy by Year" charts, for the year menu
+# Earlier years of the "Size and Structure" charts, for the year menu
 # (theme/navigation.html, section 1f). Written by '1b. Economy.R' as
 # Economy/<chart>_<year>.png with Economy/year_versions.csv listing them.
 # Only their addresses go in the page: the files are published beside the
@@ -987,15 +987,11 @@ if (!file.exists(mtab_file)) {
 
 # Economic Indicators {orientation="columns"}
 
-## Column {.tabset width="50%" title="Economy by Year"}
+## Column {.tabset width="50%" title="Size and Structure"}
 
 ### GDP of Australia and U.S. States
 
 ![](<Economy/au_vs_us_states.png>){title="GDP of Australia and U.S. States"}
-
-### GDP and GDP per Person
-
-![](<Economy/au_us_size.png>){title="Aggregate GDP and GDP per Person, Australia and the U.S."}
 
 ### Largest OECD Economies
 
@@ -1005,40 +1001,44 @@ if (!file.exists(mtab_file)) {
 
 ![](Economy/industry_shares_au_us.png){title="Industry Shares of the Economy, Australia and the U.S."}
 
-## Column {.tabset .econ-over-time width="50%" title="Economy over Time"}
+## Column {.tabset .econ-over-time width="50%" title="Growth and Productivity"}
 
 ### GDP
 
 <!-- Annual / Quarterly toggle (theme/navigation.html, section 1d): two cards (the label
      comes from the view-<Label> class),
      one shown at a time; the toggle sits above them like the Goods/Services tabs -->
-::: {.card .view-toggle .view-Annual}
+::: {.card .view-toggle .view-Long_Run}
 ![](<Economy/gdp_au_us.png>){title="Real GDP, Australia and the U.S."}
 :::
 
-::: {.card .view-toggle .view-Quarterly}
+::: {.card .view-toggle .view-Recent_Quarters}
 ![](<Economy/gdp_growth_quarterly_au_us.png>){title="Quarterly Real GDP Growth, Australia and the U.S."}
 :::
 
 ### GDP per Person
 
-::: {.card .view-toggle .view-Annual}
+::: {.card .view-toggle .view-Long_Run}
 ![](<Economy/gdp_per_capita_au_us.png>){title="Real GDP per Person, Australia and the U.S."}
 :::
 
-::: {.card .view-toggle .view-Quarterly}
+::: {.card .view-toggle .view-Recent_Quarters}
 ![](<Economy/gdp_per_capita_growth_quarterly_au_us.png>){title="Quarterly Growth in Real GDP per Person, Australia and the U.S."}
 :::
 
 ### Productivity
 
-::: {.card .view-toggle .view-Annual}
+::: {.card .view-toggle .view-Long_Run}
 ![](<Economy/productivity_both_au_us.png>){title="Labor Productivity, Australia and the U.S."}
 :::
 
-::: {.card .view-toggle .view-Quarterly}
+::: {.card .view-toggle .view-Recent_Quarters}
 ![](<Economy/productivity_growth_quarterly_au_us.png>){title="Quarterly Growth in Labor Productivity, Australia and the U.S."}
 :::
+
+### Government Debt
+
+![](<Economy/gov_debt_au_us.png>){title="Government Debt, Australia and the U.S."}
 
 ## Column {.tabset title="CSIS Research"}
 
