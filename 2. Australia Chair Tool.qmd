@@ -630,7 +630,7 @@ if (length(svc_files) == 0) {
 
 # Investment {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australia's International Investment"}
+## Column {.tabset width="50%" title="Foreign Investment Flows"}
 
 ### By Partner
 
