@@ -279,7 +279,7 @@ cat(paste0(
   '});</script>'
 ))
 
-# Earlier years of the "Economy in Latest Year" charts, for the year menu
+# Earlier years of the "Economy by Year" charts, for the year menu
 # (theme/navigation.html, section 1f). Written by '1b. Economy.R' as
 # Economy/<chart>_<year>.png with Economy/year_versions.csv listing them.
 # Only their addresses go in the page: the files are published beside the
@@ -944,7 +944,7 @@ if (!file.exists(mtab_file)) {
 
 # Economic Indicators {orientation="columns"}
 
-## Column {.tabset width="50%" title="Economy in Latest Year"}
+## Column {.tabset width="50%" title="Economy by Year"}
 
 ### GDP of Australia and U.S. States
 
@@ -1070,7 +1070,7 @@ cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
 
 # Research and AI {orientation="columns"}
 
-## Column {.tabset width="50%" title="Australia's Research Strengths"}
+## Column {.tabset width="50%" title="Research Strengths"}
 
 ### Share of World Research
 
