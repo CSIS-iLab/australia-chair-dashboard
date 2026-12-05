@@ -816,23 +816,6 @@ imp_for <- function(cur) imp |>
   filter(date >= as.Date("2017-01-01"))   # from 2017 (Dec 2026)
 # Dec 2026: computer imports only (the second panel, the industry's
 # equipment capex, repeated the Capital Investment chart and was dropped)
-# Dec 2026: label the 2026 jump in imports from Taiwan (12-month average,
-# December 2025 against the latest month)
-tw_label <- function(d, cur) {
-  tw <- d |> filter(origin == "TAIW", !is.na(smooth))
-  if (!nrow(tw)) return(NULL)
-  last <- tw |> slice_tail(n = 1)
-  base <- tw |> filter(date <= as.Date("2025-12-01")) |> slice_tail(n = 1)
-  if (!nrow(base) || last$smooth < 2 * base$smooth) return(NULL)
-  lab <- sprintf("Imports from Taiwan jumped in 2026:\n%s%.1fbn a month, up from %s%.2fbn in Dec 2025",
-                 cur_sym[[cur]], last$smooth / 1000, cur_sym[[cur]], base$smooth / 1000)
-  ytop <- max(d$smooth, na.rm = TRUE) / 1000
-  list(annotate("text", x = as.Date("2023-09-01"), y = ytop * 0.8, label = lab, hjust = 1, vjust = 0.5,
-                size = 3.2, lineheight = 0.95, family = "source_sans", colour = csis_colours[["teal"]]),
-       annotate("curve", x = as.Date("2023-10-01"), y = ytop * 0.8, xend = last$date - 20, yend = last$smooth / 1000 + ytop * 0.03,
-                curvature = -0.25, colour = csis_colours[["teal"]], linewidth = 0.4,
-                arrow = grid::arrow(length = grid::unit(0.08, "inches"))))
-}
 make_p15 <- function(cur) {
   d <- imp_for(cur) |> mutate(series = factor(imp_lbl[origin], levels = imp_lbl))
   ggplot(d, aes(date)) +
@@ -848,7 +831,6 @@ make_p15 <- function(cur) {
     scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 0.1),
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
-    tw_label(d, cur) +
     labs(title = "Australian imports of computers and parts",
          subtitle = paste0("Includes data center servers, which the ABS does not report separately, as well as ordinary computers.",
                            "\nPer month, ", cur_sym[[cur]], " billion, current prices. 12-month moving average; monthly values faint."),
