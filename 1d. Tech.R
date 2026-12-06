@@ -530,8 +530,7 @@ p_d <- collab |>
                      expand = expansion(c(0, 0.05))) +
   labs(
     title    = "Australian publications with U.S. and Chinese co-authors",
-    subtitle = paste0("Share of all Australian publications in each field, ", min(YEARS), "–", max(YEARS),
-                      ", co-authored with a U.S. or Chinese institution"),
+    subtitle = paste0("Share of Australian publications in each field, ", min(YEARS), "–", max(YEARS)),
     x = NULL, y = NULL, fill = NULL,
     caption = paste0(OA_SRC, "
 ", OA_NOTE, " Shares overlap: a paper can have both U.S. and Chinese co-authors. ", KW_NOTE,

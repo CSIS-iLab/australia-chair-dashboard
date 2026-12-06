@@ -1004,9 +1004,8 @@ ggplot(plot_dat,
   labs(
     #title    = "China's rise reshaped Australia's export base",
     title = "Australian goods exports, five largest partners",
-    subtitle = paste0("By destination, ", cur_sym[[cur]], " billion, 2006–", max(plot_dat$year),
-                      ". Labels show each partner's rank among all destinations in ", max(plot_dat$year), "."),
-    caption  = paste0(
+    subtitle = paste0("By destination, ", cur_sym[[cur]], " billion, 2006–", max(plot_dat$year)),
+    caption  = paste0("Labels show each partner's rank among all destinations in ", max(plot_dat$year), ". ",
       "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years.",
       "\nGoods only. Not comparable in level with ABS ",
       "series covering goods and services.",
@@ -1223,9 +1222,8 @@ make_imports_long <- function(cur) plot_partner_series(
                      limits = c(0, NA), expand = expansion(mult = c(0, 0.08))),
   #title    = "China supplies more than a quarter of Australia's goods imports",
    title = "Australian goods imports, five largest partners",
-  subtitle = paste0("By origin, ", cur_sym[[cur]], " billion, 2006–", max(imports_long$year),
-                    ". Labels show each partner's rank among all sources in ", max(imports_long$year), "."),
-  caption  = paste0(DFAT_SRC, GOODS_NOTE,
+  subtitle = paste0("By origin, ", cur_sym[[cur]], " billion, 2006–", max(imports_long$year)),
+  caption  = paste0("Labels show each partner's rank among all sources in ", max(imports_long$year), ". ", DFAT_SRC, GOODS_NOTE,
                     if (cur == "USD") fx_note[["USD"]] else ""),
   ranks = imp_rank
 )
@@ -1378,7 +1376,7 @@ make_services_partner <- function(cur) {
                        expand = expansion(mult = c(0, 0.05))) +
     labs(
       title = "Australia's services trade by partner",
-      subtitle = paste0("Services exports and imports, ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
+      subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
                         svc_yr),
       x = NULL, y = NULL,
       caption = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year.\n",
@@ -1445,9 +1443,9 @@ make_svc_long <- function(fl) function(cur) {
     scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
                        limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
     labs(title = sprintf("Australian services %s, five largest partners", tolower(fl)),
-         subtitle = paste0("By partner, ", cur_sym[[cur]], " billion, ", min(d$year), "–", max(d$year),
-                           ". Labels show each partner's rank among all partners in ", svc_yr, "."),
-         caption = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year.",
+         subtitle = paste0("By partner, ", cur_sym[[cur]], " billion, ", min(d$year), "–", max(d$year)),
+         caption = paste0("Labels show each partner's rank among all partners in ", svc_yr, ". ",
+                          "Source: ABS, International Trade: Supplementary Information, Calendar Year.",
                           if (length(intersect(names(svc_notes), top5))) paste0("\n", paste(svc_notes[names(svc_notes) %in% top5], collapse = " ")) else "",
                           if (cur == "USD") fx_note[["USD"]] else ""),
          x = NULL, y = NULL) +
@@ -1504,7 +1502,7 @@ make_goods_partner <- function(cur) {
                        expand = expansion(mult = c(0, 0.05))) +
     labs(
       title = "Australia's goods trade by partner",
-      subtitle = paste0("Goods exports and imports, ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
+      subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
                         goods_yr),
       x = NULL, y = NULL,
       caption = paste0("Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar ", goods_yr, ".\n",

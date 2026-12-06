@@ -1,16 +1,19 @@
-"name","value","is_au","rank"
-"Washington","0.621475974481224","FALSE","15"
-"Michigan","0.636936231130445","FALSE","14"
-"Virginia","0.645333768424752","FALSE","13"
-"Massachusetts","0.661583512135607","FALSE","12"
-"North Carolina","0.676077909781983","FALSE","11"
-"Georgia","0.698465848941905","FALSE","10"
-"New Jersey","0.752016596840228","FALSE","9"
-"Ohio","0.817764388199683","FALSE","8"
-"Pennsylvania","0.952347742537429","FALSE","7"
-"Illinois","1.06672727234216","FALSE","6"
-"Florida","1.22073347040919","FALSE","5"
-"Australia","1.653044","TRUE","4"
-"New York","1.99162691554954","FALSE","3"
-"Texas","2.10793829627025","FALSE","2"
-"California","3.30568652872238","FALSE","1"
+"name","value","is_au","rank","layer"
+"Washington","0.621475974481224","FALSE","15",
+"Michigan","0.636936231130445","FALSE","14",
+"Virginia","0.645333768424752","FALSE","13",
+"Massachusetts","0.661583512135607","FALSE","12",
+"North Carolina","0.676077909781983","FALSE","11",
+"Georgia","0.698465848941905","FALSE","10",
+"New Jersey","0.752016596840228","FALSE","9",
+"Ohio","0.817764388199683","FALSE","8",
+"Pennsylvania","0.952347742537429","FALSE","7",
+"Illinois","1.06672727234216","FALSE","6",
+"Florida","1.22073347040919","FALSE","5",
+"Australia","1.653044","TRUE","4",
+"New York","1.99162691554954","FALSE","3",
+"Texas","2.10793829627025","FALSE","2",
+"California","3.30568652872238","FALSE","1",
+"Florida","1.22073347040919","FALSE","5","GeomText"
+"Australia","1.653044","TRUE","4","GeomText"
+"New York","1.99162691554954","FALSE","3","GeomText"
