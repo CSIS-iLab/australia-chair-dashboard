@@ -1,6 +1,6 @@
 ﻿title,"U.S. share of trademark applications in Australia, by class"
-subtitle,"The 15 classes with the highest U.S. share. Standard trademark applications, 2021–2025. Dashed line = U.S. share across all classes"
-caption,"Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened."
+subtitle,"15 classes with the highest U.S. share, 2021–2025"
+caption,"Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened. Standard trademark applications. Dashed line: U.S. share across all classes."
 chart_type,Horizontal bar with reference line
 category_variable,class_label
 category_axis,vertical

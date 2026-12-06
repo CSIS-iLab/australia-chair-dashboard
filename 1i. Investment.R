@@ -378,10 +378,9 @@ make_iip_us_ts <- function(cur) {
     scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = c(0.02, 0.14))) +
     labs(
       title    = "Two-way investment between Australia and the U.S.",
-      subtitle = sprintf("Level of investment at 31 December each year, %d to %d, %s billion. All types of investment.",
-                         US_FROM, YEAR, cur_sym[[cur]]),
+      subtitle = sprintf("At 31 December each year, %s billion, %d\u2013%d", cur_sym[[cur]], US_FROM, YEAR),
       caption  = paste("Source: ABS, International Investment Position, Australia:",
-                       "Supplementary Statistics, Tables 2 and 5.",
+                       "Supplementary Statistics, Tables 2 and 5. All types of investment.",
                        if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December of each year." else ""),
       x = NULL, y = NULL, colour = NULL
     ) +

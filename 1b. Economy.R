@@ -266,7 +266,7 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
     (if (zoom_level) scale_x_date(breaks = seq(as.Date(paste0(base_year, "-01-01")), Sys.Date(), by = "1 year"),
                                   date_labels = "%Y", limits = range(dl$date)) else x_dates) +
     labs(title = "Level",
-         subtitle = paste(strwrap(paste0("% change since ", base_year, " (", base_year, " average = 0%).",
+         subtitle = paste(strwrap(paste0("% change since ", base_year, ".",
                            if (zoom_level) paste0(" Zoomed in: ", base_year, " onwards.") else ""), 52), collapse = "\n"),
          x = NULL, y = NULL) +
     theme_csis() +
@@ -283,7 +283,8 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
   if (pad > 0) level <- level + labs(subtitle = paste0(level$labels$subtitle, strrep("\n ", pad)))
   if (pad < 0) growth <- growth + labs(subtitle = paste0(growth$labels$subtitle, strrep("\n ", -pad)))
   (growth | level) +
-    plot_annotation(title = title, subtitle = "Quarterly data.", caption = caption, theme = theme_csis())
+    plot_annotation(title = title, subtitle = "Quarterly data.",
+                    caption = paste0(caption, " Level: % change from the ", base_year, " average."), theme = theme_csis())
 }
 
 # 1. Real GDP growth ------------------------------------------------------
@@ -666,7 +667,7 @@ au_yr_lab <- sprintf("%d-%02d", ind_yr, (ind_yr + 1) %% 100)   # Australia's fin
 ind_order <- ind_share |> select(country, group, share) |>
   tidyr::pivot_wider(names_from = country, values_from = share) |>
   arrange(abs(Australia - `United States`)) |> pull(group)
-ind_sub <- function(y) sprintf("Share of value added. Australia: financial year %d-%02d; U.S.: %d. Largest gaps at the top.",
+ind_sub <- function(y) sprintf("Share of value added, %d-%02d (Australia) and %d (U.S.)",
                                y, (y + 1) %% 100, y)
 p_ind <- ind_share |>
   mutate(group = factor(group, levels = ind_order),
@@ -682,7 +683,7 @@ p_ind <- ind_share |>
        caption = paste0("Source: OECD National Accounts, value added by economic activity (Table 6A, ISIC Rev.4), ",
                         "from ABS and BEA data.\nIndustries are classified by activity in both countries, so ",
                         "government-run schools and hospitals are in Education and Health.\n",
-                        "Owner-occupied housing (imputed rent) is excluded; the 19 groups sum to 100%. Current prices.\n",
+                        "Owner-occupied housing (imputed rent) is excluded; the 19 groups sum to 100%. Current prices. Sorted by the gap between the two countries.\n",
                         sprintf("Australia: financial year %s; United States: calendar %d.", au_yr_lab, ind_yr))) +
   theme_csis() +
   theme_bars +
@@ -740,7 +741,7 @@ p_contrib <- contrib |>
   scale_y_continuous(labels = label_percent(scale = 1, accuracy = 1)) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   labs(title = "Contributions to nominal GVA growth",
-       subtitle = "Through the year. Blue line shows total.",
+       subtitle = "Through the year",
        x = NULL, y = NULL,
        caption = paste("Source: ABS, Australian National Accounts (cat. no. 5206.0),",
                        "Table 45. Excludes ownership of dwellings. Current prices, seasonally adjusted.")) +
@@ -891,12 +892,12 @@ make_states <- function(cur) {
   geom_text(data = lab, aes(label = paste0(sym, sprintf("%.2f", value), "tn")), hjust = -0.12,
             size = 4.2, family = "source_sans", colour = csis_colours[["grey"]]) +
   scale_fill_manual(values = c(`TRUE`  = csis_colours[["navy"]],
-                               `FALSE` = csis_colours[["red"]]), guide = "none") +   # US states: red, as the subtitle says
+                               `FALSE` = csis_colours[["red"]]), guide = "none") +   # US states red, Australia navy
   scale_x_continuous(labels = label_number(prefix = sym, suffix = "tn", accuracy = 1),
                      expand = expansion(mult = c(0, 0.07))) +
   labs(title = "GDP of Australia and U.S. states",
-       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia (navy) would rank ", ordinal_word(au_rank),
-                         " among U.S. states (red, the 15 largest)."),
+       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia would rank ", ordinal_word(au_rank),
+                         " among U.S. states."),
        x = NULL, y = NULL,
        caption = paste0("Sources: U.S. BEA, GDP by state (SAGDP2); ", GDP_SRC_AU(cur), " for Australia.",
                         if (au_yr != states_yr) paste0(" Australia ", au_yr, ".") else "",
@@ -1055,13 +1056,13 @@ save_plot(p_oecd_pc, "oecd_gdp_per_person_ppp.png", width = 8, height = 6.2)
 make_oecd_both <- function(cur) {
   r <- make_oecd_rank(cur)
   wrap <- function(x) paste(strwrap(x, 50), collapse = "\n")
-  ((r + labs(title = "Nominal GDP", subtitle = wrap(sub("\\. Ranking is among all 38 OECD members\\.$", ".", r$labels$subtitle)),
+  ((r + labs(title = "Nominal GDP", subtitle = wrap(sub("^Nominal GDP, current", "Current", sub("\\. Ranking is among all 38 OECD members\\.$", "", r$labels$subtitle))),
             caption = NULL)) |
     (p_oecd_pc + labs(title = "GDP per person",
-                      subtitle = wrap(sub("\\. Ranking is among all 38 OECD members\\.$", ".", p_oecd_pc$labels$subtitle)),
+                      subtitle = wrap(sub("\\. Ranking is among all 38 OECD members\\.$", "", p_oecd_pc$labels$subtitle)),
                       caption = NULL))) +
     plot_annotation(title = "Largest OECD economies",
-                    subtitle = "Ranked among all 38 OECD members; Australia in navy and the U.S. in red.",
+                    subtitle = "Ranked among the 38 OECD members",
                     caption = paste0(r$labels$caption,
                                      "\nGDP per person: World Bank WDI (GDP per capita, PPP, current international $). These are international dollars at purchasing power parity, so they do not change with the A$/US$ toggle."),
                     theme = theme_csis())
@@ -1218,16 +1219,17 @@ p_debt <- ggplot(debt, aes(year, value, colour = country)) +
                      expand = expansion(mult = c(0, 0.08))) +
   scale_x_continuous(breaks = seq(2000, 2035, 5), expand = expansion(mult = c(0.01, 0.03))) +
   labs(title = "Government debt, Australia and the United States",
-       subtitle = sprintf("General government gross debt, %% of GDP. Actual to %d; dashed lines are IMF projections.",
-                         debt_last_actual),
+       subtitle = sprintf("General government gross debt, %% of GDP, 2000\u2013%d", debt_last_actual),
        x = NULL, y = NULL,
        caption = paste0("Source: IMF, World Economic Outlook (latest edition), general government gross debt (GGXWDG_NGDP). ",
                         "Note: General government includes all levels of government (federal, state and local). ",
-                        "Australia's years are financial years ending in June. U.S. series starts in 2001. A ratio to GDP, so the same in A$ and US$.")) +
+                        "Australia's years are financial years ending in June. U.S. series starts in 2001. Dashed lines: IMF projections. A ratio to GDP, so the same in A$ and US$.")) +
   theme_csis() +
   theme(axis.text = element_text(size = rel(1.05), colour = csis_colours[["grey"]]),
         legend.text = element_text(size = rel(1.1)))
 save_plot(p_debt, "gov_debt_au_us.png", width = 9, height = 5)
+# "Data to" the last actual year, not the projections in the data file
+writeLines(as.character(debt_last_actual), "gov_debt_au_us_period_override.txt")
 
 # Takeaways under each chart ---------------------------------------------
 

@@ -1,7 +1,4 @@
 "indicator","year","value_bn","series","yintercept","layer"
-"DiInvAssets","2003","11.8264716101688","U.S. direct investment in Australia",,
-"DiInvAssets","2004",,"U.S. direct investment in Australia",,
-"DiInvAssets","2005",,"U.S. direct investment in Australia",,
 "DiInvAssets","2006","1.95491356176489","U.S. direct investment in Australia",,
 "DiInvAssets","2007","12.0656681319024","U.S. direct investment in Australia",,
 "DiInvAssets","2008","11.9150821804119","U.S. direct investment in Australia",,
@@ -22,9 +19,6 @@
 "DiInvAssets","2023","3.59419221884478","U.S. direct investment in Australia",,
 "DiInvAssets","2024","3.93899785277371","U.S. direct investment in Australia",,
 "DiInvAssets","2025","8.04924532591342","U.S. direct investment in Australia",,
-"DiInvLiabs","2003","5.24496965396547","Australian direct investment in the U.S.",,
-"DiInvLiabs","2004","4.2092588300607","Australian direct investment in the U.S.",,
-"DiInvLiabs","2005","-6.89156277501299","Australian direct investment in the U.S.",,
 "DiInvLiabs","2006","2.88525599679353","Australian direct investment in the U.S.",,
 "DiInvLiabs","2007","7.10565577299648","Australian direct investment in the U.S.",,
 "DiInvLiabs","2008","5.36518860929356","Australian direct investment in the U.S.",,
@@ -46,47 +40,3 @@
 "DiInvLiabs","2024","4.36909219732878","Australian direct investment in the U.S.",,
 "DiInvLiabs","2025","7.10026860862214","Australian direct investment in the U.S.",,
 ,,,,"0","GeomHline"
-"DiInvAssets","2003","11.8264716101688","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2006","1.95491356176489","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2007","12.0656681319024","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2008","11.9150821804119","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2009","5.6172707563589","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2010","21.6125291430324","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2011","11.7772459035456","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2012","20.97848831216","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2013","20.6171535071496","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2014","19.3705947479182","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2015","0.36018685808571","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2016","9.38794180530305","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2017","-0.809796213022586","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2018","-4.37654493304574","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2019","-7.61117822903394","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2020","-3.85317115551688","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2021","-8.46097991553836","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2022","10.3785446832575","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2023","3.59419221884478","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2024","3.93899785277371","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvAssets","2025","8.04924532591342","U.S. direct investment in Australia",,"GeomPoint"
-"DiInvLiabs","2003","5.24496965396547","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2004","4.2092588300607","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2005","-6.89156277501299","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2006","2.88525599679353","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2007","7.10565577299648","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2008","5.36518860929356","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2009","-4.85661181495211","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2010","4.4003574705364","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2011","20.506981656799","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2012","-6.87600873299295","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2013","-4.96419235326989","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2014","1.216130884168","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2015","14.0712113156952","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2016","7.60494498611926","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2017","-2.1907530400611","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2018","0.159122776361883","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2019","10.9140066572823","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2020","10.283811178685","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2021","9.37255135972581","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2022","8.96211084576434","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2023","9.45808371156641","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2024","4.36909219732878","Australian direct investment in the U.S.",,"GeomPoint"
-"DiInvLiabs","2025","7.10026860862214","Australian direct investment in the U.S.",,"GeomPoint"

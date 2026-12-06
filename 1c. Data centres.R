@@ -378,7 +378,7 @@ make_p4 <- function(cur) {
                        labels = function(x) fy_label(x - 1L)) +
     labs(title = "Expected equipment, plant and machinery capex by industry",
          subtitle = paste0("Estimate ", latest_est$est, " (the ", est_name(latest_est$est),
-                           " of seven) for each financial year; gray lines are other industries"),
+                           " of seven) for each financial year"),
          y = y_lab(cur), x = NULL,
          caption = src_cp(cur, paste("Each year is shown at the same estimate number,",
                                      "as the ABS compares them.")))
@@ -543,14 +543,12 @@ ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
                      expand = expansion(c(0, 0.1))) +
   labs(
     title    = "Information Media and Telecommunications capital expenditure",
-    subtitle = paste0("Data centers are part of this industry; the ABS does not report them separately.",
-                      if (nrow(exp_divj)) {
-                        epm_now <- sum(fy_divj$actual[fy_divj$asset == EPM & fy_divj$ref_fy == max(fy_divj$ref_fy)]) / 1000
-                        sprintf("\nLighter bar: equipment firms expect to buy in %s (the ABS's %s estimate), against %s%.0fbn in %s.",
-                                fy_label(exp_fy), est_name(exp_est), cur_sym[[cur]], epm_now, fy_label(max(fy_divj$ref_fy)))
-                      } else ""),
+    subtitle = paste0("Financial years, ", cur_sym[[cur]], " billion"),
     y = NULL, x = NULL,
-    caption  = src_cp(cur, "Financial years (July to June). Actual years are complete years only.")
+    caption  = src_cp(cur, paste0("Financial years (July to June). Actual years are complete years only. ",
+                                  "Data centers are part of this industry; the ABS does not report them separately.",
+                                  if (nrow(exp_divj)) sprintf(" %s: what firms expect to spend on equipment, plant and machinery (the ABS's %s estimate).",
+                                                              fy_label(exp_fy), est_name(exp_est)) else ""))
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
@@ -707,7 +705,7 @@ p12 <- ggplot() +
                      expand = expansion(c(0, 0.02))) +
   scale_x_continuous(breaks = seq(2022, 2036, 2), limits = c(2022, 2037)) +
   labs(title = "Data centers' share of electricity use, Australia and the United States",
-       subtitle = "Actual and forecast share of electricity consumption; bars are forecast ranges",
+       subtitle = "Share of electricity consumption, actual and forecast",
        x = NULL, y = NULL,
        caption = paste("Sources: AEMO, 2026 ESOO data center forecasting overview (NEM operational consumption, Step Change,",
                        "financial years shown by the year they end);
@@ -779,11 +777,11 @@ make_p14 <- function(cur) {
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "2 years", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
     labs(title = "Building work on data centers and other commercial buildings",
-         subtitle = paste("Private sector, value per year. The ABS counts data centers in commercial buildings",
-                          "\nnot elsewhere classified, with other buildings it does not list separately."),
+         subtitle = "Private sector, value per year",
          x = NULL, y = NULL, colour = NULL,
          caption = paste("Sources: ABS, Building Activity, Australia (cat. no. 8752.0), Table 51;",
-                         "ABS, Building Approvals, Australia (cat. no. 8731.0), Table 51.\nCurrent prices, original.",
+                         "ABS, Building Approvals, Australia (cat. no. 8731.0), Table 51.\nCurrent prices, original. The ABS counts data centers in",
+                         "commercial buildings not elsewhere classified, with other buildings it does not list separately.",
                          if (cur == "USD") fx_note[["USD"]] else ""))
 }
 save_both(make_p14, "14_commercial_nec_building.png", save_csis, height = 5)
@@ -832,11 +830,11 @@ make_p15 <- function(cur) {
                        expand = expansion(c(0, 0.05)), limits = c(0, NA)) +
     scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = expansion(mult = c(0.01, 0.01))) +
     labs(title = "Australian imports of computers and parts",
-         subtitle = paste0("Includes data center servers, which the ABS does not report separately, as well as ordinary computers.",
-                           "\nPer month, ", cur_sym[[cur]], " billion, current prices. 12-month moving average; monthly values faint."),
+         subtitle = paste0("Per month, ", cur_sym[[cur]], " billion, 12-month moving average"),
          x = NULL, y = NULL,
          caption = paste("Source: ABS, merchandise imports by SITC and country of origin (ABS Data API),",
-                         "SITC 752 (computers) and 759 (parts).",
+                         "SITC 752 (computers) and 759 (parts). Current prices; monthly values also shown.",
+                         "Includes data center servers, which the ABS does not report separately, as well as ordinary computers.",
                          GAPS, if (cur == "USD") fx_note[["USD"]] else ""))
 }
 save_both(make_p15, "15_computer_imports.png", save_csis, height = 5)

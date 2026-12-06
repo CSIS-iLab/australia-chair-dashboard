@@ -1053,10 +1053,10 @@ p_field_share <- ggplot(plot_fs, aes(share_us, field)) +
   scale_x_continuous(labels = scales::percent_format(accuracy = 1),
                      expand = expansion(mult = c(0, 0.05))) +
   labs(title    = "U.S. share of patent applications in Australia, by field",
-       subtitle = paste0("The 15 fields with the highest U.S. share. Standard complete applications, ", window_lab,
-                         ". Dashed line = U.S. share across all fields"),
+       subtitle = paste0("15 fields with the highest U.S. share, ", window_lab),
        x = NULL, y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). Fields: WIPO technology concordance.") +
+       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release). Fields: WIPO technology concordance.",
+                        "Standard complete applications. Dashed line: U.S. share across all fields.")) +
   theme_chart(horizontal_bars = TRUE)
 
 # Chart 2: US applications by sector over time (fractional counts)
@@ -1422,10 +1422,10 @@ p_tm_class_share <- ggplot(plot_tc, aes(share_us, class_label)) +
   scale_x_continuous(labels = scales::percent_format(accuracy = 1),
                      expand = expansion(mult = c(0, 0.05))) +
   labs(title    = "U.S. share of trademark applications in Australia, by class",
-       subtitle = paste0("The 15 classes with the highest U.S. share. Standard trademark applications, ", tm_window_lab,
-                         ". Dashed line = U.S. share across all classes"),
+       subtitle = paste0("15 classes with the highest U.S. share, ", tm_window_lab),
        x = NULL, y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened.") +
+       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened.",
+                        "Standard trademark applications. Dashed line: U.S. share across all classes.")) +
   theme_chart(horizontal_bars = TRUE)
 
 # Chart 2: US trademarks by class group over time

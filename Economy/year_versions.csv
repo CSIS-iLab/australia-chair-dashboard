@@ -21,7 +21,8 @@ au_vs_us_states,2018,FALSE
 au_vs_us_states,2017,FALSE
 au_vs_us_states,2016,FALSE
 au_vs_us_states,2015,FALSE
-industry_shares_au_us,2024,TRUE
+industry_shares_au_us,2025,TRUE
+industry_shares_au_us,2024,FALSE
 industry_shares_au_us,2023,FALSE
 industry_shares_au_us,2022,FALSE
 industry_shares_au_us,2021,FALSE

@@ -463,11 +463,11 @@ p2 <- ggplot(state_mix, aes(share, label, fill = fuel)) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(
     title    = "Electricity generation by source, by state",
-    subtitle = sprintf("Share of generation by source, including rooftop solar: Australia calendar 2025, U.S. %d. Right-hand figure is renewable share.", st_year),
+    subtitle = if (st_year == 2025) "Share of generation by source, 2025" else sprintf("Share of generation by source, Australia 2025, U.S. %d", st_year),
     x = NULL, y = NULL,
     caption  = paste0("Sources: DCCEEW, Australian Energy Statistics, Table O (calendar 2025); EIA, Electric Power ",
                       "Annual, net generation by state and Table 3.21\n(small-scale solar), calendar ", st_year,
-                      ".\nGeneration is where power is made, not where it is used. New South Wales and Victoria have ",
+                      ".\nIncludes rooftop solar. Right-hand figure: renewable share. Generation is where power is made, not where it is used. New South Wales and Victoria have ",
                       "about 96% of Australia's data center demand (AEMO, 2025-26).")
   ) +
   theme_csis() +
@@ -769,9 +769,9 @@ pe1 <- ggplot(pe_now, aes(share, country, fill = fuel)) +
   scale_x_continuous(labels = percent_format(accuracy = 1), expand = c(0, 0)) +
   labs(
     title    = "Energy use by source, Australia and the United States",
-    subtitle = "Share of primary energy consumption, latest year. Oil is mostly transport fuel.",
+    subtitle = "Share of primary energy consumption, latest year",
     x = NULL, y = NULL,
-    caption  = paste0(PE_SRC, " Labels shown for shares of 4% or more.")
+    caption  = paste0(PE_SRC, " Labels shown for shares of 4% or more. Oil is mostly transport fuel.")
   ) +
   theme_csis()
 
@@ -911,11 +911,11 @@ draw_sec <- function(au_t, us_t, levels, cols, file, oil_note) {
     scale_y_continuous(breaks = NULL, limits = c(0.6, 1.4)) +
     labs(
       title    = "Net energy trade, Australia and the United States",
-      subtitle = paste0("Net exports (right of zero) and net imports (left), % of each country's total energy use (all fuels). ",
-                        "Diamond = net position; each country on its own scale."),
+      subtitle = "Net exports and imports, % of total energy use",
       x = NULL, y = NULL,
       caption  = paste0("Sources: DCCEEW, Australian Energy Statistics, Table J (year to June ", tj_end, "); ",
                         "EIA, Monthly Energy Review, Tables 1.3 and 1.4c (", us_sec_year, ").\n",
+                        "Net exports right of zero, net imports left; diamond = net position; each country on its own scale; all fuels.\n",
                         oil_note, " ", uranium_note, "\n", per_fuel_note)
     ) +
     theme_csis() +
@@ -1041,13 +1041,13 @@ p_ss <- ggplot(ss, aes(ratio, fuel, fill = series, group = series)) +
   scale_fill_manual(values = setNames(c("#00205B", "#D2232A"), ss_lev), breaks = ss_lev) +
   scale_x_continuous(labels = percent_format(accuracy = 1), breaks = seq(0, 8, 1), expand = expansion(mult = c(0, 0.08))) +
   labs(title = "Energy self-sufficiency by fuel",
-       subtitle = "Production as a share of use. Below 100% means net fuel importer, above 100% means net fuel exporter",
+       subtitle = "Production as a share of use",
        x = NULL, y = NULL,
        caption = paste0("Sources: DCCEEW, Australian Energy Statistics, Table J; EIA, Monthly Energy Review, Tables 1.2 and 1.3.\n",
                         "Notes: Oil includes crude oil, condensate and natural gas liquids (including LPG) for both countries; use includes refined ",
                         "products. Excluding LPG, Australia's oil production covers ", percent(ss_au_oil_ex_lpg, accuracy = 1), " of use. ",
                         "Most Australian crude oil and condensate is exported, so most of the oil Australia uses is imported. ",
-                        "Net exports are exports minus imports of the same fuel: a country above 100% exports more of that fuel than it imports, ",
+                        "Below 100% means a net importer of that fuel, above 100% a net exporter. Net exports are exports minus imports of the same fuel: a country above 100% exports more of that fuel than it imports, ",
                         "though it may still import some (e.g. the U.S. still imports crude oil).")) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "grey92"),
@@ -1262,11 +1262,10 @@ ggplot(lcoe_plot, aes(year, lcoe, colour = country)) +
   scale_x_continuous(breaks = seq(2015, 2025, 2), expand = expansion(mult = c(0.02, 0.45))) +   # room for the end labels
   labs(
     title    = "Cost of new solar and wind, Australia and the United States",
-    subtitle = sprintf(paste0("Weighted-average levelized cost of electricity for new projects, ",
-                              "%d %s per MWh, 2015–%d"), lcoe_yr, cur_sym[[cur]], lcoe_yr),
+    subtitle = sprintf("Cost of electricity from new projects, %d %s per MWh, 2015–%d", lcoe_yr, cur_sym[[cur]], lcoe_yr),
     x = NULL, y = NULL,
     caption  = paste0("Source: IRENA (2026), Renewable Power Generation Costs in 2025, data file ",
-                      "(Fig. 2.11 and Fig. 3.7).\nLCOE excludes subsidies and other support.",
+                      "(Fig. 2.11 and Fig. 3.7).\nWeighted-average levelized cost of electricity (LCOE); excludes subsidies and other support.",
                       if (cur == "AUD") sprintf("
 Converted to A$ at the RBA's %d average exchange rate.", lcoe_yr) else "")
   ) +
@@ -1559,16 +1558,14 @@ ggplot(price_qtr, aes(quarter, price, colour = region)) +
     hover_suffix = "/MWh",   # unit for the hover pop-ups (theme/chart-footer.html)
     title    = if (has_ercot) "Wholesale electricity prices, Australian NEM regions, California and Texas (ERCOT)"
                else "Wholesale electricity prices, Australian NEM regions and California",
-    subtitle = sprintf(paste0("Average wholesale price, %s per MWh, calendar quarters, %s\u2013%s.
-",
-                              "NEM and Texas: real-time prices; California: day-ahead prices."),
+    subtitle = sprintf("Average wholesale price, %s per MWh, quarterly, %s\u2013%s",
                        cur_sym[[cur]], qtr_label(min(price_qtr$quarter)), qtr_label(price_q)),
     x = NULL, y = NULL,
     caption  = paste0("Sources: AEMO aggregated price and demand data (5-minute regional prices); ",
                       "CAISO OASIS (hourly day-ahead price, SP15 hub);\n",
                       if (has_ercot) "ERCOT (15-minute real-time price, hub average HB_HUBAVG); " else "",
                       "RBA daily A$/US$ exchange rates, averaged for each month to convert that month.\n",
-                      "Simple time-weighted averages of all intervals.",
+                      "Simple time-weighted averages of all intervals. NEM and Texas: real-time prices; California: day-ahead prices.",
                       if (has_ercot) "" else " Texas (ERCOT) not shown: no ERCOT data available on this run.")
   ) +
   theme_csis() +

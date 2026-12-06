@@ -524,12 +524,11 @@ p_sk <- ggplot(sk_occ, aes(holders, occupation)) +
             colour = csis_colours[["grey"]]) +
   scale_x_continuous(labels = comma, expand = expansion(c(0, 0.12))) +
   labs(title = "Skilled visas held by Americans in Australia, by occupation",
-       subtitle = sprintf("U.S. citizens holding temporary skilled visas (primary applicants) as of %s, top 15 nominated occupations",
-                          trimws(format(sk_last, "%e %B %Y"))),
+       subtitle = sprintf("Top 15 occupations, as of %s", trimws(format(sk_last, "%e %B %Y"))),
        x = NULL, y = NULL,
        caption = paste0(HA_CAPTION, ", Temporary Resident (Skilled) visa holders (BP0014). ",
                         "\nCovers Temporary Skill Shortage / Skills in Demand and earlier 457 visas. ",
-                        "Occupations are those nominated by the sponsoring employer.")) +
+                        "Occupations are those nominated by the sponsoring employer. U.S. citizens, primary applicants.")) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(),
         panel.grid.major.x = element_line(colour = "#E6E7E8", linewidth = 0.4),
@@ -570,11 +569,11 @@ p_temp <- ggplot(temp_ma, aes(snapshot, holders, fill = group)) +
                date_labels = "%Y", expand = expansion(mult = c(0.01, 0.02))) +
   guides(fill = guide_legend(ncol = 2, reverse = TRUE)) +
   labs(title = "Temporary visas held by Americans in Australia, by type",
-       subtitle = sprintf(paste0("U.S. citizens holding work, study and graduate visas, primary and secondary applicants.\n",
-                                 "Four-quarter moving average, %s\u2013%s"),
+       subtitle = sprintf("Four-quarter moving average, %s\u2013%s",
                           format(min(temp_ma$snapshot), "%B %Y"), format(max(temp_ma$snapshot), "%B %Y")),
        x = NULL, y = NULL,
        caption = paste0(HA_CAPTION, ", temporary visa holders in Australia (BP0019). ",
+                        "U.S. citizens holding work, study and graduate visas, primary and secondary applicants. ",
                         "Excludes visitor, bridging, transit and other temporary visas.")) +
   theme_csis()
 

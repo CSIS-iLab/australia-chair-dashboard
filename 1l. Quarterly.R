@@ -216,8 +216,7 @@ p_gdp_q <- ggplot(gdp_q, aes(date, growth, fill = country)) +
   scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
   scale_x_date(breaks = qtr_breaks(gdp_q$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
   labs(hover_accuracy = 0.1, title = "Quarterly real GDP growth, Australia and the United States",
-       subtitle = sprintf("%% change on the previous quarter. Australia %s in %s; U.S. %s in %s",
-                          signed_pct(last_au$growth), qtr_label(last_au$date), signed_pct(last_us$growth), qtr_label(last_us$date)),
+       subtitle = "% change on the previous quarter",
        x = NULL, y = NULL,
        caption = paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); U.S. BEA, NIPA Table 1.1.6.\n",
                         "Notes: Chain volume measures (Australia) and chained dollars (U.S.), seasonally adjusted. ",
@@ -254,8 +253,7 @@ quarterly_growth_chart <- function(levels_df, title, what, caption, file) {
     scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
     scale_x_date(breaks = qtr_breaks(g$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
     labs(hover_accuracy = 0.1, title = title,
-         subtitle = sprintf("%% change in %s on the previous quarter. Australia %s in %s; U.S. %s in %s",
-                            what, signed_pct(la$growth), qtr_label(la$date), signed_pct(lu$growth), qtr_label(lu$date)),
+         subtitle = "% change on the previous quarter",
          x = NULL, y = NULL, caption = caption) +
     theme_csis()
   save_plot(p, file)
@@ -313,9 +311,7 @@ p_tot <- ggplot(tot_shown, aes(date, value)) +
   scale_x_date(breaks = qtr_breaks(tot_shown$date), labels = qtr_label,
                expand = expansion(mult = c(0.02, 0.09))) +
   labs(hover_accuracy = 0.1, title = "Australia's terms of trade",
-       subtitle = sprintf("Export prices relative to import prices, index (%s). %s: %.1f, %s on the previous quarter",
-                          ref_lab, qtr_label(lt$date), lt$value,
-                          signed_pct(100 * (lt$value / tot_shown$value[nrow(tot_shown) - 1] - 1))),
+       subtitle = sprintf("Export prices relative to import prices, index (%s)", ref_lab),
        x = NULL, y = NULL,
        caption = paste0("Source: ABS, Australian National Accounts (cat. no. 5206.0), Table 1.\n",
                         "Notes: Seasonally adjusted. A rise means a unit of exports buys more imports. ",
@@ -388,11 +384,10 @@ if (!nzchar(bea_key)) {
       scale_y_continuous(labels = lab_bn(sym), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
       scale_x_date(breaks = qtr_breaks(d$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
       labs(hover_accuracy = 0.1, title = "Direct investment flows",
-           subtitle = sprintf("New direct investment, net of withdrawals. Last four quarters: U.S. into Australia %s; Australia into the U.S. %s",
-                              fmt_bn(tot$v[tot$series == di_levels[1]], sym), fmt_bn(tot$v[tot$series == di_levels[2]], sym)),
+           subtitle = paste0("Quarterly, ", sym, " billion"),
            x = NULL, y = NULL,
            caption = paste0("Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia), directional basis.\n",
-                            "Notes: Financial flows, not seasonally adjusted, as recorded by the U.S. Negative values are net withdrawals. ",
+                            "Notes: New direct investment, net of withdrawals, not seasonally adjusted, as recorded by the U.S. Negative values are net withdrawals. ",
                             "These U.S. figures differ from the ABS investment positions shown in the other tabs, which are stocks at 31 December ",
                             "covering all types of investment; BEA and the ABS also differ in country attribution, timing and revisions.",
                             if (cur == "AUD") fx_note_aud_from_usd else "")) +
@@ -403,7 +398,7 @@ if (!nzchar(bea_key)) {
   write.csv(di, "Investment/us_au_direct_investment_quarterly_tidy.csv", row.names = FALSE)
 
   # Annual view (Dec 2026): BEA's annual series for the same two indicators,
-  # every complete calendar year it publishes (from 2003). The year in
+  # every complete calendar year from 2006. The year in
   # progress is left out until BEA publishes its annual figure. A$ uses the
   # RBA's average rate for each year.
   dia <- bind_rows(lapply(c(ind_assets, ind_liab), function(i)
@@ -415,8 +410,10 @@ if (!nzchar(bea_key)) {
     mutate(series = factor(ifelse(indicator == ind_assets, di_levels[1], di_levels[2]), di_levels))
   # Years BEA leaves blank (not published, to avoid disclosing individual
   # companies) stay in as gaps in the line rather than being joined up
-  dia_gaps <- dia |> filter(is.na(value_bn), year >= min(dia$year[!is.na(dia$value_bn)]))
-  dia <- dia |> filter(year >= min(year[!is.na(value_bn)]))
+  # Shown from 2006 (Dec 2026), the first year from which BEA publishes both series every year
+  DIA_FROM <- 2006
+  dia <- dia |> filter(year >= DIA_FROM)
+  dia_gaps <- dia |> filter(is.na(value_bn))
   stopifnot("BEA annual direct investment flows not found" = n_distinct(dia$series) == 2)
   dia_from <- min(dia$year)
   make_di_annual <- function(cur) {
@@ -431,14 +428,11 @@ if (!nzchar(bea_key)) {
       scale_y_continuous(labels = lab_bn(sym), breaks = function(l) pretty(l), expand = expansion(mult = 0.04)) +
       scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = 0.02)) +
       labs(hover_accuracy = 0.1, title = "Direct investment flows",
-           subtitle = sprintf("New direct investment each year, net of withdrawals, %d to %d. %d: U.S. into Australia %s; Australia into the U.S. %s",
-                              dia_from, max(d$year), max(d$year),
-                              fmt_bn(last$value_bn[last$series == di_levels[1]], sym),
-                              fmt_bn(last$value_bn[last$series == di_levels[2]], sym)),
+           subtitle = paste0("Annual, ", sym, " billion"),
            x = NULL, y = NULL,
            caption = paste0("Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia), directional basis, annual.\n",
-                            "Notes: Financial flows as recorded by the U.S.; BEA publishes them by country from ", dia_from,
-                            ". Calendar years; the current year is shown once complete. Negative values are net withdrawals.",
+                            "Notes: New direct investment, net of withdrawals, as recorded by the U.S. Calendar years ", dia_from, "\u2013", max(dia$year),
+                            "; the current year is shown once complete. Negative values are net withdrawals.",
                             if (nrow(dia_gaps)) paste0(" Gaps: not published by BEA (",
                               paste(vapply(split(dia_gaps$year, droplevels(dia_gaps$series)), function(y) paste(y, collapse = " and "), ""),
                                     c(`U.S. direct investment in Australia` = "for U.S. into Australia",

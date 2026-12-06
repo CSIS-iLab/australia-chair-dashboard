@@ -389,12 +389,12 @@ p_headroom <- ggplot(headroom, aes(y = label)) +
                      expand = expansion(c(0, 0.05))) +
   labs(
     title    = "Australia's share of world reserves and world production, critical minerals",
-    subtitle = "Australia's share of world reserves and of world mine production, sorted by the gap.",
+    subtitle = "Share of world reserves and mine production",
     x = NULL, y = NULL,
     caption = paste0(
       MCS_SOURCE,
       "\nAustralian reserves are Geoscience Australia's economic demonstrated resources, which are ",
-      "larger than JORC-compliant reserves.",
+      "larger than JORC-compliant reserves. Sorted by the gap between the two shares.",
       if (length(lb) > 0)
         paste0("\n", "USGS gives world reserves only as a lower bound for ",
                paste(str_to_lower(lb), collapse = ", "),
