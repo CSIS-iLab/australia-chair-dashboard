@@ -181,10 +181,16 @@
     menu.querySelector('[data-print="this"]').addEventListener("click", function () { closeMenu(); printThis(); });
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
     var added = [];
+    var tagged = [];
+    var moved = [];
     var undoAll = function () {
       document.documentElement.classList.remove("print-all");
       added.forEach(function (el) { el.remove(); });
       added = [];
+      tagged.forEach(function (t) { t[0].classList.remove(t[1]); });
+      tagged = [];
+      moved.forEach(function (el) { el.classList.remove("pa-moved"); });
+      moved = [];
       window.dispatchEvent(new Event("resize"));
     };
     pa.addEventListener("click", function () {
@@ -204,31 +210,56 @@
                       '<div class="print-url">' + base + (page.id ? "#" + page.id : "") + ' &middot; printed ' + when + '</div>';
         page.prepend(h); added.push(h);
       });
-      // The tab name above each tab's content
-      document.querySelectorAll(".dashboard-page .tab-content > .tab-pane").forEach(function (pane) {
-        if (!pane.id) return;
-        var tab = document.querySelector('.nav-link[href="#' + pane.id + '"], .nav-link[data-bs-target="#' + pane.id + '"]');
-        if (!tab) return;
-        var h = document.createElement("div");
-        h.className = "print-tab-name";
-        h.textContent = tab.textContent.trim();
-        pane.prepend(h); added.push(h);
-      });
-      // ...and above each Annual / Quarterly (or Latest Year / Over Time) view
+      // The view name (Annual / Quarterly, Latest Year / Over Time) at the top of each view's card
       document.querySelectorAll(".view-toggle-host > .card.view-toggle").forEach(function (c) {
         var k = [].filter.call(c.classList, function (x) { return /^view-[A-Z]/.test(x); })[0];
         if (!k) return;
         var h = document.createElement("div");
         h.className = "print-view-name";
         h.textContent = k.slice(5).replace(/_/g, " ").replace(/\bUS\b/g, "U.S.");   // as on the view switch (1d)
-        c.before(h); added.push(h);
+        c.prepend(h); added.push(h);   // inside the card, so it is never parted from its chart
+      });
+      // ...then the tab name above it (added second, so it comes first)
+      // (inner tabs first, so an outer tab's name ends up above its inner tab's name)
+      [].slice.call(document.querySelectorAll(".dashboard-page .tab-content > .tab-pane")).reverse().forEach(function (pane) {
+        if (!pane.id) return;
+        var tab = document.querySelector('.nav-link[href="#' + pane.id + '"], .nav-link[data-bs-target="#' + pane.id + '"]');
+        if (!tab) return;
+        var h = document.createElement("div");
+        h.className = "print-tab-name";
+        h.textContent = tab.textContent.trim();
+        // inside the tab's first chart card (the innermost one), so it stays on the sheet with the chart
+        var first = [].filter.call(pane.querySelectorAll(".card"), function (c) { return !c.querySelector(".card"); })[0];
+        (first || pane).prepend(h); added.push(h);
+      });
+      // ...and the title of each set of tabs (e.g. "Growth and Productivity") above that,
+      // moved into the first chart card so it is not left at the foot of a sheet
+      [].slice.call(document.querySelectorAll(".dashboard-page .card.tabset")).reverse().forEach(function (set) {
+        var head = set.querySelector(":scope > .card-header"), title = head && head.querySelector(".card-title");
+        var text = title ? title.textContent.trim() : "";
+        var leaf = [].filter.call(set.querySelectorAll(".card"), function (c) { return !c.querySelector(".card"); })[0];
+        if (!text || !leaf) return;
+        var h = document.createElement("div");
+        h.className = "print-group-name";
+        h.textContent = text;
+        leaf.prepend(h); added.push(h);
+        head.classList.add("pa-moved"); moved.push(head);
       });
       document.documentElement.classList.add("print-all");
       // Make sure every chart image has loaded before the print dialog opens
       var imgs = [].slice.call(document.querySelectorAll(".dashboard-page img"));
       imgs.forEach(function (i) { i.loading = "eager"; });
       Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
-        .then(function () { window.print(); });
+        .then(function () {
+          // Wide charts print at half a sheet, so two share a sheet; tall
+          // charts (ranked bars, maps) keep a whole sheet (Dec 2026)
+          imgs.forEach(function (i) {
+            if (!i.naturalWidth) return;
+            var c = i.naturalWidth / i.naturalHeight >= 1.45 ? "pa-wide" : "pa-tall";
+            i.classList.add(c); tagged.push([i, c]);
+          });
+          window.print();
+        });
     });
     window.addEventListener("afterprint", function () { if (document.documentElement.classList.contains("print-all")) undoAll(); });
   }
