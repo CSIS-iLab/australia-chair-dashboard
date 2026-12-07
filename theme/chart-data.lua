@@ -194,6 +194,11 @@ function Image(img)
   if csv_text and #csv_text <= MAX_CSV then
     img.attributes["data-csv"] = "data:text/csv;charset=utf-8," .. url_encode(csv_text)
     img.attributes["data-csv-name"] = csv_path:match("([^/]+)$")
+    -- The US$ twin's data (<name>_usd_data.csv), for the download in the US$ view
+    local usd_text = read_all(stem .. "_usd_data.csv")
+    if usd_text and #usd_text <= MAX_CSV then
+      img.attributes["data-csv-usd"] = "data:text/csv;charset=utf-8," .. url_encode(usd_text)
+    end
   end
   set_alt(img, src, period, csv_text ~= nil)
   return img

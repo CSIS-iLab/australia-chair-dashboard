@@ -974,7 +974,9 @@ lvls <- exports_long |>
 make_exports_long <- function(cur) {
 plot_dat <- exports_long |>
   mutate(country = factor(country, levels = lvls),
-         exports_bn = if (cur == "USD") aud_to_usd(exports_bn, fx_calendar_year(year)) else exports_bn)
+         # every money column, so the US$ data download has no A$ figures left in it
+         across(any_of(c("exports_bn", "exports_k", "total_exports_k")),
+                ~ if (cur == "USD") aud_to_usd(.x, fx_calendar_year(year)) else .x))
 ends     <- plot_dat |> filter(year == max(year)) |>
   left_join(exp_rank, by = "country") |>
   mutate(label = paste0("#", rank, " ", short_name(country)))
@@ -1216,7 +1218,8 @@ GOODS_NOTE <- paste0(
 # Drawn twice, in A$ and US$ (each calendar year at its average rate).
 make_imports_long <- function(cur) plot_partner_series(
   imports_long |>
-    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(year)) else value_bn),
+    mutate(across(any_of(c("value_bn", "value_k", "total_k")),
+                  ~ if (cur == "USD") aud_to_usd(.x, fx_calendar_year(year)) else .x)),
   value_bn, paste0("Imports (", cur_sym[[cur]], " billion)"),
   scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
                      limits = c(0, NA), expand = expansion(mult = c(0, 0.08))),
@@ -1492,7 +1495,8 @@ goods_notes <- goods_notes[names(goods_notes) %in% goods_top$partner]
 # Drawn twice, in A$ and US$ (at the calendar year's average rate).
 make_goods_partner <- function(cur) {
   d <- goods_partner |>
-    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(goods_yr)) else value_bn)
+    mutate(across(any_of(c("value_bn", "value_k", "total_k")),
+                  ~ if (cur == "USD") aud_to_usd(.x, fx_calendar_year(goods_yr)) else .x))
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
     # Values and shares are in the hover pop-ups (below), not printed on the bars
@@ -2266,7 +2270,8 @@ flows_long <- bind_rows(
 make_us_balance <- function(cur) {
 to_cur <- function(x, year) if (cur == "USD") aud_to_usd(x, fx_calendar_year(year)) else x
 flows <- flows_long |> mutate(value = to_cur(value, year))
-bal   <- us_balance |> mutate(across(c(surplus, surplus_ex_gold, gold_au_exports, au_exports),
+bal   <- us_balance |> mutate(across(any_of(c("surplus", "surplus_ex_gold", "gold_au_exports", "au_exports",
+                                            "gold_us_exports", "us_exports")),
                                      ~ to_cur(.x, year)))
 flows_latest <- flows |> filter(year == max(year))
 bal_latest   <- bal |> filter(year == max(year))
@@ -2393,7 +2398,7 @@ make_top10 <- function(cur) {
                               "Australian exports to the U.S. %s, imports from the U.S. %s in %d."),
                        gold_bn("Exports"), gold_bn("Imports"), top_yr)
   d <- top10 |>
-    mutate(v = us_m * k / 1000,
+    mutate(v = us_m * k / 1000, us_m = us_m * k, total_m = total_m * k,   # US$ data download in US$
            product = stringr::str_wrap(product, 36),
            key = paste(flow, product, sep = "||"),
            key = reorder(key, v))

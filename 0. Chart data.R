@@ -8,7 +8,8 @@
 # code needs to change. Patents writes its own CSVs, so it sets
 # CHART_DATA_CSV <- FALSE after sourcing this file and keeps only the hover
 # tooltips (below).
-#   * US$ twins (<name>_usd.png) get no CSV: the A$ chart's CSV covers both.
+#   * US$ twins (<name>_usd.png) get their own <name>_usd_data.csv (Dec 2026),
+#     so the download in the US$ view gives the US$ figures.
 #   * Charts made of several panels (patchwork) get one CSV with a "panel"
 #     column naming each panel.
 #   * The Trade in goods/services product charts (hundreds of them) are skipped.
@@ -53,7 +54,7 @@ chart_data <- function(plot) {
 
 write_chart_data <- function(plot, filename) {
   file <- basename(filename)
-  if (!grepl("\\.png$", file) || grepl("_usd\\.png$", file) || grepl(CHART_DATA_SKIP, file)) return(invisible(NULL))
+  if (!grepl("\\.png$", file) || grepl(CHART_DATA_SKIP, file)) return(invisible(NULL))
   d <- tryCatch(chart_data(plot), error = function(e) NULL)
   if (is.null(d) || !nrow(d)) return(invisible(NULL))
   utils::write.csv(d, sub("\\.png$", "_data.csv", filename), row.names = FALSE, na = "")
@@ -739,10 +740,10 @@ hover_value <- function(built, v, whole, axis = "y") {
     out <- tryCatch(f(round(v, digits)), error = function(e) NULL)
   }
   res <- if (is.null(out) || !length(out) || is.na(out[1]) || !nzchar(out[1])) plain(v) else as.character(out[1])
-  # Values of 1,000bn or more read as trillions, as the chart labels do (A$1,361.2bn -> A$1.36tn)
+  # Values of 1,000bn or more read as trillions, as the chart labels do (A$1,361.2bn -> A$1.4tn)
   m <- regmatches(res, regexec("^(-?)(A\\$|US\\$|\\$)([0-9,]+(\\.[0-9]+)?)bn$", res))[[1]]
   if (length(m) && as.numeric(gsub(",", "", m[4])) >= 1000)
-    res <- sprintf("%s%s%.2ftn", m[2], m[3], as.numeric(gsub(",", "", m[4])) / 1000)
+    res <- sprintf("%s%s%.1ftn", m[2], m[3], as.numeric(gsub(",", "", m[4])) / 1000)
   # A unit the axis leaves out can be added for the pop-ups with labs(hover_suffix = "/MWh")
   sfx <- built$plot$labels$hover_suffix
   if (axis == "y" && is.character(sfx)) res <- paste0(res, sfx)

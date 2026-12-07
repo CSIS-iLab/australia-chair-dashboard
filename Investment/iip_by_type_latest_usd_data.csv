@@ -1,0 +1,57 @@
+"direction","partner","group","year","value_bn","np","usd_per_aud","label","layer"
+"Australian investment abroad","Canada","Direct","2025","28.2457986","FALSE","0.6693",,
+"Australian investment abroad","Canada","Other","2025","4.4541915","TRUE","0.6693",,
+"Australian investment abroad","Canada","Portfolio","2025","64.5486306","FALSE","0.6693",,
+"Australian investment abroad","China","Direct","2025","1.6324227","FALSE","0.6693",,
+"Australian investment abroad","China","Other","2025","11.6618832","TRUE","0.6693",,
+"Australian investment abroad","China","Portfolio","2025","27.9439443","FALSE","0.6693",,
+"Australian investment abroad","Hong Kong","Direct","2025","4.5820278","FALSE","0.6693",,
+"Australian investment abroad","Hong Kong","Other","2025","26.7485745","TRUE","0.6693",,
+"Australian investment abroad","Hong Kong","Portfolio","2025","13.6229322","FALSE","0.6693",,
+"Australian investment abroad","Japan","Direct","2025","0.829932","FALSE","0.6693",,
+"Australian investment abroad","Japan","Other","2025","7.0751703","TRUE","0.6693",,
+"Australian investment abroad","Japan","Portfolio","2025","70.6740642","FALSE","0.6693",,
+"Australian investment abroad","New Zealand","Direct","2025","97.3222437","FALSE","0.6693",,
+"Australian investment abroad","New Zealand","Other","2025","24.6811068","TRUE","0.6693",,
+"Australian investment abroad","New Zealand","Portfolio","2025","26.3396322","FALSE","0.6693",,
+"Australian investment abroad","United Kingdom","Direct","2025","117.0960429","FALSE","0.6693",,
+"Australian investment abroad","United Kingdom","Other","2025","38.5135299","TRUE","0.6693",,
+"Australian investment abroad","United Kingdom","Portfolio","2025","89.9907315","FALSE","0.6693",,
+"Australian investment abroad","United States","Direct","2025","165.477732","FALSE","0.6693",,
+"Australian investment abroad","United States","Other","2025","126.0245049","TRUE","0.6693",,
+"Australian investment abroad","United States","Portfolio","2025","778.6997622","FALSE","0.6693",,
+"Foreign investment in Australia","Canada","Direct","2025","55.8898965","FALSE","0.6693",,
+"Foreign investment in Australia","Canada","Other","2025","5.7800748","FALSE","0.6693",,
+"Foreign investment in Australia","Canada","Portfolio","2025","9.9518217","FALSE","0.6693",,
+"Foreign investment in Australia","China","Direct","2025","24.1972029","FALSE","0.6693",,
+"Foreign investment in Australia","China","Other","2025","0","TRUE","0.6693",,
+"Foreign investment in Australia","China","Portfolio","2025","14.6723946","FALSE","0.6693",,
+"Foreign investment in Australia","Hong Kong","Direct","2025","15.1583064","FALSE","0.6693",,
+"Foreign investment in Australia","Hong Kong","Other","2025","48.2739318","FALSE","0.6693",,
+"Foreign investment in Australia","Hong Kong","Portfolio","2025","51.9276405","FALSE","0.6693",,
+"Foreign investment in Australia","Japan","Direct","2025","110.9311206","FALSE","0.6693",,
+"Foreign investment in Australia","Japan","Other","2025","27.9144951","FALSE","0.6693",,
+"Foreign investment in Australia","Japan","Portfolio","2025","52.8097779","FALSE","0.6693",,
+"Foreign investment in Australia","New Zealand","Direct","2025","4.1315889","FALSE","0.6693",,
+"Foreign investment in Australia","New Zealand","Other","2025","15.3530727","FALSE","0.6693",,
+"Foreign investment in Australia","New Zealand","Portfolio","2025","37.755213","FALSE","0.6693",,
+"Foreign investment in Australia","United Kingdom","Direct","2025","103.0568061","FALSE","0.6693",,
+"Foreign investment in Australia","United Kingdom","Other","2025","225.413547","FALSE","0.6693",,
+"Foreign investment in Australia","United Kingdom","Portfolio","2025","233.7744426","FALSE","0.6693",,
+"Foreign investment in Australia","United States","Direct","2025","172.7449914","FALSE","0.6693",,
+"Foreign investment in Australia","United States","Other","2025","147.5699412","FALSE","0.6693",,
+"Foreign investment in Australia","United States","Portfolio","2025","590.7455976","FALSE","0.6693",,
+"Foreign investment in Australia","China",,,"38.8695975",,,"US$39bn","GeomText"
+"Foreign investment in Australia","Hong Kong",,,"115.3598787",,,"US$115bn","GeomText"
+"Foreign investment in Australia","Canada",,,"71.621793",,,"US$72bn","GeomText"
+"Foreign investment in Australia","Japan",,,"191.6553936",,,"US$192bn","GeomText"
+"Foreign investment in Australia","New Zealand",,,"57.2398746",,,"US$57bn","GeomText"
+"Foreign investment in Australia","United Kingdom",,,"562.2447957",,,"US$562bn","GeomText"
+"Foreign investment in Australia","United States",,,"911.0605302",,,"US$911bn","GeomText"
+"Australian investment abroad","China",,,"41.2382502",,,"US$41bn","GeomText"
+"Australian investment abroad","Hong Kong",,,"44.9535345",,,"US$45bn","GeomText"
+"Australian investment abroad","Canada",,,"97.2486207",,,"US$97bn","GeomText"
+"Australian investment abroad","Japan",,,"78.5791665",,,"US$79bn","GeomText"
+"Australian investment abroad","New Zealand",,,"148.3429827",,,"US$148bn","GeomText"
+"Australian investment abroad","United Kingdom",,,"245.6003043",,,"US$246bn","GeomText"
+"Australian investment abroad","United States",,,"1070.2019991",,,"US$1.1tn","GeomText"

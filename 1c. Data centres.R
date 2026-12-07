@@ -548,7 +548,9 @@ ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
     caption  = src_cp(cur, paste0("Financial years (July to June). Actual years are complete years only. ",
                                   "Data centers are part of this industry; the ABS does not report them separately.",
                                   if (nrow(exp_divj)) sprintf(" %s: what firms expect to spend on equipment, plant and machinery (the ABS's %s estimate).",
-                                                              fy_label(exp_fy), est_name(exp_est)) else ""))
+                                                              fy_label(exp_fy), est_name(exp_est)) else "",
+                                  if (nrow(exp_divj) && cur == "USD")
+                                    sprintf(" %s is converted at the average rate so far in that year.", fy_label(exp_fy)) else ""))
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
@@ -560,16 +562,18 @@ save_both(make_p8, "08_divj_financial_year.png", save_csis)
 
 local({
   dc <- function(file) file.path("Data centres", file)
-  fx <- fx_financial_year
+  # Dollar figures come from the same A$ or US$ series as the charts (each
+  # quarter at its own rate), so the lines match the hover values
   # Full-year IMT spending, both assets
-  fy <- actual_fy_for("AUD") %>% filter(industry == IMT) %>%
+  fy_for <- function(cur) actual_fy_for(cur) %>% filter(industry == IMT) %>%
     group_by(ref_fy) %>% summarise(v = sum(actual) / 1000, n = n(), .groups = "drop") %>%
     filter(n == 2) %>% arrange(ref_fy)
-  l <- fy[nrow(fy), ]; p <- fy[nrow(fy) - 1, ]
-  mny <- function(cur, x, yr) fmt_bn(if (cur == "USD") x * fx(yr + 1L) else x, cur_sym[[cur]])
-  line8 <- function(cur) sprintf(
+  line8 <- function(cur) {
+    fy <- fy_for(cur); l <- fy[nrow(fy), ]; p <- fy[nrow(fy) - 1, ]
+    sprintf(
     "Information media and telecommunications firms, which include data centers, spent %s on new capital in %s, up from %s the year before.",
-    mny(cur, l$v, l$ref_fy), fy_label(l$ref_fy), mny(cur, p$v, p$ref_fy))
+    fmt_bn(l$v, cur_sym[[cur]]), fy_label(l$ref_fy), fmt_bn(p$v, cur_sym[[cur]]))
+  }
   takeaway(dc("08_divj_financial_year.png"), line8("AUD"), line8("USD"))
   takeaway(dc("01_divj_by_asset.png"), line8("AUD"), line8("USD"))
 
@@ -591,13 +595,17 @@ local({
     "In %s the industry spent %.1f times its first estimate on equipment; across all industries the ratio was %.1f.",
     rz$fy[1], rz$ratio[rz$industry == IMT], rz$ratio[rz$industry == "Total"]))
 
-  e <- estimates_for("AUD") %>% filter(industry == IMT, asset == EPM, est == latest_est$est) %>%
+  e_for <- function(cur) estimates_for(cur) %>% filter(industry == IMT, asset == EPM, est == latest_est$est) %>%
     arrange(ref_fy)
-  el <- e[nrow(e), ]; ep <- e[nrow(e) - 1, ]
-  line6 <- function(cur) sprintf(
+  e <- e_for("AUD"); el <- e[nrow(e), ]; ep <- e[nrow(e) - 1, ]
+  ratio6 <- el$value / ep$value   # from A$, so it reads the same in both currencies
+  line6 <- function(cur) {
+    ec <- e_for(cur); cl <- ec[ec$ref_fy == el$ref_fy, ]; cp6 <- ec[ec$ref_fy == ep$ref_fy, ]
+    sprintf(
     "At estimate %d, firms expect to spend %s on equipment in %s, %.1f times the %s they expected at the same stage a year earlier.",
-    el$est, mny(cur, el$value / 1000, el$ref_fy), fy_label(el$ref_fy),
-    el$value / ep$value, mny(cur, ep$value / 1000, ep$ref_fy))
+    el$est, fmt_bn(cl$value / 1000, cur_sym[[cur]]), fy_label(el$ref_fy),
+    ratio6, fmt_bn(cp6$value / 1000, cur_sym[[cur]]))
+  }
   takeaway(dc("06_actual_vs_expected_epm_divj.png"), line6("AUD"), line6("USD"))
   takeaway(dc("04_epm_expected_by_industry.png"), line6("AUD"), line6("USD"))
 
@@ -879,33 +887,41 @@ local({
     levels(dem$period)[2]))
   au <- gs_line[gs_line$country == "Australia", ]; au <- au[order(au$year), ]
   takeaway(dc("12_dc_share_of_grid_au_us.png"), sprintf(
-    "AEMO expects data centers' share of NEM electricity use to rise from %s%% in %s to %s%% in 2029-30 and %s%% by %s; EPRI puts the U.S. at %s-%s%% by 2030.",
-    au$value[1], au$period[1], au$value[au$period == "2029-30"], au$value[nrow(au)], au$period[nrow(au)],
+    "AEMO expects data centers' share of NEM electricity use to rise from %.0f%% in %s to %.0f%% in 2029-30 and %.0f%% by %s; EPRI puts the U.S. at %s-%s%% by 2030.",
+    as.numeric(au$value[1]), au$period[1], as.numeric(au$value[au$period == "2029-30"]), as.numeric(au$value[nrow(au)]), au$period[nrow(au)],
     gs_rng$lo[gs_rng$src == "EPRI"], gs_rng$hi[gs_rng$src == "EPRI"]))
   takeaway(dc("13_transgrid_sydney_capacity.png"), sprintf(
     "Transgrid has more than %s GW of data center inquiries in Sydney, has signed about %s GW and says up to %s GW more is possible only if data centers pay for the upgrades.",
     tg$value[1], tg$value[2], tg$value[3]))
+  # Growth rates are computed once in A$ so the line reads the same in both currencies
+  a_aud <- bld_for("AUD") |> filter(measure == "approved", !is.na(smooth)) |> arrange(date)
+  growth14 <- 100 * (a_aud$smooth[nrow(a_aud)] / a_aud$smooth[nrow(a_aud) - 12] - 1)
   line14 <- function(cur) {
     a <- bld_for(cur) |> filter(measure == "approved", !is.na(smooth)) |> arrange(date)
-    al <- a[nrow(a), ]; ap <- a[nrow(a) - 12, ]
+    al <- a[nrow(a), ]
     w <- bld_for(cur) |> filter(measure == "done", !is.na(smooth)) |> arrange(date)
     wl <- w[nrow(w), ]
     sprintf(paste("Approvals averaged %s a month in the 12 months to %s, %.0f%% more than a year earlier;",
                   "work done was %s in the year to %s."),
             fmt_bn(al$smooth / 1000, cur_sym[[cur]], 2), format(al$date, "%B %Y"),
-            100 * (al$smooth / ap$smooth - 1),
+            growth14,
             fmt_bn(wl$smooth / 1000, cur_sym[[cur]]), format(wl$date, "%B %Y"))
   }
   takeaway(dc("14_commercial_nec_building.png"), line14("AUD"), line14("USD"))
+  # Growth and country shares come from the A$ series, so they read the same in both currencies
+  it_aud  <- imp_for("AUD") |> filter(!is.na(smooth))
+  tot_aud <- it_aud |> filter(origin == "TOT") |> arrange(date)
+  il_aud  <- tot_aud[nrow(tot_aud), ]
+  growth15 <- 100 * (il_aud$smooth / tot_aud$smooth[nrow(tot_aud) - 12] - 1)
+  sh <- function(o) 100 * (it_aud |> filter(origin == o, date == il_aud$date))$smooth / il_aud$smooth
   line15 <- function(cur) {
     it <- imp_for(cur) |> filter(!is.na(smooth))
     tot <- it |> filter(origin == "TOT") |> arrange(date)
-    il <- tot[nrow(tot), ]; ip <- tot[nrow(tot) - 12, ]
-    sh <- function(o) 100 * (it |> filter(origin == o, date == il$date))$smooth / il$smooth
+    il <- tot[nrow(tot), ]
     sprintf(paste("Imports of computers and parts averaged %s a month in the 12 months to %s, %.0f%% more",
                   "than a year earlier; %.0f%% came from China, %.0f%% from Taiwan and %.0f%% from the U.S."),
             fmt_bn(il$smooth / 1000, cur_sym[[cur]], 2), format(il$date, "%B %Y"),
-            100 * (il$smooth / ip$smooth - 1), sh("CHIN"), sh("TAIW"), sh("USA"))
+            growth15, sh("CHIN"), sh("TAIW"), sh("USA"))
   }
   takeaway(dc("15_computer_imports.png"), line15("AUD"), line15("USD"))
   line16 <- function(cur) sprintf(

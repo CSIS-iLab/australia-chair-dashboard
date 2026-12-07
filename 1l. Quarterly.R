@@ -386,10 +386,8 @@ if (!nzchar(bea_key)) {
       labs(hover_accuracy = 0.1, title = "Direct investment flows",
            subtitle = paste0("Quarterly, ", sym, " billion"),
            x = NULL, y = NULL,
-           caption = paste0("Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia), directional basis.\n",
-                            "Notes: New direct investment, net of withdrawals, not seasonally adjusted, as recorded by the U.S. Negative values are net withdrawals. ",
-                            "These U.S. figures differ from the ABS investment positions shown in the other tabs, which are stocks at 31 December ",
-                            "covering all types of investment; BEA and the ABS also differ in country attribution, timing and revisions.",
+           caption = paste0("Source: U.S. BEA, International Transactions Accounts.\n",
+                            "Negative values are net withdrawals.",
                             if (cur == "AUD") fx_note_aud_from_usd else "")) +
       theme_csis()
   }
@@ -430,9 +428,8 @@ if (!nzchar(bea_key)) {
       labs(hover_accuracy = 0.1, title = "Direct investment flows",
            subtitle = paste0("Annual, ", sym, " billion"),
            x = NULL, y = NULL,
-           caption = paste0("Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia), directional basis, annual.\n",
-                            "Notes: New direct investment, net of withdrawals, as recorded by the U.S. Calendar years ", dia_from, "\u2013", max(dia$year),
-                            "; the current year is shown once complete. Negative values are net withdrawals.",
+           caption = paste0("Source: U.S. BEA, International Transactions Accounts.\n",
+                            "Negative values are net withdrawals.",
                             if (nrow(dia_gaps)) paste0(" Gaps: not published by BEA (",
                               paste(vapply(split(dia_gaps$year, droplevels(dia_gaps$series)), function(y) paste(y, collapse = " and "), ""),
                                     c(`U.S. direct investment in Australia` = "for U.S. into Australia",

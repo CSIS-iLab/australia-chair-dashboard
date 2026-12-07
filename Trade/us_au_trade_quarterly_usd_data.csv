@@ -1,0 +1,102 @@
+"quarter","au_exports","us_exports","surplus","layer","yintercept","value","series"
+"2021-12-01","3.02794635714293","6.26504328095254","3.23709692380961","GeomCol",,,
+"2022-03-01","3.19904074677402","6.77976464354801","3.580723896774","GeomCol",,,
+"2022-06-01","3.57253125245903","7.67390289836068","4.10137164590165","GeomCol",,,
+"2022-09-01","3.41462882812473","7.51013259374941","4.09550376562468","GeomCol",,,
+"2022-12-01","3.68234035483845","7.36993650322529","3.68759614838684","GeomCol",,,
+"2023-03-01","3.24260433333333","8.04937695238095","4.80677261904762","GeomCol",,,
+"2023-06-01","3.72767681311457","7.46203644590127","3.7343596327867","GeomCol",,,
+"2023-09-01","3.62692273125024","7.76860914375052","4.14168641250028","GeomCol",,,
+"2023-12-01","3.26352379838698","7.54466360483845","4.28113980645146","GeomCol",,,
+"2024-03-01","3.42398520483865","7.53105644516116","4.10707124032251","GeomCol",,,
+"2024-06-01","3.57655374999982","8.6002108145157","5.02365706451588","GeomCol",,,
+"2024-09-01","4.13735449999962","8.88911451846073","4.75176001846111","GeomCol",,,
+"2024-12-01","4.55264588571384","8.41383335238012","3.86118746666629","GeomCol",,,
+"2025-03-01","10.3803735677413","7.93394759999955","-2.4464259677418","GeomCol",,,
+"2025-06-01","4.07428978360668","8.44527603934451","4.37098625573783","GeomCol",,,
+"2025-09-01","6.705486818462","8.16032745846209","1.4548406400001","GeomCol",,,
+"2025-12-01","4.60500171428556","8.17295914285688","3.56795742857131","GeomCol",,,
+"2026-03-01","4.10822322580653","8.16011225806467","4.05188903225814","GeomCol",,,
+"2026-06-01","4.68092926229496","9.74661188524565","5.06568262295069","GeomCol",,,
+"2026-09-01","5.82247522769293","8.89470294000095","3.07222771230802","GeomCol",,,
+,,,,"GeomHline","0",,
+"2021-12-01",,,,"GeomLine",,"3.02794635714293","Australian exports to the U.S."
+"2022-03-01",,,,"GeomLine",,"3.19904074677402","Australian exports to the U.S."
+"2022-06-01",,,,"GeomLine",,"3.57253125245903","Australian exports to the U.S."
+"2022-09-01",,,,"GeomLine",,"3.41462882812473","Australian exports to the U.S."
+"2022-12-01",,,,"GeomLine",,"3.68234035483845","Australian exports to the U.S."
+"2023-03-01",,,,"GeomLine",,"3.24260433333333","Australian exports to the U.S."
+"2023-06-01",,,,"GeomLine",,"3.72767681311457","Australian exports to the U.S."
+"2023-09-01",,,,"GeomLine",,"3.62692273125024","Australian exports to the U.S."
+"2023-12-01",,,,"GeomLine",,"3.26352379838698","Australian exports to the U.S."
+"2024-03-01",,,,"GeomLine",,"3.42398520483865","Australian exports to the U.S."
+"2024-06-01",,,,"GeomLine",,"3.57655374999982","Australian exports to the U.S."
+"2024-09-01",,,,"GeomLine",,"4.13735449999962","Australian exports to the U.S."
+"2024-12-01",,,,"GeomLine",,"4.55264588571384","Australian exports to the U.S."
+"2025-03-01",,,,"GeomLine",,"10.3803735677413","Australian exports to the U.S."
+"2025-06-01",,,,"GeomLine",,"4.07428978360668","Australian exports to the U.S."
+"2025-09-01",,,,"GeomLine",,"6.705486818462","Australian exports to the U.S."
+"2025-12-01",,,,"GeomLine",,"4.60500171428556","Australian exports to the U.S."
+"2026-03-01",,,,"GeomLine",,"4.10822322580653","Australian exports to the U.S."
+"2026-06-01",,,,"GeomLine",,"4.68092926229496","Australian exports to the U.S."
+"2026-09-01",,,,"GeomLine",,"5.82247522769293","Australian exports to the U.S."
+"2021-12-01",,,,"GeomLine",,"6.26504328095254","Australian imports from the U.S."
+"2022-03-01",,,,"GeomLine",,"6.77976464354801","Australian imports from the U.S."
+"2022-06-01",,,,"GeomLine",,"7.67390289836068","Australian imports from the U.S."
+"2022-09-01",,,,"GeomLine",,"7.51013259374941","Australian imports from the U.S."
+"2022-12-01",,,,"GeomLine",,"7.36993650322529","Australian imports from the U.S."
+"2023-03-01",,,,"GeomLine",,"8.04937695238095","Australian imports from the U.S."
+"2023-06-01",,,,"GeomLine",,"7.46203644590127","Australian imports from the U.S."
+"2023-09-01",,,,"GeomLine",,"7.76860914375052","Australian imports from the U.S."
+"2023-12-01",,,,"GeomLine",,"7.54466360483845","Australian imports from the U.S."
+"2024-03-01",,,,"GeomLine",,"7.53105644516116","Australian imports from the U.S."
+"2024-06-01",,,,"GeomLine",,"8.6002108145157","Australian imports from the U.S."
+"2024-09-01",,,,"GeomLine",,"8.88911451846073","Australian imports from the U.S."
+"2024-12-01",,,,"GeomLine",,"8.41383335238012","Australian imports from the U.S."
+"2025-03-01",,,,"GeomLine",,"7.93394759999955","Australian imports from the U.S."
+"2025-06-01",,,,"GeomLine",,"8.44527603934451","Australian imports from the U.S."
+"2025-09-01",,,,"GeomLine",,"8.16032745846209","Australian imports from the U.S."
+"2025-12-01",,,,"GeomLine",,"8.17295914285688","Australian imports from the U.S."
+"2026-03-01",,,,"GeomLine",,"8.16011225806467","Australian imports from the U.S."
+"2026-06-01",,,,"GeomLine",,"9.74661188524565","Australian imports from the U.S."
+"2026-09-01",,,,"GeomLine",,"8.89470294000095","Australian imports from the U.S."
+"2021-12-01",,,,"GeomPoint",,"3.02794635714293","Australian exports to the U.S."
+"2022-03-01",,,,"GeomPoint",,"3.19904074677402","Australian exports to the U.S."
+"2022-06-01",,,,"GeomPoint",,"3.57253125245903","Australian exports to the U.S."
+"2022-09-01",,,,"GeomPoint",,"3.41462882812473","Australian exports to the U.S."
+"2022-12-01",,,,"GeomPoint",,"3.68234035483845","Australian exports to the U.S."
+"2023-03-01",,,,"GeomPoint",,"3.24260433333333","Australian exports to the U.S."
+"2023-06-01",,,,"GeomPoint",,"3.72767681311457","Australian exports to the U.S."
+"2023-09-01",,,,"GeomPoint",,"3.62692273125024","Australian exports to the U.S."
+"2023-12-01",,,,"GeomPoint",,"3.26352379838698","Australian exports to the U.S."
+"2024-03-01",,,,"GeomPoint",,"3.42398520483865","Australian exports to the U.S."
+"2024-06-01",,,,"GeomPoint",,"3.57655374999982","Australian exports to the U.S."
+"2024-09-01",,,,"GeomPoint",,"4.13735449999962","Australian exports to the U.S."
+"2024-12-01",,,,"GeomPoint",,"4.55264588571384","Australian exports to the U.S."
+"2025-03-01",,,,"GeomPoint",,"10.3803735677413","Australian exports to the U.S."
+"2025-06-01",,,,"GeomPoint",,"4.07428978360668","Australian exports to the U.S."
+"2025-09-01",,,,"GeomPoint",,"6.705486818462","Australian exports to the U.S."
+"2025-12-01",,,,"GeomPoint",,"4.60500171428556","Australian exports to the U.S."
+"2026-03-01",,,,"GeomPoint",,"4.10822322580653","Australian exports to the U.S."
+"2026-06-01",,,,"GeomPoint",,"4.68092926229496","Australian exports to the U.S."
+"2026-09-01",,,,"GeomPoint",,"5.82247522769293","Australian exports to the U.S."
+"2021-12-01",,,,"GeomPoint",,"6.26504328095254","Australian imports from the U.S."
+"2022-03-01",,,,"GeomPoint",,"6.77976464354801","Australian imports from the U.S."
+"2022-06-01",,,,"GeomPoint",,"7.67390289836068","Australian imports from the U.S."
+"2022-09-01",,,,"GeomPoint",,"7.51013259374941","Australian imports from the U.S."
+"2022-12-01",,,,"GeomPoint",,"7.36993650322529","Australian imports from the U.S."
+"2023-03-01",,,,"GeomPoint",,"8.04937695238095","Australian imports from the U.S."
+"2023-06-01",,,,"GeomPoint",,"7.46203644590127","Australian imports from the U.S."
+"2023-09-01",,,,"GeomPoint",,"7.76860914375052","Australian imports from the U.S."
+"2023-12-01",,,,"GeomPoint",,"7.54466360483845","Australian imports from the U.S."
+"2024-03-01",,,,"GeomPoint",,"7.53105644516116","Australian imports from the U.S."
+"2024-06-01",,,,"GeomPoint",,"8.6002108145157","Australian imports from the U.S."
+"2024-09-01",,,,"GeomPoint",,"8.88911451846073","Australian imports from the U.S."
+"2024-12-01",,,,"GeomPoint",,"8.41383335238012","Australian imports from the U.S."
+"2025-03-01",,,,"GeomPoint",,"7.93394759999955","Australian imports from the U.S."
+"2025-06-01",,,,"GeomPoint",,"8.44527603934451","Australian imports from the U.S."
+"2025-09-01",,,,"GeomPoint",,"8.16032745846209","Australian imports from the U.S."
+"2025-12-01",,,,"GeomPoint",,"8.17295914285688","Australian imports from the U.S."
+"2026-03-01",,,,"GeomPoint",,"8.16011225806467","Australian imports from the U.S."
+"2026-06-01",,,,"GeomPoint",,"9.74661188524565","Australian imports from the U.S."
+"2026-09-01",,,,"GeomPoint",,"8.89470294000095","Australian imports from the U.S."

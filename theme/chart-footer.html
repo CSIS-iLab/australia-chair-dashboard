@@ -21,19 +21,31 @@
     bar.className = "chart-quote";
     var parts = [];
     if (img.dataset.period) parts.push('<span>Data to ' + img.dataset.period + '</span>');
-    if (img.dataset.csv) parts.push('<button type="button" data-act="csv">Download data (CSV' +
-                                    (img.dataset.usd ? ", A$" : "") + ')</button>');
+    if (img.dataset.csv) parts.push('<button type="button" data-act="csv">Download data (CSV)</button>');
     parts.push('<button type="button" data-act="png">Download chart</button>');
     bar.innerHTML = parts.join('<span class="sep" aria-hidden="true">&middot;</span>');
+
+    // The CSV follows the chart on show: the US$ data in the US$ view where the
+    // chart has them (Dec 2026), otherwise the A$ data, and the button says which
+    var usdShown = function () { return !!img.dataset.usd && img.getAttribute("src") === img.dataset.usd; };
+    var csvLabel = function () {
+      var b = bar.querySelector('[data-act="csv"]');
+      if (b && img.dataset.usd) b.textContent = "Download data (CSV, " + (usdShown() && img.dataset.csvUsd ? "US$" : "A$") + ")";
+    };
+    new MutationObserver(csvLabel).observe(img, { attributes: true, attributeFilter: ["src", "data-csv-usd"] });
 
     bar.addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
       var act = b.getAttribute("data-act");
-      if (act === "csv") download(img.dataset.csv, file + ".csv");
+      if (act === "csv") {
+        if (usdShown() && img.dataset.csvUsd) download(img.dataset.csvUsd, file + "_usd.csv");
+        else download(img.dataset.csv, file + ".csv");
+      }
       if (act === "png") download(img.src, file + (img.src === img.dataset.usd ? "_usd" : "") + ".png");
     });
     card.appendChild(bar);
+    csvLabel();
   });
 })();
 </script>

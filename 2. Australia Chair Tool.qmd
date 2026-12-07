@@ -191,11 +191,11 @@ tile <- function(page, title, text, img) {
 
 tiles <- c(
   tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
-  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
+  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, direct investment flows, and how fast Australian investment in the U.S. has grown against the largest investors.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
   tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
-  tile("economic-indicators", "Economic Indicators", "Size, growth and productivity of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
+  tile("economic-indicators", "Economic Indicators", "Size, growth, productivity and government debt of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
   tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/03_primary_vs_electricity.png"),
   tile("research-and-ai", "Research and AI", "Research strengths in critical technologies, collaboration with the U.S. and China, AI models and R&amp;D.", "Tech/D_collaboration_partners.png"),
   tile("human-capital", "Human Capital", "Skilled and student flows between the two countries.", "Migration/e3_visas_australians.png"),
@@ -324,7 +324,7 @@ if (!is.null(yv) && nrow(yv)) {
 :::
 
 
-# Trade Overview {orientation="columns"}
+# Trade {#trade-overview orientation="columns"}
 
 <!-- Dec 2026: Trade in Goods and Trade in Services are part of this page. The
      left-hand menu (theme/navigation.html, 1e) lists the four cards in order:
@@ -659,7 +659,7 @@ if (length(svc_files) == 0) {
 research_card("trade-overview")
 ```
 
-# Investment {orientation="columns"}
+# Foreign Investment {#investment orientation="columns"}
 
 ## Column {.tabset .leftnav-split title="Foreign Investment"}
 
@@ -671,12 +671,27 @@ research_card("trade-overview")
 :::
 
 ::: {.card .view-toggle .view-Over_Time}
-![](<Investment/iip_us_over_time.png>){title="Two-Way Investment between Australia and the U.S."}
+![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S."}
 :::
 
 ### Positions: By Type of Investment
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
+
+### Positions: Growth Against Largest Investors
+
+<!-- Total / Direct / Portfolio switch, top right of the chart (theme/navigation.html, 1d) -->
+::: {.card .view-toggle .view-Total}
+![](<Investment/us_investment_growth_total.png>){title="Growth of Investment in the U.S., Australia and the Five Largest Investors"}
+:::
+
+::: {.card .view-toggle .view-Direct}
+![](<Investment/us_investment_growth_direct.png>){title="Growth of Direct Investment in the U.S., Australia and the Five Largest Investors"}
+:::
+
+::: {.card .view-toggle .view-Portfolio}
+![](<Investment/us_investment_growth_portfolio.png>){title="Growth of Portfolio Investment in the U.S., Australia and the Five Largest Investors"}
+:::
 
 ### Flows: Direct Investment Flows
 
@@ -1300,7 +1315,8 @@ cat(paste0(
   '<li><a href="https://www.csis.org/people/kathryn-paik" target="_blank" rel="noopener">Kathryn Paik</a>, Deputy Director and Senior Fellow, Australia Chair (<a href="mailto:KPaik@csis.org">KPaik@csis.org</a>)</li></ul>',
 
   '<h3>Years</h3><ul>',
-  '<li>Australia&#39;s <strong>financial year</strong> runs July to June; the U.S. federal <strong>fiscal year</strong> runs October to September. Both are labeled by the year they end, so 2024-25 is shown as 2025.</li>',
+  '<li>Australia&#39;s <strong>financial year</strong> runs July to June and is shown with both years, so 2024-25 is the year to 30 June 2025. ',
+  'The U.S. federal <strong>fiscal year</strong> runs October to September and is labeled by the year it ends, so FY2025 is the year to 30 September 2025.</li>',
   '<li>U.S. data are calendar years unless labeled fiscal year; Australian data are calendar years unless labeled financial year. Each chart states which it uses.</li>',
   '<li>The <strong>"Data to"</strong> line under each chart gives the latest period it covers.</li></ul>',
 
@@ -1312,6 +1328,9 @@ cat(paste0(
   '<li>Rates are refreshed from the RBA each time the dashboard is updated (currently quarterly). A finished period&#39;s average ',
   'rate is fixed, so updates do not change the U.S. dollar figures for 2024-25 or any earlier period; only figures for a period still ',
   'in progress, or forward-looking figures such as expected capital expenditure, can shift.</li>',
+  '<li>Figures at purchasing power parity (PPP), such as GDP per person and GDP per hour worked, are in international dollars ',
+  'and are the same in both views: PPPs already adjust for price differences, so no exchange rate applies.</li>',
+  '<li>The <strong>Download data</strong> button gives the figures in the currency on show.</li>',
   '<li>Money is shown in billions (bn) or trillions (tn) of dollars.</li></ul>',
 
   '<h3>Reading the Charts</h3><ul>',
@@ -1320,9 +1339,11 @@ cat(paste0(
   '<h3>Sources</h3>',
   '<p>Australian Bureau of Statistics; Department of Foreign Affairs and Trade; Department of Climate Change, Energy, the ',
   'Environment and Water (Australian Energy Statistics); Department of Home Affairs; Geoscience Australia; IP Australia; ',
-  'Australian Energy Market Operator; Reserve Bank of Australia; U.S. Bureau of Economic Analysis; U.S. Bureau of Labor ',
-  'Statistics; U.S. Census Bureau; U.S. Energy Information Administration; U.S. Geological Survey; U.S. Department of State; ',
-  'U.S. Department of Labor; CAISO; ERCOT; OECD; World Bank; IRENA; OpenAlex; Epoch AI; CIA World Factbook; Natural Earth. ',
+  'Australian Energy Market Operator; Transgrid; Reserve Bank of Australia; U.S. Bureau of Economic Analysis; U.S. Bureau of Labor ',
+  'Statistics (also via the Federal Reserve Bank of St. Louis, FRED); U.S. Census Bureau; U.S. Energy Information Administration; ',
+  'U.S. Geological Survey; U.S. Department of State; U.S. Department of Labor; U.S. Department of the Treasury (TIC); Lawrence Berkeley National Laboratory; ',
+  'Electric Power Research Institute (EPRI); CAISO; ERCOT; International Monetary Fund; OECD; World Bank; UN Comtrade; IRENA; ',
+  'OpenAlex; Epoch AI; PeeringDB; CIA World Factbook; Natural Earth; and company announcements (Amazon Web Services, Blackstone, Microsoft). ',
   'Each chart names its own sources in its footnote.</p>',
 
   '<h3>How to Cite</h3>',

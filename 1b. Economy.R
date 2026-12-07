@@ -889,7 +889,7 @@ make_states <- function(cur) {
   au_rank <- sum(d$value > d$value[d$is_au]) + 1
   ggplot(d, aes(value, name, fill = is_au)) +
   geom_col(width = 0.72) +                     # other values are in the hover pop-ups (below)
-  geom_text(data = lab, aes(label = paste0(sym, sprintf("%.2f", value), "tn")), hjust = -0.12,
+  geom_text(data = lab, aes(label = paste0(sym, sprintf("%.1f", value), "tn")), hjust = -0.12,
             size = 4.2, family = "source_sans", colour = csis_colours[["grey"]]) +
   scale_fill_manual(values = c(`TRUE`  = csis_colours[["navy"]],
                                `FALSE` = csis_colours[["red"]]), guide = "none") +   # US states red, Australia navy
@@ -914,7 +914,7 @@ for (cur in c("AUD", "USD")) {
   f <- if (cur == "USD") usd_file("au_vs_us_states.png") else "au_vs_us_states.png"
   write_hover(make_states(cur), f, width = 8, height = 6, dpi = DPI,
               spots = hbar_spots(function(cat, series, v)
-                sprintf("<b>%s</b><br>GDP %d: %s%.2ftn", tools::toTitleCase(tolower(cat)), states_yr, cur_sym[[cur]], v)))
+                sprintf("<b>%s</b><br>GDP %d: %s%.1ftn", tools::toTitleCase(tolower(cat)), states_yr, cur_sym[[cur]], v)))
 }
 
 # Australia's GDP rank among the 38 OECD members (World Bank, current US$)
@@ -983,14 +983,14 @@ make_oecd_rank <- function(cur) {
   ggplot(d, aes(v, country_label, fill = who)) +
   geom_col(width = 0.72) +
   geom_text(data = filter(d, who != "other"),
-            aes(label = paste0(sym, number(v, accuracy = 0.01), "tn")),
+            aes(label = paste0(sym, number(v, accuracy = 0.1), "tn")),
             hjust = -0.15, size = 3.1, family = "source_sans",
             colour = csis_colours[["grey"]]) +
   scale_fill_manual(values = c(au = csis_colours[["navy"]], us = csis_colours[["red"]],
                                other = csis_colours[["ltgrey"]]), guide = "none") +
   scale_x_continuous(labels = label_dollar(prefix = sym, suffix = "tn", accuracy = 1),
                      expand = expansion(mult = c(0, 0.32))) +                # room for the U.S. value label
-  labs(title = "Largest OECD economies by nominal GDP",
+  labs(hover_accuracy = 0.1, title = "Largest OECD economies by nominal GDP",
        subtitle = paste0("Nominal GDP, current ", sym, ", ", oecd_yr,
                          ". Ranking is among all 38 OECD members."),
        x = NULL, y = NULL,
@@ -1096,7 +1096,7 @@ for (y in sort(unique(state_gdp$year))) {
     f <- if (cur == "USD") usd_file(file) else file
     write_hover(mk(cur), f, width = 8, height = 6, dpi = DPI,
                 spots = hbar_spots(function(cat, series, v)
-                  sprintf("<b>%s</b><br>GDP %d: %s%.2ftn", tools::toTitleCase(tolower(cat)), y, cur_sym[[cur]], v)))
+                  sprintf("<b>%s</b><br>GDP %d: %s%.1ftn", tools::toTitleCase(tolower(cat)), y, cur_sym[[cur]], v)))
   }
   year_rows[[length(year_rows) + 1]] <- data.frame(chart = "au_vs_us_states", year = y)
 }
@@ -1241,8 +1241,8 @@ local({
   line_states <- function(cur) {
     k <- if (cur == "AUD") 1 / fx_calendar_year(states_yr) else 1
     sprintf("Australia's economy (%s) is about the size of %s's (%s); it would rank %s among U.S. states.",
-            sprintf("%s%.2ftn", cur_sym[[cur]], au_val * k), near$name,
-            sprintf("%s%.2ftn", cur_sym[[cur]], near$value * k), ordinal(au_r))
+            sprintf("%s%.1ftn", cur_sym[[cur]], au_val * k), near$name,
+            sprintf("%s%.1ftn", cur_sym[[cur]], near$value * k), ordinal_word(au_r))
   }
   takeaway(ec("au_vs_us_states.png"), line_states("AUD"), line_states("USD"))
 

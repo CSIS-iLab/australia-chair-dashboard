@@ -259,7 +259,7 @@ write.csv(iip, file.path(OUT_DIR, "iip_levels_latest.csv"), row.names = FALSE)
 # Paired bars from zero for each partner, ordered by Australian investment
 # abroad (largest at the top). Within each pair, investment abroad sits on top.
 
-csis_navy <- "#00205B"; csis_teal <- "#0098A8"; csis_grey <- "#565A5C"
+csis_navy <- "#00205B"; csis_teal <- "#0098A8"; csis_grey <- "#565A5C"; csis_red <- "#D2232A"
 
 font_family <- tryCatch({
   sysfonts::font_add_google("Source Sans 3", "source_sans")
@@ -283,9 +283,9 @@ plot_dat <- iip |>
     # second level is drawn on top within each pair
     direction = factor(direction, levels = c("Foreign investment in Australia",
                                              "Australian investment abroad")),
-    # bar labels: billions, or trillions (two decimals) from 1,000bn
+    # bar labels: billions, or trillions (one decimal) from 1,000bn
     label     = ifelse(value_bn >= 1000,
-                       sprintf("%s%.2ftn", cur_sym[[cur]], value_bn / 1000),
+                       sprintf("%s%.1ftn", cur_sym[[cur]], value_bn / 1000),
                        sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(value_bn), big.mark = ","))))
   )
 
@@ -296,10 +296,10 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
   # value at the end of each bar (also in the hover pop-ups)
   geom_text(aes(label = label), position = position_dodge(width = 0.8), hjust = -0.12,
             size = 3.1, colour = csis_grey, family = font_family, na.rm = TRUE) +
-  # Australian investment in navy, foreign investment in Australia in teal
-  # (the dashboard's colour rule: Australia navy, others teal)
+  # Australian investment in navy, foreign investment in Australia in red
+  # (Foreign Investment page rule: Australia as investor navy, U.S. or foreign investor red)
   scale_fill_manual(values = c("Australian investment abroad"    = csis_navy,
-                               "Foreign investment in Australia" = csis_teal),
+                               "Foreign investment in Australia" = csis_red),
                     breaks = c("Australian investment abroad",
                                "Foreign investment in Australia")) +
   scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
@@ -308,8 +308,7 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
   labs(
     title    = sprintf("Two-way investment between Australia and selected major partners, %d", YEAR),
     subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
-    caption  = paste("Source: ABS, International Investment Position, Australia:",
-                     "Supplementary Statistics, Tables 2 and 5.",
+    caption  = paste("Source: ABS, International Investment Position, Australia.",
                      if (cur == "USD") "
 Converted to US$ at the RBA exchange rate on 31 December." else ""),
     x = NULL, y = NULL, fill = NULL
@@ -372,7 +371,7 @@ make_iip_us_ts <- function(cur) {
     geom_text(data = last, aes(label = label), hjust = -0.15, size = 3.3,
               family = font_family, show.legend = FALSE) +
     scale_colour_manual(values = c("Australian investment in the U.S." = csis_navy,
-                                   "U.S. investment in Australia"      = csis_teal)) +
+                                   "U.S. investment in Australia"      = csis_red)) +
     scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
     scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = c(0.02, 0.14))) +
@@ -399,10 +398,202 @@ make_iip_us_ts <- function(cur) {
       plot.margin        = margin(10, 25, 10, 10)
     )
 }
-bar_label_ts <- function(v, cur) ifelse(v >= 1000, sprintf("%s%.2ftn", cur_sym[[cur]], v / 1000),
+bar_label_ts <- function(v, cur) ifelse(v >= 1000, sprintf("%s%.1ftn", cur_sym[[cur]], v / 1000),
                                         sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(v), big.mark = ","))))
 save_both(make_iip_us_ts, file.path(OUT_DIR, "iip_us_over_time.png"),
           function(p, f) ggsave(f, p, width = 9, height = 5.5, dpi = 200, bg = "white"))
+
+# ------------------------------------------------------------------------------
+# 3c. Investment in the U.S. by investing country (Dec 2026), U.S. data
+# ------------------------------------------------------------------------------
+# Investment held in the U.S. = direct + portfolio, by investing country:
+#   Direct:    U.S. BEA, foreign direct investment position in the U.S. on a
+#              historical-cost basis, by country of the foreign parent, at 31
+#              December (BEA API, MNE dataset, series 22). Needs the BEA key
+#              (Investment/raw/bea_api_key.txt, as in '1l. Quarterly.R').
+#   Portfolio: U.S. Treasury / Federal Reserve Board, TIC annual survey of
+#              foreign holdings of U.S. securities (equity and debt), at 30
+#              June (shlhistdat.html, every survey year on one page).
+# Two charts on the Foreign Investment page, group "Investment in the U.S.":
+#   us_investment_growth_{total,direct,portfolio}.png  growth since 2015
+#     (2015 = 100), Australia against the five largest investors, in US$ (one
+#     version; an index does not change with the A$/US$ toggle)
+#   au_investment_in_us_by_type.png (+ _usd)  Australia's direct and
+#     portfolio investment in the U.S., stacked
+# Financial centers are left out of the comparison: holdings there mostly
+# belong to investors elsewhere. Without a BEA key, or if either download
+# fails, the section is skipped and the dashboard keeps the last charts made.
+GROWTH_BASE <- 2015
+FIN_CENTERS <- c("Cayman Islands", "Luxembourg", "Ireland", "Switzerland", "Belgium", "Bermuda",
+                 "British Virgin Islands", "Bahamas", "Guernsey", "Jersey", "Netherlands",
+                 "Hong Kong", "Singapore")
+
+us_in_ok <- tryCatch({
+  key <- Sys.getenv("BEA_API_KEY")
+  kf  <- file.path(RAW_DIR, "bea_api_key.txt")
+  if (!nzchar(key) && file.exists(kf)) key <- trimws(readLines(kf, warn = FALSE)[1])
+  if (!nzchar(key)) stop("no BEA API key")
+
+  # Direct investment position by country (US$ million)
+  bea_file <- file.path(RAW_DIR, "bea_fdius_position_by_country.json")
+  if (FORCE_REFRESH || !file.exists(bea_file) ||
+      difftime(Sys.time(), file.mtime(bea_file), units = "days") > MAX_AGE_DAYS)
+    utils::download.file(paste0("https://apps.bea.gov/api/data?UserID=", key,
+                                "&method=GetData&DataSetName=MNE&DirectionOfInvestment=Inward",
+                                "&Classification=Country&SeriesID=22&Country=all&Year=all&ResultFormat=JSON"),
+                         bea_file, quiet = TRUE)
+  bea_dir <- jsonlite::fromJSON(bea_file)$BEAAPI$Results$Data |>
+    transmute(country = Row, year = as.integer(Year),
+              direct = suppressWarnings(as.numeric(DataValueUnformatted)) / 1000) |>   # US$ billion
+    filter(!is.na(direct)) |>
+    distinct(country, year, .keep_all = TRUE)
+
+  # Portfolio holdings by country (US$ million), every June survey
+  tic_file <- file.path(RAW_DIR, "tic_shlhistdat.html")
+  if (FORCE_REFRESH || !file.exists(tic_file) ||
+      difftime(Sys.time(), file.mtime(tic_file), units = "days") > MAX_AGE_DAYS)
+    utils::download.file("https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shlhistdat.html",
+                         tic_file, quiet = TRUE, headers = c(`User-Agent` = "Mozilla/5.0"))
+  rows <- xml2::xml_find_all(xml2::read_html(tic_file), "//tr")
+  cells <- lapply(rows, function(r) trimws(xml2::xml_text(xml2::xml_find_all(r, "./td|./th"))))
+  hdr <- which(vapply(cells, function(x) sum(grepl("^Jun-[0-9]{2}$", x)) > 20, TRUE))[1]
+  dates <- cells[[hdr]]
+  col_first <- which(grepl("^Jun-[0-9]{2}$", dates) & !duplicated(dates))   # first column of each June survey
+  tic_num <- function(x) { x <- gsub(",", "", x); x[x == "*"] <- "0"; suppressWarnings(as.numeric(x)) }
+  tic_port <- bind_rows(lapply(cells[(hdr + 3):length(cells)], function(x) {
+    if (length(x) < max(col_first) || !nzchar(x[2])) return(NULL)
+    data.frame(country = x[2], year = 2000L + as.integer(sub("Jun-", "", dates[col_first])),
+               portfolio = tic_num(x[col_first]) / 1000)
+  })) |>
+    mutate(country = gsub("[^A-Za-z ,.&()'-]", "", country),               # stray non-breaking spaces
+           country = trimws(sub("\\s*\\(.*\\)$", "", trimws(country))),
+           country = recode(country, "China, mainland" = "China", "Korea, South" = "South Korea",
+                            "Total" = "All Countries Total")) |>
+    filter(!is.na(portfolio)) |>
+    distinct(country, year, .keep_all = TRUE)
+
+  us_in <- inner_join(bea_dir, tic_port, by = c("country", "year")) |>
+    mutate(total = direct + portfolio, financial_center = country %in% FIN_CENTERS)
+  US_IN_LAST <- max(us_in$year[us_in$country == "Australia"])
+  stopifnot("Australia missing from the BEA or Treasury data" = US_IN_LAST >= GROWTH_BASE + 5)
+  write.csv(us_in |> filter(country != "All Countries Total") |> arrange(country, year),
+            file.path(OUT_DIR, "us_investment_by_country.csv"), row.names = FALSE)
+  TRUE
+}, error = function(e) { message("Investment in the U.S. charts skipped: ", conditionMessage(e)); FALSE })
+
+if (us_in_ok) {
+  # The five largest investors in the latest year, financial centers excluded,
+  # with data in every year from the base year
+  have_all <- us_in |> filter(year >= GROWTH_BASE, year <= US_IN_LAST) |> count(country) |>
+    filter(n == US_IN_LAST - GROWTH_BASE + 1) |> pull(country)
+  top5 <- us_in |> filter(year == US_IN_LAST, !financial_center, country != "All Countries Total",
+                          country != "Australia", country %in% have_all) |>
+    slice_max(total, n = 5) |> pull(country)
+  grow <- us_in |> filter(country %in% c(top5, "Australia"), year >= GROWTH_BASE, year <= US_IN_LAST) |>
+    tidyr::pivot_longer(c(total, direct, portfolio), names_to = "measure", values_to = "value") |>
+    group_by(country, measure) |>
+    mutate(idx = 100 * value / value[year == GROWTH_BASE]) |> ungroup() |>
+    mutate(is_au = country == "Australia",
+           label_name = recode(country, "United Kingdom" = "U.K."))
+  MEASURE_TXT <- c(total = "Direct plus portfolio investment", direct = "Direct investment",
+                   portfolio = "Portfolio investment")
+  # Footnotes are kept short; the caveats on U.S. data are in the page's Definitions
+  US_IN_SRC <- "Sources: U.S. BEA (direct investment); U.S. Treasury, TIC survey (portfolio holdings)."
+  make_growth <- function(m) {
+    x <- grow |> filter(measure == m)
+    ends <- x |> filter(year == US_IN_LAST)
+    ggplot(x, aes(year, idx, group = country)) +
+      geom_hline(yintercept = 100, colour = csis_grey, linewidth = 0.4) +
+      geom_line(data = filter(x, !is_au), colour = "#A7A9AC", linewidth = 0.8) +
+      geom_line(data = filter(x, is_au), colour = csis_navy, linewidth = 1.5) +
+      ggrepel::geom_text_repel(data = ends, aes(label = paste0(label_name, " ", round(idx))),
+                               colour = ifelse(ends$is_au, csis_navy, csis_grey),
+                               fontface = ifelse(ends$is_au, "bold", "plain"),
+                               family = font_family, size = 3.5, hjust = 0, nudge_x = 0.4, direction = "y",
+                               xlim = c(US_IN_LAST + 0.3, NA), segment.colour = NA, min.segment.length = Inf) +
+      scale_x_continuous(breaks = seq(GROWTH_BASE, US_IN_LAST, 2), expand = expansion(mult = c(0.01, 0.18))) +
+      labs(title = "Growth of investment in the U.S., Australia and the five largest investors",
+           subtitle = sprintf("%s, index (%d = 100)", MEASURE_TXT[[m]], GROWTH_BASE),
+           caption = paste0(US_IN_SRC,
+                            "\nLargest investors in ", US_IN_LAST, ", excluding financial centers such as the Cayman Islands. ",
+                            "U.S. data may understate Australia (see Definitions)."),
+           x = NULL, y = NULL) +
+      theme_minimal(base_size = 12, base_family = font_family) +
+      theme(plot.title = element_text(face = "bold", colour = csis_navy, size = rel(1.2)),
+            plot.subtitle = element_text(colour = csis_grey, margin = margin(b = 8)),
+            plot.caption = element_text(colour = csis_grey, hjust = 0, size = rel(0.75)),
+            plot.title.position = "plot", plot.caption.position = "plot",
+            panel.grid.minor = element_blank(), axis.text = element_text(colour = csis_grey),
+            plot.margin = margin(10, 15, 10, 10))
+  }
+  for (m in names(MEASURE_TXT))
+    ggsave(file.path(OUT_DIR, paste0("us_investment_growth_", m, ".png")), make_growth(m),
+           width = 9, height = 5.8, dpi = 200, bg = "white")
+
+  # Australia: direct and portfolio, stacked. A$ at the RBA rate on the date of
+  # each measure (31 December for direct, 30 June for portfolio)
+  au_us <- us_in |> filter(country == "Australia", year >= 2002) |>
+    mutate(fx_dir = fx_on(as.Date(paste0(year, "-12-31"))), fx_port = fx_on(as.Date(paste0(year, "-06-30"))))
+  make_au_us <- function(cur) {
+    x <- bind_rows(
+      au_us |> transmute(year, type = "Direct", value_bn = if (cur == "AUD") direct / fx_dir else direct),
+      au_us |> transmute(year, type = "Portfolio", value_bn = if (cur == "AUD") portfolio / fx_port else portfolio)) |>
+      mutate(type = factor(type, levels = c("Portfolio", "Direct")))
+    tot <- x |> group_by(year) |> summarise(value_bn = sum(value_bn), .groups = "drop")
+    ggplot(x, aes(year, value_bn, fill = type)) +
+      geom_col(width = 0.75) +
+      geom_text(data = filter(tot, year == max(year)), aes(year, value_bn, label = bar_label_ts(value_bn, cur)),
+                inherit.aes = FALSE, vjust = -0.5, size = 3.4, family = font_family, colour = "#2E2E2E", fontface = "bold") +
+      # Two shades of blue: all of it is Australian investment (navy = Australia on this page)
+      scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC"),
+                        breaks = c("Direct", "Portfolio"), labels = c("Direct", "Portfolio (shares and bonds)")) +
+      scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
+                         expand = expansion(mult = c(0, 0.08))) +
+      scale_x_continuous(breaks = seq(2002, US_IN_LAST, 3)) +
+      labs(title = "Australian investment in the U.S.",
+           subtitle = sprintf("%s billion, %d–%d", cur_sym[[cur]], min(x$year), US_IN_LAST),
+           caption = paste0(US_IN_SRC,
+                            if (cur == "AUD") "\nConverted to A$ at the RBA exchange rate on 31 December (direct) and 30 June (portfolio)." else ""),
+           x = NULL, y = NULL, fill = NULL) +
+      theme_minimal(base_size = 12, base_family = font_family) +
+      theme(plot.title = element_text(face = "bold", colour = csis_navy, size = rel(1.2)),
+            plot.subtitle = element_text(colour = csis_grey, margin = margin(b = 8)),
+            plot.caption = element_text(colour = csis_grey, hjust = 0, size = rel(0.75)),
+            plot.title.position = "plot", plot.caption.position = "plot",
+            legend.position = "top", legend.justification = "left",
+            panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+            axis.text = element_text(colour = csis_grey), plot.margin = margin(10, 15, 10, 10))
+  }
+  save_both(make_au_us, file.path(OUT_DIR, "au_investment_in_us_by_type.png"),
+            function(p, f) ggsave(f, p, width = 9, height = 5.5, dpi = 200, bg = "white"))
+
+  # Lines under the charts. "Faster than each of the five largest" only when it is true
+  local({
+    g <- grow |> filter(year == US_IN_LAST) |> mutate(pct = idx - 100)
+    for (m in names(MEASURE_TXT)) {
+      gm <- g |> filter(measure == m)
+      au <- gm$pct[gm$is_au]; others <- gm |> filter(!is_au) |> arrange(desc(pct))
+      what <- c(total = "Australian investment in the U.S.", direct = "Australian direct investment in the U.S.",
+                portfolio = "Australian portfolio investment in the U.S.")[[m]]
+      txt <- if (all(au > others$pct))
+        sprintf("%s grew %.0f%% from %d to %d, faster than each of the five largest investors (%s).",
+                what, au, GROWTH_BASE, US_IN_LAST,
+                paste(sprintf("%s %.0f%%", others$label_name, others$pct), collapse = ", "))
+      else
+        sprintf("%s grew %.0f%% from %d to %d; among the five largest investors, growth ranged from %.0f%% (%s) to %.0f%% (%s).",
+                what, au, GROWTH_BASE, US_IN_LAST, min(others$pct), others$label_name[nrow(others)],
+                max(others$pct), others$label_name[1])
+      takeaway(paste0("Investment/us_investment_growth_", m, ".png"), txt)
+    }
+    l <- au_us |> filter(year == max(year))
+    line_c <- function(cur) {
+      d <- if (cur == "AUD") c(l$direct / l$fx_dir, l$portfolio / l$fx_port) else c(l$direct, l$portfolio)
+      sprintf("Australian investment in the U.S. reached %s in %d: %s in portfolio holdings and %s in direct investment.",
+              fmt_bn(sum(d), cur_sym[[cur]]), l$year, fmt_bn(d[2], cur_sym[[cur]]), fmt_bn(d[1], cur_sym[[cur]]))
+    }
+    takeaway("Investment/au_investment_in_us_by_type.png", line_c("AUD"), line_c("USD"))
+  })
+}
 
 # ------------------------------------------------------------------------------
 # 4. By type of investment: direct, portfolio and other
@@ -449,9 +640,9 @@ by_type <- by_type |>
 stopifnot("Types of investment not found in Tables 2 and 5" = nrow(by_type) > 0)
 write.csv(by_type, file.path(OUT_DIR, "iip_by_type_latest.csv"), row.names = FALSE)
 
-# Total labels at the end of the bars: billions, or trillions (two decimals) from 1,000bn
+# Total labels at the end of the bars: billions, or trillions (one decimal) from 1,000bn
 bar_label <- function(v, cur) ifelse(v >= 1000,
-                                     sprintf("%s%.2ftn", cur_sym[[cur]], v / 1000),
+                                     sprintf("%s%.1ftn", cur_sym[[cur]], v / 1000),
                                      sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(v), big.mark = ","))))
 
 make_iip_type <- function(cur) {
@@ -469,7 +660,7 @@ make_iip_type <- function(cur) {
     geom_text(data = tot, aes(value_bn, partner, label = label), inherit.aes = FALSE, hjust = -0.12,
               size = 3.1, colour = csis_grey, family = font_family) +
     facet_wrap(~direction, ncol = 2) +
-    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = csis_teal, Other = "#B1B3B3"),
+    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC", Other = "#B1B3B3"),
                       breaks = c("Direct", "Portfolio", "Other")) +
     scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        breaks = scales::breaks_pretty(n = 3),
@@ -477,10 +668,8 @@ make_iip_type <- function(cur) {
     labs(
       title    = sprintf("Two-way investment by type, %d", YEAR),
       subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
-      caption  = paste0("Source: ABS, International Investment Position, Australia: Supplementary Statistics, Tables 2 and 5.",
-                        "\nDirect = a lasting interest (10% or more of voting power). Portfolio = shares and bonds.",
-                        " Other = loans, deposits, trade credit, derivatives and reserves.",
-                        if (any(by_type$np)) "\nSome partner-type values are not published by the ABS and are left out, so totals here can be lower than on the By Partner chart. Published components only." else "\nPublished components only.",
+      caption  = paste0("Source: ABS, International Investment Position, Australia.",
+                        if (any(by_type$np)) "\nValues the ABS does not publish are left out." else "",
                         if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
       x = NULL, y = NULL, fill = NULL
     ) +
