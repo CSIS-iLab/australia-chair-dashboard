@@ -660,7 +660,7 @@ make_iip_type <- function(cur) {
     geom_text(data = tot, aes(value_bn, partner, label = label), inherit.aes = FALSE, hjust = -0.12,
               size = 3.1, colour = csis_grey, family = font_family) +
     facet_wrap(~direction, ncol = 2) +
-    scale_fill_manual(values = c(Direct = "#8A6D00", Portfolio = "#F2A900", Other = "#B1B3B3"),
+    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC", Other = "#B1B3B3"),
                       breaks = c("Direct", "Portfolio", "Other")) +
     scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        breaks = scales::breaks_pretty(n = 3),
