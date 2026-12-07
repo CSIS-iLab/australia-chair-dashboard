@@ -600,6 +600,36 @@ $border-radius:           6px;
   html.print-all .leftnav-card ~ .leftnav-card,
   html.print-all .view-toggle-host > .card + .print-view-name { break-before: page; }
   html.print-all .dashboard-page img { max-height: 6.3in; width: auto; max-width: 100%; }
+  // Plain blocks on paper (Dec 2026): the screen layout nests grids and flex
+  // boxes many deep, and browsers do not split those across sheets cleanly
+  // (charts were drawn over each other and cut in half). Flattened to
+  // ordinary blocks, every page break below is honored.
+  html.print-all .quarto-dashboard .page-layout-custom,
+  html.print-all .quarto-dashboard .tab-content:has(> .dashboard-page),
+  html.print-all .dashboard-page:not(#home) .bslib-grid,
+  html.print-all .dashboard-page:not(#home) .tab-content,
+  html.print-all .dashboard-page:not(#home) .card,
+  html.print-all .dashboard-page:not(#home) .card-body,
+  html.print-all .dashboard-page:not(#home) .html-fill-container,
+  html.print-all .dashboard-page:not(#home) .bslib-sidebar-layout,
+  html.print-all .dashboard-page:not(#home) .bslib-sidebar-layout > .main,
+  html.print-all .leftnav-host .card.leftnav-off { display: block !important; }
+  html.print-all .dashboard-page:not(#home) .card { border: 0 !important; margin: 0 !important; }
+  // A chart, table or picture is never split, and its tab and view names stay with it
+  html.print-all .dashboard-page img, html.print-all .dashboard-page figure, html.print-all .dashboard-page table tr,
+  html.print-all .dashboard-page .cell-output-display { break-inside: avoid; }
+  // Charts fill the sheet's width, or its height for tall ones, keeping their shape
+  html.print-all .dashboard-page:not(#home) .cell-output-display img,
+  html.print-all .dashboard-page:not(#home) .card-body > p > img,
+  html.print-all .dashboard-page:not(#home) .quarto-figure img { width: 100% !important; height: auto; max-height: 5.9in !important; object-fit: contain; }
+  // The interactive minerals map has no paper version: its tab is left out
+  html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet.html-widget), html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet-container) { display: none !important; }
+  html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet.html-widget) + .tab-pane,
+  html.print-all .dashboard-page:not(#home) .leftnav-card:has(.leaflet.html-widget) + .leftnav-card { break-before: auto; }
+  // Each page of the dashboard, each tab and each view starts a new sheet
+  html.print-all .quarto-dashboard .dashboard-page { break-before: page; }
+  html.print-all .quarto-dashboard .dashboard-page:first-of-type { break-before: auto; }
+  html.print-all .print-tab-name { margin-top: 0; }
 }
 
 // Geography: the two maps side by side (Nov 2026), so the page fits the embed
