@@ -678,17 +678,11 @@ research_card("trade-overview")
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-### Flows: Direct Investment Flows
+### Positions: Australian Investment in the U.S.
 
-::: {.card .view-toggle .view-Quarterly}
-![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
-:::
+![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S., Direct and Portfolio"}
 
-::: {.card .view-toggle .view-Annual}
-![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
-:::
-
-### Investment in the U.S.: Growth Compared
+### Positions: Growth Against Largest Investors
 
 <!-- Total / Direct / Portfolio switch, top right of the chart (theme/navigation.html, 1d) -->
 ::: {.card .view-toggle .view-Total}
@@ -703,9 +697,15 @@ research_card("trade-overview")
 ![](<Investment/us_investment_growth_portfolio.png>){title="Growth of Portfolio Investment in the U.S., Australia and the Five Largest Investors"}
 :::
 
-### Investment in the U.S.: Australia, Direct and Portfolio
+### Flows: Direct Investment Flows
 
-![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S., Direct and Portfolio"}
+::: {.card .view-toggle .view-Quarterly}
+![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
+:::
+
+::: {.card .view-toggle .view-Annual}
+![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
+:::
 
 
 # Data Centers {orientation="columns"}
