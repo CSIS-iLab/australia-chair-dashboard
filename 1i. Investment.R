@@ -259,7 +259,7 @@ write.csv(iip, file.path(OUT_DIR, "iip_levels_latest.csv"), row.names = FALSE)
 # Paired bars from zero for each partner, ordered by Australian investment
 # abroad (largest at the top). Within each pair, investment abroad sits on top.
 
-csis_navy <- "#00205B"; csis_teal <- "#0098A8"; csis_grey <- "#565A5C"
+csis_navy <- "#00205B"; csis_teal <- "#0098A8"; csis_grey <- "#565A5C"; csis_red <- "#D2232A"
 
 font_family <- tryCatch({
   sysfonts::font_add_google("Source Sans 3", "source_sans")
@@ -296,10 +296,10 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
   # value at the end of each bar (also in the hover pop-ups)
   geom_text(aes(label = label), position = position_dodge(width = 0.8), hjust = -0.12,
             size = 3.1, colour = csis_grey, family = font_family, na.rm = TRUE) +
-  # Australian investment in navy, foreign investment in Australia in teal
-  # (the dashboard's colour rule: Australia navy, others teal)
+  # Australian investment in navy, foreign investment in Australia in red
+  # (Foreign Investment page rule: Australia as investor navy, U.S. or foreign investor red)
   scale_fill_manual(values = c("Australian investment abroad"    = csis_navy,
-                               "Foreign investment in Australia" = csis_teal),
+                               "Foreign investment in Australia" = csis_red),
                     breaks = c("Australian investment abroad",
                                "Foreign investment in Australia")) +
   scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
@@ -372,7 +372,7 @@ make_iip_us_ts <- function(cur) {
     geom_text(data = last, aes(label = label), hjust = -0.15, size = 3.3,
               family = font_family, show.legend = FALSE) +
     scale_colour_manual(values = c("Australian investment in the U.S." = csis_navy,
-                                   "U.S. investment in Australia"      = csis_teal)) +
+                                   "U.S. investment in Australia"      = csis_red)) +
     scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        limits = c(0, NA), expand = expansion(mult = c(0, 0.06))) +
     scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = c(0.02, 0.14))) +
@@ -509,7 +509,7 @@ if (us_in_ok) {
     ends <- x |> filter(year == US_IN_LAST)
     ggplot(x, aes(year, idx, group = country)) +
       geom_hline(yintercept = 100, colour = csis_grey, linewidth = 0.4) +
-      geom_line(data = filter(x, !is_au), colour = "#8C9BB0", linewidth = 0.8) +
+      geom_line(data = filter(x, !is_au), colour = "#A7A9AC", linewidth = 0.8) +
       geom_line(data = filter(x, is_au), colour = csis_navy, linewidth = 1.5) +
       ggrepel::geom_text_repel(data = ends, aes(label = paste0(label_name, " ", round(idx))),
                                colour = ifelse(ends$is_au, csis_navy, csis_grey),
@@ -532,13 +532,8 @@ if (us_in_ok) {
             panel.grid.minor = element_blank(), axis.text = element_text(colour = csis_grey),
             plot.margin = margin(10, 15, 10, 10))
   }
-  wrap_cap <- function(p, w = 150) {
-    p$labels$caption <- paste(vapply(strsplit(p$labels$caption, "\n")[[1]],
-                                     function(l) paste(strwrap(l, w), collapse = "\n"), ""), collapse = "\n")
-    p
-  }
   for (m in names(MEASURE_TXT))
-    ggsave(file.path(OUT_DIR, paste0("us_investment_growth_", m, ".png")), wrap_cap(make_growth(m)),
+    ggsave(file.path(OUT_DIR, paste0("us_investment_growth_", m, ".png")), make_growth(m),
            width = 9, height = 5.8, dpi = 200, bg = "white")
 
   # Australia: direct and portfolio, stacked. A$ at the RBA rate on the date of
@@ -555,7 +550,7 @@ if (us_in_ok) {
       geom_col(width = 0.75) +
       geom_text(data = filter(tot, year == max(year)), aes(year, value_bn, label = bar_label_ts(value_bn, cur)),
                 inherit.aes = FALSE, vjust = -0.5, size = 3.4, family = font_family, colour = "#2E2E2E", fontface = "bold") +
-      # Golds, so the chart does not echo the navy and teal used for the two
+      # Golds, so the chart does not echo the navy and red used for the two
       # directions of investment elsewhere on the page
       scale_fill_manual(values = c(Direct = "#8A6D00", Portfolio = "#F2A900"),
                         breaks = c("Direct", "Portfolio"), labels = c("Direct", "Portfolio (shares and bonds)")) +
@@ -578,7 +573,7 @@ if (us_in_ok) {
             axis.text = element_text(colour = csis_grey), plot.margin = margin(10, 15, 10, 10))
   }
   save_both(make_au_us, file.path(OUT_DIR, "au_investment_in_us_by_type.png"),
-            function(p, f) ggsave(f, wrap_cap(p), width = 9, height = 5.5, dpi = 200, bg = "white"))
+            function(p, f) ggsave(f, p, width = 9, height = 5.5, dpi = 200, bg = "white"))
 
   # Lines under the charts. "Faster than each of the five largest" only when it is true
   local({
@@ -673,7 +668,7 @@ make_iip_type <- function(cur) {
     geom_text(data = tot, aes(value_bn, partner, label = label), inherit.aes = FALSE, hjust = -0.12,
               size = 3.1, colour = csis_grey, family = font_family) +
     facet_wrap(~direction, ncol = 2) +
-    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = csis_teal, Other = "#B1B3B3"),
+    scale_fill_manual(values = c(Direct = "#8A6D00", Portfolio = "#F2A900", Other = "#B1B3B3"),
                       breaks = c("Direct", "Portfolio", "Other")) +
     scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        breaks = scales::breaks_pretty(n = 3),
