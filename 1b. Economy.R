@@ -1242,7 +1242,7 @@ local({
     k <- if (cur == "AUD") 1 / fx_calendar_year(states_yr) else 1
     sprintf("Australia's economy (%s) is about the size of %s's (%s); it would rank %s among U.S. states.",
             sprintf("%s%.2ftn", cur_sym[[cur]], au_val * k), near$name,
-            sprintf("%s%.2ftn", cur_sym[[cur]], near$value * k), ordinal(au_r))
+            sprintf("%s%.2ftn", cur_sym[[cur]], near$value * k), ordinal_word(au_r))
   }
   takeaway(ec("au_vs_us_states.png"), line_states("AUD"), line_states("USD"))
 

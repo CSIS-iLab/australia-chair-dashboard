@@ -393,7 +393,7 @@ p_headroom <- ggplot(headroom, aes(y = label)) +
     x = NULL, y = NULL,
     caption = paste0(
       MCS_SOURCE,
-      "\nAustralian reserves are Geoscience Australia's economic demonstrated resources, which are ",
+      "\nUSGS uses Geoscience Australia's economic demonstrated resources as Australia's reserves; these are ",
       "larger than JORC-compliant reserves. Sorted by the gap between the two shares.",
       if (length(lb) > 0)
         paste0("\n", "USGS gives world reserves only as a lower bound for ",
@@ -489,8 +489,8 @@ local({
            "\nAlumina is refinery output; all others are mine output. Titanium import shares cover all titanium mineral concentrates. ",
            "Import reliance and import shares for lead, zinc and tin are for refined metal, for rare earths compounds and metals, and for zirconium ores ",
            "and concentrates; '>' and '<' are USGS bounds. 'Not a major source': USGS does not list the country among the main U.S. suppliers. ",
-           "Reserves n/a: USGS gives no world total (Australia's rank is shown) or no reserves (alumina). ",
-           "Australian reserves are Geoscience Australia's economic demonstrated resources.")) +
+           "Reserves n/a: for tantalum USGS gives no world reserves total, so only Australia's rank is shown; alumina is refined, so has no reserves. ",
+           "USGS uses Geoscience Australia's economic demonstrated resources as Australia's reserves.")) +
     theme_csis() +
     theme(strip.text = element_text(face = "bold", colour = csis_colours[["navy"]], size = rel(0.85), hjust = 0, lineheight = 1),
           panel.grid.major.y = element_blank(), panel.spacing.x = unit(1, "lines"),

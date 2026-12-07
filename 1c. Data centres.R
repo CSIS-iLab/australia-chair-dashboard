@@ -879,33 +879,41 @@ local({
     levels(dem$period)[2]))
   au <- gs_line[gs_line$country == "Australia", ]; au <- au[order(au$year), ]
   takeaway(dc("12_dc_share_of_grid_au_us.png"), sprintf(
-    "AEMO expects data centers' share of NEM electricity use to rise from %s%% in %s to %s%% in 2029-30 and %s%% by %s; EPRI puts the U.S. at %s-%s%% by 2030.",
-    au$value[1], au$period[1], au$value[au$period == "2029-30"], au$value[nrow(au)], au$period[nrow(au)],
+    "AEMO expects data centers' share of NEM electricity use to rise from %.0f%% in %s to %.0f%% in 2029-30 and %.0f%% by %s; EPRI puts the U.S. at %s-%s%% by 2030.",
+    as.numeric(au$value[1]), au$period[1], as.numeric(au$value[au$period == "2029-30"]), as.numeric(au$value[nrow(au)]), au$period[nrow(au)],
     gs_rng$lo[gs_rng$src == "EPRI"], gs_rng$hi[gs_rng$src == "EPRI"]))
   takeaway(dc("13_transgrid_sydney_capacity.png"), sprintf(
     "Transgrid has more than %s GW of data center inquiries in Sydney, has signed about %s GW and says up to %s GW more is possible only if data centers pay for the upgrades.",
     tg$value[1], tg$value[2], tg$value[3]))
+  # Growth rates are computed once in A$ so the line reads the same in both currencies
+  a_aud <- bld_for("AUD") |> filter(measure == "approved", !is.na(smooth)) |> arrange(date)
+  growth14 <- 100 * (a_aud$smooth[nrow(a_aud)] / a_aud$smooth[nrow(a_aud) - 12] - 1)
   line14 <- function(cur) {
     a <- bld_for(cur) |> filter(measure == "approved", !is.na(smooth)) |> arrange(date)
-    al <- a[nrow(a), ]; ap <- a[nrow(a) - 12, ]
+    al <- a[nrow(a), ]
     w <- bld_for(cur) |> filter(measure == "done", !is.na(smooth)) |> arrange(date)
     wl <- w[nrow(w), ]
     sprintf(paste("Approvals averaged %s a month in the 12 months to %s, %.0f%% more than a year earlier;",
                   "work done was %s in the year to %s."),
             fmt_bn(al$smooth / 1000, cur_sym[[cur]], 2), format(al$date, "%B %Y"),
-            100 * (al$smooth / ap$smooth - 1),
+            growth14,
             fmt_bn(wl$smooth / 1000, cur_sym[[cur]]), format(wl$date, "%B %Y"))
   }
   takeaway(dc("14_commercial_nec_building.png"), line14("AUD"), line14("USD"))
+  # Growth and country shares come from the A$ series, so they read the same in both currencies
+  it_aud  <- imp_for("AUD") |> filter(!is.na(smooth))
+  tot_aud <- it_aud |> filter(origin == "TOT") |> arrange(date)
+  il_aud  <- tot_aud[nrow(tot_aud), ]
+  growth15 <- 100 * (il_aud$smooth / tot_aud$smooth[nrow(tot_aud) - 12] - 1)
+  sh <- function(o) 100 * (it_aud |> filter(origin == o, date == il_aud$date))$smooth / il_aud$smooth
   line15 <- function(cur) {
     it <- imp_for(cur) |> filter(!is.na(smooth))
     tot <- it |> filter(origin == "TOT") |> arrange(date)
-    il <- tot[nrow(tot), ]; ip <- tot[nrow(tot) - 12, ]
-    sh <- function(o) 100 * (it |> filter(origin == o, date == il$date))$smooth / il$smooth
+    il <- tot[nrow(tot), ]
     sprintf(paste("Imports of computers and parts averaged %s a month in the 12 months to %s, %.0f%% more",
                   "than a year earlier; %.0f%% came from China, %.0f%% from Taiwan and %.0f%% from the U.S."),
             fmt_bn(il$smooth / 1000, cur_sym[[cur]], 2), format(il$date, "%B %Y"),
-            100 * (il$smooth / ip$smooth - 1), sh("CHIN"), sh("TAIW"), sh("USA"))
+            growth15, sh("CHIN"), sh("TAIW"), sh("USA"))
   }
   takeaway(dc("15_computer_imports.png"), line15("AUD"), line15("USD"))
   line16 <- function(cur) sprintf(
