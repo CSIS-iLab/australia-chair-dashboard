@@ -1313,6 +1313,9 @@ cat(paste0(
   '<li>Rates are refreshed from the RBA each time the dashboard is updated (currently quarterly). A finished period&#39;s average ',
   'rate is fixed, so updates do not change the U.S. dollar figures for 2024-25 or any earlier period; only figures for a period still ',
   'in progress, or forward-looking figures such as expected capital expenditure, can shift.</li>',
+  '<li>Figures at purchasing power parity (PPP), such as GDP per person and GDP per hour worked, are in international dollars ',
+  'and are the same in both views: PPPs already adjust for price differences, so no exchange rate applies.</li>',
+  '<li>The <strong>Download data</strong> button gives the figures in the currency on show.</li>',
   '<li>Money is shown in billions (bn) or trillions (tn) of dollars.</li></ul>',
 
   '<h3>Reading the Charts</h3><ul>',

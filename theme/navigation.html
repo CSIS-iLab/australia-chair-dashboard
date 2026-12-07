@@ -432,7 +432,8 @@
       wrap.querySelector("select").addEventListener("change", function () {
         var y = +this.value;
         if (!orig) orig = { aud: img.dataset.aud || img.getAttribute("src"), usd: img.dataset.usd, hover: img.dataset.hover,
-                            hover_usd: img.dataset.hoverUsd, csv: img.dataset.csv, period: img.dataset.period, local: true };
+                            hover_usd: img.dataset.hoverUsd, csv: img.dataset.csv, csv_usd: img.dataset.csvUsd,
+                            period: img.dataset.period, local: true };
         var f = y === v.latest ? orig : v.files[String(y)];
         if (!f) return;
         img.dataset.aud = f.aud;
@@ -443,6 +444,8 @@
         var card = img.closest(".card");
         var dt = card && card.querySelector(":scope > .chart-quote span");
         if (dt && /^Data to /.test(dt.textContent)) dt.textContent = "Data to " + img.dataset.period;
+        // Earlier years have only the A$ CSV, so the US$ one is put back for the latest year only
+        if (f.csv_usd) img.dataset.csvUsd = f.csv_usd; else delete img.dataset.csvUsd;
         var setHover = function (h, hu, csv) {
           if (h) img.dataset.hover = h; else delete img.dataset.hover;
           if (hu) img.dataset.hoverUsd = hu; else delete img.dataset.hoverUsd;

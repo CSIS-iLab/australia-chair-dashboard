@@ -1297,7 +1297,7 @@ export_chart_csv(p6, "06_lcoe_au_us.csv",
 #     for each 5-minute dispatch interval
 #   - CAISO OASIS: hourly day-ahead price (LMP) at the SP15 trading hub
 #     (Southern California)
-#   - RBA table F11: monthly A$/US$ exchange rate (end of month)
+#   - RBA daily A$/US$ exchange rates, averaged for each month ('0. Exchange rates.R')
 #
 #   - ERCOT: 15-minute real-time price at the Texas hub average, from its
 #     yearly historical price files (see the ERCOT notes below)

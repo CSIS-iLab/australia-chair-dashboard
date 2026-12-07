@@ -8,7 +8,8 @@
 # code needs to change. Patents writes its own CSVs, so it sets
 # CHART_DATA_CSV <- FALSE after sourcing this file and keeps only the hover
 # tooltips (below).
-#   * US$ twins (<name>_usd.png) get no CSV: the A$ chart's CSV covers both.
+#   * US$ twins (<name>_usd.png) get their own <name>_usd_data.csv (Dec 2026),
+#     so the download in the US$ view gives the US$ figures.
 #   * Charts made of several panels (patchwork) get one CSV with a "panel"
 #     column naming each panel.
 #   * The Trade in goods/services product charts (hundreds of them) are skipped.
@@ -53,7 +54,7 @@ chart_data <- function(plot) {
 
 write_chart_data <- function(plot, filename) {
   file <- basename(filename)
-  if (!grepl("\\.png$", file) || grepl("_usd\\.png$", file) || grepl(CHART_DATA_SKIP, file)) return(invisible(NULL))
+  if (!grepl("\\.png$", file) || grepl(CHART_DATA_SKIP, file)) return(invisible(NULL))
   d <- tryCatch(chart_data(plot), error = function(e) NULL)
   if (is.null(d) || !nrow(d)) return(invisible(NULL))
   utils::write.csv(d, sub("\\.png$", "_data.csv", filename), row.names = FALSE, na = "")

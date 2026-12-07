@@ -232,17 +232,18 @@ pac_xy <- function(lon, lat) {
 
 cities <- data.frame(
   id   = c("perth", "adelaide", "darwin", "canberra", "sydney", "melbourne",
-           "guam", "honolulu", "sandiego", "seattle", "washington"),
+           "guam", "honolulu", "losangeles", "newyork", "washington"),
   name = c("Perth", "Adelaide", "Darwin", "Canberra", "Sydney", "Melbourne",
-           "Guam", "Honolulu", "San Diego", "Seattle", "Washington, DC"),
-  lon  = c(115.86, 138.60, 130.84, 149.13, 151.21, 144.96, 144.75, -157.86, -117.16, -122.33, -77.04),
-  lat  = c(-31.95, -34.93, -12.46, -35.28, -33.87, -37.81,  13.47,   21.31,   32.72,   47.61,  38.91),
+           "Guam", "Honolulu", "Los Angeles", "New York", "Washington, DC"),
+  lon  = c(115.86, 138.60, 130.84, 149.13, 151.21, 144.96, 144.75, -157.86, -118.24, -74.01, -77.04),
+  lat  = c(-31.95, -34.93, -12.46, -35.28, -33.87, -37.81,  13.47,   21.31,   34.05,  40.71,  38.91),
   country = c(rep("Australia", 6), rep("United States", 5))
 )
 cities[, c("x", "y")] <- pac_xy(cities$lon, cities$lat)
 
-routes <- data.frame(from = c("perth", "perth",    "perth",    "perth",   "canberra"),
-                     to   = c("guam",  "honolulu", "sandiego", "seattle", "washington"))
+# Dec 2026: Melbourne-Los Angeles and Sydney-New York replace Perth-San Diego and Perth-Seattle
+routes <- data.frame(from = c("perth", "perth",    "melbourne",  "sydney",  "canberra"),
+                     to   = c("guam",  "honolulu", "losangeles", "newyork", "washington"))
 route_lines <- do.call(rbind, lapply(seq_len(nrow(routes)), function(i) {
   a <- cities[cities$id == routes$from[i], ]; b <- cities[cities$id == routes$to[i], ]
   g <- gc_path(a$lon, a$lat, b$lon, b$lat)
@@ -287,10 +288,10 @@ u <- (view[["xmax"]] - view[["xmin"]]) / 100           # 1% of the map's width, 
 # Label positions, set by hand so nothing collides: offset (in % of map width)
 # and which side of the point the text sits on
 lab_pos <- data.frame(
-  id    = c("perth", "adelaide", "darwin", "canberra", "sydney", "melbourne", "guam", "honolulu", "sandiego", "seattle", "washington"),
-  dx    = c(-1.0,    -1.0,       -1.0,      0.8,        0.8,       0.0,        -1.0,    1.0,       -1.0,        0.0,       -0.5),
-  dy    = c( 1.2,     0.2,        0.0,     -0.9,        0.4,      -1.5,         1.6,    0.0,        1.0,        1.8,        1.8),
-  hjust = c( 1,       1,          1,        0,          0,         0.5,         1,      0,          1,          0.5,        1)
+  id    = c("perth", "adelaide", "darwin", "canberra", "sydney", "melbourne", "guam", "honolulu", "losangeles", "newyork", "washington"),
+  dx    = c(-1.0,    -1.0,       -1.0,      0.8,        0.8,       0.0,        -1.0,    1.0,       -1.0,         -0.5,       0.0),
+  dy    = c( 1.2,     0.2,        0.0,     -0.9,        0.4,      -1.5,         1.6,    0.0,        1.0,          1.8,      -1.2),
+  hjust = c( 1,       1,          1,        0,          0,         0.5,         1,      0,          1,            1,         0.5)
 )
 cities <- merge(cities, lab_pos, by = "id")
 cities$lx <- cities$x + cities$dx * u
@@ -320,7 +321,7 @@ map_pacific <- ggplot() +
            expand = FALSE, datum = NA) +
   labs(
     title    = "Tyranny of Distance",
-    subtitle = "Distances from Perth and Canberra to U.S. cities and territories",
+    subtitle = "Distances from Australian cities to U.S. cities and territories",
     caption  = paste0("Boundaries: Natural Earth (1:50m). Distances are great-circle (shortest path over the earth's surface), ",
                       "in statute miles and kilometers.\nGray markers show Pacific island capitals. ",
                       "Equal Earth projection centered on the Pacific.")

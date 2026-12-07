@@ -548,7 +548,9 @@ ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
     caption  = src_cp(cur, paste0("Financial years (July to June). Actual years are complete years only. ",
                                   "Data centers are part of this industry; the ABS does not report them separately.",
                                   if (nrow(exp_divj)) sprintf(" %s: what firms expect to spend on equipment, plant and machinery (the ABS's %s estimate).",
-                                                              fy_label(exp_fy), est_name(exp_est)) else ""))
+                                                              fy_label(exp_fy), est_name(exp_est)) else "",
+                                  if (nrow(exp_divj) && cur == "USD")
+                                    sprintf(" %s is converted at the average rate so far in that year.", fy_label(exp_fy)) else ""))
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
@@ -560,16 +562,18 @@ save_both(make_p8, "08_divj_financial_year.png", save_csis)
 
 local({
   dc <- function(file) file.path("Data centres", file)
-  fx <- fx_financial_year
+  # Dollar figures come from the same A$ or US$ series as the charts (each
+  # quarter at its own rate), so the lines match the hover values
   # Full-year IMT spending, both assets
-  fy <- actual_fy_for("AUD") %>% filter(industry == IMT) %>%
+  fy_for <- function(cur) actual_fy_for(cur) %>% filter(industry == IMT) %>%
     group_by(ref_fy) %>% summarise(v = sum(actual) / 1000, n = n(), .groups = "drop") %>%
     filter(n == 2) %>% arrange(ref_fy)
-  l <- fy[nrow(fy), ]; p <- fy[nrow(fy) - 1, ]
-  mny <- function(cur, x, yr) fmt_bn(if (cur == "USD") x * fx(yr + 1L) else x, cur_sym[[cur]])
-  line8 <- function(cur) sprintf(
+  line8 <- function(cur) {
+    fy <- fy_for(cur); l <- fy[nrow(fy), ]; p <- fy[nrow(fy) - 1, ]
+    sprintf(
     "Information media and telecommunications firms, which include data centers, spent %s on new capital in %s, up from %s the year before.",
-    mny(cur, l$v, l$ref_fy), fy_label(l$ref_fy), mny(cur, p$v, p$ref_fy))
+    fmt_bn(l$v, cur_sym[[cur]]), fy_label(l$ref_fy), fmt_bn(p$v, cur_sym[[cur]]))
+  }
   takeaway(dc("08_divj_financial_year.png"), line8("AUD"), line8("USD"))
   takeaway(dc("01_divj_by_asset.png"), line8("AUD"), line8("USD"))
 
@@ -591,13 +595,17 @@ local({
     "In %s the industry spent %.1f times its first estimate on equipment; across all industries the ratio was %.1f.",
     rz$fy[1], rz$ratio[rz$industry == IMT], rz$ratio[rz$industry == "Total"]))
 
-  e <- estimates_for("AUD") %>% filter(industry == IMT, asset == EPM, est == latest_est$est) %>%
+  e_for <- function(cur) estimates_for(cur) %>% filter(industry == IMT, asset == EPM, est == latest_est$est) %>%
     arrange(ref_fy)
-  el <- e[nrow(e), ]; ep <- e[nrow(e) - 1, ]
-  line6 <- function(cur) sprintf(
+  e <- e_for("AUD"); el <- e[nrow(e), ]; ep <- e[nrow(e) - 1, ]
+  ratio6 <- el$value / ep$value   # from A$, so it reads the same in both currencies
+  line6 <- function(cur) {
+    ec <- e_for(cur); cl <- ec[ec$ref_fy == el$ref_fy, ]; cp6 <- ec[ec$ref_fy == ep$ref_fy, ]
+    sprintf(
     "At estimate %d, firms expect to spend %s on equipment in %s, %.1f times the %s they expected at the same stage a year earlier.",
-    el$est, mny(cur, el$value / 1000, el$ref_fy), fy_label(el$ref_fy),
-    el$value / ep$value, mny(cur, ep$value / 1000, ep$ref_fy))
+    el$est, fmt_bn(cl$value / 1000, cur_sym[[cur]]), fy_label(el$ref_fy),
+    ratio6, fmt_bn(cp6$value / 1000, cur_sym[[cur]]))
+  }
   takeaway(dc("06_actual_vs_expected_epm_divj.png"), line6("AUD"), line6("USD"))
   takeaway(dc("04_epm_expected_by_industry.png"), line6("AUD"), line6("USD"))
 

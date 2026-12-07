@@ -1,0 +1,18 @@
+"code","country","year","gdp_usd","rank","is_au","who","country_label","v","layer"
+"PL","Poland","2025","1035491784197.44","15","FALSE","other","15. Poland","1.03549178419744",
+"CH","Switzerland","2025","1043529899250.92","14","FALSE","other","14. Switzerland","1.04352989925092",
+"NL","Netherlands","2025","1332767651100.39","13","FALSE","other","13. Netherlands","1.33276765110039",
+"TR","Türkiye","2025","1597293229287","12","FALSE","other","12. Türkiye","1.597293229287",
+"MX","Mexico","2025","1832641364775.52","11","FALSE","other","11. Mexico","1.83264136477552",
+"AU","Australia","2025","1851253199356.18","10","TRUE","au","10. Australia","1.85125319935618",
+"KR","Korea","2025","1872374961553.15","9","FALSE","other","9. Korea","1.87237496155315",
+"ES","Spain","2025","1906453309985.88","8","FALSE","other","8. Spain","1.90645330998588",
+"CA","Canada","2025","2319899772425.92","7","FALSE","other","7. Canada","2.31989977242592",
+"IT","Italy","2025","2551556954100.35","6","FALSE","other","6. Italy","2.55155695410035",
+"FR","France","2025","3366315927447.33","5","FALSE","other","5. France","3.36631592744733",
+"GB","United Kingdom","2025","4002587541846.01","4","FALSE","other","4. United Kingdom","4.00258754184601",
+"JP","Japan","2025","4435162999976.94","3","FALSE","other","3. Japan","4.43516299997694",
+"DE","Germany","2025","5050922925047.05","2","FALSE","other","2. Germany","5.05092292504705",
+"US","United States","2025","3.07697e+13","1","FALSE","us","1. United States","30.7697",
+"AU","Australia","2025","1851253199356.18","10","TRUE","au","10. Australia","1.85125319935618","GeomText"
+"US","United States","2025","3.07697e+13","1","FALSE","us","1. United States","30.7697","GeomText"
