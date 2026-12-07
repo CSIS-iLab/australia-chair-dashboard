@@ -1530,6 +1530,86 @@ for (cur in c("AUD", "USD")) {
   }))
 }
 
+# ---------------------------------------------------------------
+# Total trade by partner: goods plus services, latest year (Dec 2026)
+# Goods from the DFAT pivot above, services from the ABS cubes above
+# (svc_cr, svc_db). The twelve largest partners by exports plus imports;
+# each bar is goods plus services combined. The two are measured on
+# different bases (customs records versus surveys and estimates), so the
+# totals are approximate: the caption says so.
+# ---------------------------------------------------------------
+TOTAL_NAME <- c("United States of America" = "United States",
+                "China (excludes SARs and Taiwan)" = "China",
+                "Republic of Korea" = "South Korea", "Korea, Republic of (South)" = "South Korea",
+                "United Kingdom, Channel Islands and Isle of Man, nfd" = "United Kingdom",
+                "Hong Kong (SAR of China)" = "Hong Kong", "Viet Nam" = "Vietnam")
+total_yr <- min(goods_yr, svc_yr)
+total_partner_all <- bind_rows(
+  goods_partner_all |>
+    filter(year == total_yr, !grepl(GOODS_DROP, country, perl = TRUE)) |>
+    transmute(country, flow = if_else(trade_type == "Total Exports", "Exports", "Imports"),
+              value_bn = value_k / 1e6),
+  bind_rows(as.data.frame(svc_cr) |> mutate(flow = "Exports"),
+            as.data.frame(svc_db) |> mutate(flow = "Imports")) |>
+    filter(year == total_yr, !is.na(value_m),
+           !grepl(SVC_DROP, country, perl = TRUE), !grepl("nes$|nfd$(?<!Isle of Man, nfd)", country, perl = TRUE)) |>
+    transmute(country, flow, value_bn = value_m / 1000)
+) |>
+  mutate(partner = if_else(country %in% names(TOTAL_NAME), TOTAL_NAME[country], country)) |>
+  group_by(partner, flow) |> summarise(value_bn = sum(value_bn), .groups = "drop")
+total_top <- total_partner_all |>
+  group_by(partner) |> summarise(two_way = sum(value_bn), .groups = "drop") |>
+  slice_max(two_way, n = 12) |> arrange(two_way) |>
+  mutate(label = paste0(rev(seq_len(n())), ". ", partner))
+total_partner <- total_partner_all |>
+  filter(partner %in% total_top$partner) |>
+  mutate(partner = factor(total_top$label[match(partner, total_top$partner)], levels = total_top$label),
+         flow = factor(flow, levels = c("Exports", "Imports")),
+         year = total_yr) |>
+  arrange(desc(partner), flow)
+with(total_partner[grepl("United States$", total_partner$partner), ],
+     cat(sprintf("United States: total exports A$%.1fbn, imports A$%.1fbn in %d\n",
+                 value_bn[flow == "Exports"], value_bn[flow == "Imports"], total_yr)))
+
+make_total_partner <- function(cur) {
+  d <- total_partner |>
+    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(total_yr)) else value_bn)
+  ggplot(d, aes(value_bn, partner, fill = flow)) +
+    geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
+    geom_text(aes(label = paste0(cur_sym[[cur]], round(value_bn), "bn")),
+              position = position_dodge(width = 0.8, reverse = TRUE), hjust = -0.12,
+              family = "source_sans", size = 2.9, colour = csis_colours[["grey"]]) +
+    scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
+                      breaks = c("Exports", "Imports")) +
+    scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
+                       expand = expansion(mult = c(0, 0.14))) +
+    labs(
+      title = "Australia's total trade by partner",
+      subtitle = paste0("Twelve largest partners by two-way trade, goods and services, ",
+                        cur_sym[[cur]], ", ", total_yr),
+      x = NULL, y = NULL,
+      caption = paste0("Sources: DFAT, goods country and commodity pivot table; ABS, International Trade: Supplementary Information, Calendar Year (services).\n",
+                       "Goods come from customs records and services from surveys and estimates, so combined totals are approximate.\n",
+                       "China excludes Hong Kong, Macau and Taiwan. United Kingdom services include the Channel Islands and Isle of Man.",
+                       if (cur == "USD") fx_note[["USD"]] else "")
+    ) +
+    theme_csis() +
+    theme(panel.grid.major.y = element_blank(),
+          panel.grid.major.x = element_line(colour = "#E6E7E8", linewidth = 0.4),
+          axis.line.x = element_blank(), axis.ticks.x = element_blank())
+}
+save_both(make_total_partner, "total_trade_by_partner.png",
+          function(p, f) ggsave(f, p, width = 8.5, height = 6.6, dpi = 150, bg = "white"))
+total_sums <- tapply(total_partner_all$value_bn, total_partner_all$flow, sum)
+for (cur in c("AUD", "USD")) {
+  f <- if (cur == "USD") usd_file("total_trade_by_partner.png") else "total_trade_by_partner.png"
+  write_hover(make_total_partner(cur), f, width = 8.5, height = 6.6, dpi = 150, spots = hbar_spots(function(cat, series, v) {
+    row <- total_partner[as.character(total_partner$partner) == cat & as.character(total_partner$flow) == series, ]
+    sprintf("<b>%s</b><br>%s, goods and services: %s%.1fbn<br>%.0f%% of Australia's %s", sub("^[0-9]+\\. ", "", cat), series,
+            cur_sym[[cur]], v, 100 * row$value_bn[1] / total_sums[[series]], tolower(series))
+  }))
+}
+
 
 
 

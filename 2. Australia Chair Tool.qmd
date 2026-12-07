@@ -332,6 +332,10 @@ if (!is.null(yv) && nrow(yv)) {
 
 ## Column {.tabset title="Australia's Trade by Partner"}
 
+### Total
+
+![](Trade/total_trade_by_partner.png){title="Australia's Total Trade by Partner, Goods and Services"}
+
 ### Goods
 
 <!-- Latest Year / Over Time toggles (theme/navigation.html, section 1d);
