@@ -671,7 +671,7 @@ research_card("trade-overview")
 :::
 
 ::: {.card .view-toggle .view-Over_Time}
-![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S., Direct and Portfolio"}
+![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S."}
 :::
 
 ### Positions: By Type of Investment

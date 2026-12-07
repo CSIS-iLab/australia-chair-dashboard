@@ -554,13 +554,15 @@ if (us_in_ok) {
     ggplot(x, aes(year, value_bn, fill = type)) +
       geom_col(width = 0.75) +
       geom_text(data = filter(tot, year == max(year)), aes(year, value_bn, label = bar_label_ts(value_bn, cur)),
-                inherit.aes = FALSE, vjust = -0.5, size = 3.4, family = font_family, colour = csis_navy, fontface = "bold") +
-      scale_fill_manual(values = c(Direct = csis_navy, Portfolio = csis_teal),
+                inherit.aes = FALSE, vjust = -0.5, size = 3.4, family = font_family, colour = "#2E2E2E", fontface = "bold") +
+      # Golds, so the chart does not echo the navy and teal used for the two
+      # directions of investment elsewhere on the page
+      scale_fill_manual(values = c(Direct = "#8A6D00", Portfolio = "#F2A900"),
                         breaks = c("Direct", "Portfolio"), labels = c("Direct", "Portfolio (shares and bonds)")) +
       scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                          expand = expansion(mult = c(0, 0.08))) +
       scale_x_continuous(breaks = seq(2002, US_IN_LAST, 3)) +
-      labs(title = "Australian investment in the U.S., direct and portfolio",
+      labs(title = "Australian investment in the U.S.",
            subtitle = sprintf("%s billion, %d–%d", cur_sym[[cur]], min(x$year), US_IN_LAST),
            caption = paste0(US_IN_SRC,
                             "\n", US_IN_NOTE,
