@@ -579,7 +579,7 @@ $border-radius:           6px;
 .navbar .print-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 5px;
   padding: 6px 10px; font: inherit; font-size: 0.85rem; color: $navy; cursor: pointer; white-space: nowrap; }
 .navbar .print-menu button:hover, .navbar .print-menu button:focus-visible { background: #EEF2F8; }
-.print-tab-name, .print-view-name { display: none; }
+.print-tab-name, .print-view-name, .print-group-name { display: none; }
 
 // "Print all" (theme/navigation.html, 1b3): every page, every tab, every view
 @media print {
@@ -593,12 +593,14 @@ $border-radius:           6px;
     display: block !important; font-family: $headings-font-family; font-weight: 600; color: $navy;
     font-size: 12pt; margin: 6px 0 4px; border-left: 3px solid $gold; padding-left: 6px; break-after: avoid; }
   html.print-all .print-view-name { font-size: 10.5pt; color: $muted; border-left-color: $rule; }
+  html.print-all .print-group-name { display: block !important; font-family: $headings-font-family; font-weight: 600; color: $muted;
+    font-size: 9pt; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 2px; }
+  html.print-all .card-header.pa-moved { display: none !important; }
   html.print-all .leaflet-container, html.print-all #critical-minerals .bslib-sidebar-layout > .sidebar { display: none !important; }
   // One chart to a sheet (Dec 2026): each tab, each chart without tabs and each
   // Annual / Quarterly view after the first on a page starts a new sheet
-  html.print-all .tab-content > .tab-pane + .tab-pane,
-  html.print-all .leftnav-card ~ .leftnav-card,
-  html.print-all .view-toggle-host > .card + .print-view-name { break-before: page; }
+  // Tabs and views run on (Dec 2026): two wide charts share a sheet (see the
+  // pa-wide / pa-tall sizes below); each page of the dashboard still starts a sheet
   html.print-all .dashboard-page img { max-height: 6.3in; width: auto; max-width: 100%; }
   // Plain blocks on paper (Dec 2026): the screen layout nests grids and flex
   // boxes many deep, and browsers do not split those across sheets cleanly
@@ -622,10 +624,20 @@ $border-radius:           6px;
   html.print-all .dashboard-page:not(#home) .cell-output-display img,
   html.print-all .dashboard-page:not(#home) .card-body > p > img,
   html.print-all .dashboard-page:not(#home) .quarto-figure img { width: 100% !important; height: auto; max-height: 5.9in !important; object-fit: contain; }
+  html.print-all .dashboard-page:not(#home) img.pa-wide { max-height: 3.15in !important; }
+  html.print-all .dashboard-page:not(#home) img.pa-tall { max-height: 5.9in !important; }
+  html.print-all .print-tab-name, html.print-all .print-view-name, html.print-all .card-header { break-after: avoid; page-break-after: avoid; }
+  html.print-all .dashboard-page:not(#home) .tab-pane { margin-bottom: 6px !important; }
+  // A card (heading, chart and footnote) stays on one sheet
+  html.print-all .dashboard-page:not(#home) .card { break-inside: avoid; page-break-inside: avoid; }
+  // No trailing margin at the end of a page of the dashboard (it spilled onto a blank sheet)
+  html.print-all .quarto-dashboard .dashboard-page { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  html.print-all .dashboard-page:not(#home) :is(.card, .card-body, .tab-pane, .tab-content, .bslib-grid, .cell-output-display, .html-fill-container, p, ul):last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  // The per-product and per-service picker charts on Trade are not printed
+  html.print-all .dashboard-page:not(#home) .tab-pane:has(.svc-picker),
+  html.print-all .dashboard-page:not(#home) .card:has(.svc-picker):not(:has(.card)) { display: none !important; }
   // The interactive minerals map has no paper version: its tab is left out
   html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet.html-widget), html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet-container) { display: none !important; }
-  html.print-all .dashboard-page:not(#home) .tab-pane:has(.leaflet.html-widget) + .tab-pane,
-  html.print-all .dashboard-page:not(#home) .leftnav-card:has(.leaflet.html-widget) + .leftnav-card { break-before: auto; }
   // Each page of the dashboard, each tab and each view starts a new sheet
   html.print-all .quarto-dashboard .dashboard-page { break-before: page; }
   html.print-all .quarto-dashboard .dashboard-page:first-of-type { break-before: auto; }
