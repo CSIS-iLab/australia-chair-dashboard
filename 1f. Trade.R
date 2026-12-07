@@ -1365,14 +1365,6 @@ svc_notes <- c(`United Kingdom` = "United Kingdom includes the Channel Islands a
                Oceania = "Oceania = Oceanian countries the ABS does not list separately.")
 svc_notes <- svc_notes[names(svc_notes) %in% svc_top$partner]
 
-# Bar value labels (Dec 2026), the same on every Trade bar chart: one decimal
-# below 100bn, none at or above; printed just past the bar end
-bar_lab <- function(v, sym) ifelse(v >= 100, sprintf("%s%.0fbn", sym, v), sprintf("%s%.1fbn", sym, v))
-bar_text <- function(sym, value = "value_bn", dodge = TRUE)
-  geom_text(aes(label = bar_lab(.data[[value]], sym)),
-            position = if (dodge) position_dodge(width = 0.8, reverse = TRUE) else "identity",
-            hjust = -0.15, size = 3.3, family = "source_sans", colour = csis_colours[["grey"]])
-
 # Drawn twice, in A$ and US$ (at the calendar year's average rate).
 make_services_partner <- function(cur) {
   d <- svc_partner |>
@@ -1380,12 +1372,11 @@ make_services_partner <- function(cur) {
            share = 100 * value_m / svc_tot[as.character(flow)])
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
-    # Values printed past each bar; shares are in the hover pop-ups (below)
-    bar_text(cur_sym[[cur]]) +
+    # Values and shares are in the hover pop-ups (below), not printed on the bars
     scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
                       breaks = c("Exports", "Imports")) +
     scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
-                       expand = expansion(mult = c(0, 0.14))) +
+                       expand = expansion(mult = c(0, 0.05))) +
     labs(
       title = "Australia's services trade by partner",
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
@@ -1508,12 +1499,11 @@ make_goods_partner <- function(cur) {
                   ~ if (cur == "USD") aud_to_usd(.x, fx_calendar_year(goods_yr)) else .x))
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
-    # Values printed past each bar; shares are in the hover pop-ups (below)
-    bar_text(cur_sym[[cur]]) +
+    # Values and shares are in the hover pop-ups (below), not printed on the bars
     scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
                       breaks = c("Exports", "Imports")) +
     scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
-                       expand = expansion(mult = c(0, 0.14))) +
+                       expand = expansion(mult = c(0, 0.05))) +
     labs(
       title = "Australia's goods trade by partner",
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
@@ -1586,11 +1576,11 @@ make_total_partner <- function(cur) {
     mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(total_yr)) else value_bn)
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
-    bar_text(cur_sym[[cur]]) +
+    # Values and shares are in the hover pop-ups (below), not printed on the bars
     scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
                       breaks = c("Exports", "Imports")) +
     scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
-                       expand = expansion(mult = c(0, 0.14))) +
+                       expand = expansion(mult = c(0, 0.05))) +
     labs(
       title = "Australia's total trade by partner",
       subtitle = paste0("Twelve largest partners by two-way trade, goods and services, ",
@@ -2492,15 +2482,15 @@ make_top10 <- function(cur) {
            key = reorder(key, v))
   ggplot(d, aes(v, key, fill = flow)) +
     geom_col(width = 0.7, show.legend = FALSE) +
-    bar_text(cur_sym[[cur]], value = "v", dodge = FALSE) +
+  # values are in the hover pop-ups, not printed on the bars
     # One value scale for both panels (Dec 2026), so bars of the same value are
     # the same length on both sides
     facet_wrap(~flow, scales = "free_y", ncol = 2, labeller = label_wrap_gen(26)) +   # panel titles wrap, not clip
     scale_y_discrete(labels = function(x) sub("^.*\\|\\|", "", x)) +
     scale_fill_manual(values = c("Australian exports to the U.S." = csis_colours[["navy"]],
                                  "Australian imports from the U.S." = csis_colours[["red"]])) +
-    scale_x_continuous(labels = function(x) paste0(cur_sym[[cur]], x, "bn"), breaks = breaks_pretty(n = 3),
-                       expand = expansion(mult = c(0, 0.3))) +
+    scale_x_continuous(labels = function(x) paste0(cur_sym[[cur]], x, "bn"), breaks = breaks_pretty(n = 2),
+                       expand = expansion(mult = c(0, 0.05))) +
     coord_cartesian(clip = "off") +
     labs(title = "Top ten goods traded with the United States",
          subtitle = sprintf("Value by product (SITC 3-digit), calendar %d, %s billion", top_yr, cur_sym[[cur]]),
