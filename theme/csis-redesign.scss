@@ -624,8 +624,21 @@ $border-radius:           6px;
   html.print-all .dashboard-page:not(#home) .cell-output-display img,
   html.print-all .dashboard-page:not(#home) .card-body > p > img,
   html.print-all .dashboard-page:not(#home) .quarto-figure img { width: 100% !important; height: auto; max-height: 5.9in !important; object-fit: contain; }
-  html.print-all .dashboard-page:not(#home) img.pa-wide { max-height: 3.15in !important; }
-  html.print-all .dashboard-page:not(#home) img.pa-tall { max-height: 5.9in !important; }
+  // Sized for Chrome's printable height (about 730px on landscape Letter):
+  // two wide chart boxes, with their tab and view names, fit on a sheet, and a
+  // page heading plus a tall chart fit on one
+  html.print-all .dashboard-page:not(#home) img.pa-wide { max-height: 2.5in !important; }
+  html.print-all .dashboard-page:not(#home) img.pa-tall { max-height: 5.1in !important; }
+  html.print-all .dashboard-page:not(#home) .card-body { padding: 4px 10px !important; }
+  html.print-all .print-head { margin-bottom: 4px !important; padding-bottom: 3px !important; }
+  // Tables and text (the minerals table, Geography, Methodology) flow on from
+  // the page heading instead of moving whole to the next sheet; rows stay whole
+  html.print-all .dashboard-page:not(#home) .card:not(:has(.card)):has(table),
+  html.print-all .dashboard-page .cell-output-display:has(table),
+  html.print-all #methodology .card, html.print-all #methodology .cell-output-display,
+  html.print-all #geography .card:not(:has(img)) { break-inside: auto !important; page-break-inside: auto !important; }
+  // Home on one sheet: the page tiles under "Explore the Relationship" are left out
+  html.print-all #home .ov-explore { display: none !important; }
   html.print-all .print-tab-name, html.print-all .print-view-name, html.print-all .card-header { break-after: avoid; page-break-after: avoid; }
   html.print-all .dashboard-page:not(#home) .tab-pane { margin-bottom: 6px !important; }
   // A card (heading, chart and footnote) stays on one sheet
