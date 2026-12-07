@@ -585,7 +585,7 @@ $border-radius:           6px;
 @media print {
   html.print-all .quarto-dashboard .dashboard-page { display: block !important; break-before: page; }
   html.print-all .quarto-dashboard .dashboard-page:first-of-type { break-before: auto; }
-  html.print-all .quarto-dashboard .tab-content > .tab-pane { display: block !important; opacity: 1 !important; break-inside: avoid; margin-bottom: 14px; }
+  html.print-all .quarto-dashboard .tab-content > .tab-pane { display: block !important; opacity: 1 !important; break-inside: auto; margin-bottom: 14px; }
   html.print-all .quarto-dashboard .card { break-inside: auto; }
   html.print-all .view-toggle-host > .card.view-hidden { display: block !important; }
   html.print-all .view-toggle-tabs, html.print-all .card-header .nav-tabs { display: none !important; }
@@ -629,7 +629,12 @@ $border-radius:           6px;
   html.print-all .print-tab-name, html.print-all .print-view-name, html.print-all .card-header { break-after: avoid; page-break-after: avoid; }
   html.print-all .dashboard-page:not(#home) .tab-pane { margin-bottom: 6px !important; }
   // A card (heading, chart and footnote) stays on one sheet
-  html.print-all .dashboard-page:not(#home) .card { break-inside: avoid; page-break-inside: avoid; }
+  // Only the innermost boxes (one chart, table or list each) are kept whole:
+  // Chrome moves a "keep whole" block that is taller than the space left to the
+  // next sheet, so on a page or a set of tabs it left headings alone on a sheet
+  html.print-all .dashboard-page:not(#home) .card { break-inside: auto; page-break-inside: auto; }
+  html.print-all .dashboard-page:not(#home) .card:not(:has(.card)) { break-inside: avoid; page-break-inside: avoid; }
+  html.print-all .print-head { break-after: avoid; page-break-after: avoid; }
   // No trailing margin at the end of a page of the dashboard (it spilled onto a blank sheet)
   html.print-all .quarto-dashboard .dashboard-page { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   html.print-all .dashboard-page:not(#home) :is(.card, .card-body, .tab-pane, .tab-content, .bslib-grid, .cell-output-display, .html-fill-container, p, ul):last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
