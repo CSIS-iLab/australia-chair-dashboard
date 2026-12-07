@@ -1365,6 +1365,14 @@ svc_notes <- c(`United Kingdom` = "United Kingdom includes the Channel Islands a
                Oceania = "Oceania = Oceanian countries the ABS does not list separately.")
 svc_notes <- svc_notes[names(svc_notes) %in% svc_top$partner]
 
+# Bar value labels (Dec 2026), the same on every Trade bar chart: one decimal
+# below 100bn, none at or above; printed just past the bar end
+bar_lab <- function(v, sym) ifelse(v >= 100, sprintf("%s%.0fbn", sym, v), sprintf("%s%.1fbn", sym, v))
+bar_text <- function(sym, value = "value_bn", dodge = TRUE)
+  geom_text(aes(label = bar_lab(.data[[value]], sym)),
+            position = if (dodge) position_dodge(width = 0.8, reverse = TRUE) else "identity",
+            hjust = -0.15, size = 3.3, family = "source_sans", colour = csis_colours[["grey"]])
+
 # Drawn twice, in A$ and US$ (at the calendar year's average rate).
 make_services_partner <- function(cur) {
   d <- svc_partner |>
@@ -1372,11 +1380,12 @@ make_services_partner <- function(cur) {
            share = 100 * value_m / svc_tot[as.character(flow)])
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
-    # Values and shares are in the hover pop-ups (below), not printed on the bars
+    # Values printed past each bar; shares are in the hover pop-ups (below)
+    bar_text(cur_sym[[cur]]) +
     scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
                       breaks = c("Exports", "Imports")) +
     scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
-                       expand = expansion(mult = c(0, 0.05))) +
+                       expand = expansion(mult = c(0, 0.14))) +
     labs(
       title = "Australia's services trade by partner",
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
@@ -1499,11 +1508,12 @@ make_goods_partner <- function(cur) {
                   ~ if (cur == "USD") aud_to_usd(.x, fx_calendar_year(goods_yr)) else .x))
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
-    # Values and shares are in the hover pop-ups (below), not printed on the bars
+    # Values printed past each bar; shares are in the hover pop-ups (below)
+    bar_text(cur_sym[[cur]]) +
     scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
                       breaks = c("Exports", "Imports")) +
     scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
-                       expand = expansion(mult = c(0, 0.05))) +
+                       expand = expansion(mult = c(0, 0.14))) +
     labs(
       title = "Australia's goods trade by partner",
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
@@ -1527,6 +1537,84 @@ for (cur in c("AUD", "USD")) {
     row <- goods_partner[as.character(goods_partner$partner) == cat & as.character(goods_partner$flow) == series, ]
     sprintf("<b>%s</b><br>%s: %s%.1fbn<br>%.0f%% of Australia's %s", sub("^[0-9]+\\. ", "", cat), series,
             cur_sym[[cur]], v, row$share[1], tolower(series))
+  }))
+}
+
+# ---------------------------------------------------------------
+# Total trade by partner: goods plus services, latest year (Dec 2026)
+# Goods from the DFAT pivot above, services from the ABS cubes above
+# (svc_cr, svc_db). The twelve largest partners by exports plus imports;
+# each bar is goods plus services combined. The two are measured on
+# different bases (customs records versus surveys and estimates), so the
+# totals are approximate: the caption says so.
+# ---------------------------------------------------------------
+TOTAL_NAME <- c("United States of America" = "United States",
+                "China (excludes SARs and Taiwan)" = "China",
+                "Republic of Korea" = "South Korea", "Korea, Republic of (South)" = "South Korea",
+                "United Kingdom, Channel Islands and Isle of Man, nfd" = "United Kingdom",
+                "Hong Kong (SAR of China)" = "Hong Kong", "Viet Nam" = "Vietnam")
+total_yr <- min(goods_yr, svc_yr)
+total_partner_all <- bind_rows(
+  goods_partner_all |>
+    filter(year == total_yr, !grepl(GOODS_DROP, country, perl = TRUE)) |>
+    transmute(country, flow = if_else(trade_type == "Total Exports", "Exports", "Imports"),
+              value_bn = value_k / 1e6),
+  bind_rows(as.data.frame(svc_cr) |> mutate(flow = "Exports"),
+            as.data.frame(svc_db) |> mutate(flow = "Imports")) |>
+    filter(year == total_yr, !is.na(value_m),
+           !grepl(SVC_DROP, country, perl = TRUE), !grepl("nes$|nfd$(?<!Isle of Man, nfd)", country, perl = TRUE)) |>
+    transmute(country, flow, value_bn = value_m / 1000)
+) |>
+  mutate(partner = if_else(country %in% names(TOTAL_NAME), TOTAL_NAME[country], country)) |>
+  group_by(partner, flow) |> summarise(value_bn = sum(value_bn), .groups = "drop")
+total_top <- total_partner_all |>
+  group_by(partner) |> summarise(two_way = sum(value_bn), .groups = "drop") |>
+  slice_max(two_way, n = 12) |> arrange(two_way) |>
+  mutate(label = paste0(rev(seq_len(n())), ". ", partner))
+total_partner <- total_partner_all |>
+  filter(partner %in% total_top$partner) |>
+  mutate(partner = factor(total_top$label[match(partner, total_top$partner)], levels = total_top$label),
+         flow = factor(flow, levels = c("Exports", "Imports")),
+         year = total_yr) |>
+  arrange(desc(partner), flow)
+with(total_partner[grepl("United States$", total_partner$partner), ],
+     cat(sprintf("United States: total exports A$%.1fbn, imports A$%.1fbn in %d\n",
+                 value_bn[flow == "Exports"], value_bn[flow == "Imports"], total_yr)))
+
+make_total_partner <- function(cur) {
+  d <- total_partner |>
+    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(total_yr)) else value_bn)
+  ggplot(d, aes(value_bn, partner, fill = flow)) +
+    geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
+    bar_text(cur_sym[[cur]]) +
+    scale_fill_manual(values = c(Exports = csis_colours[["navy"]], Imports = csis_colours[["teal"]]),
+                      breaks = c("Exports", "Imports")) +
+    scale_x_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn"),
+                       expand = expansion(mult = c(0, 0.14))) +
+    labs(
+      title = "Australia's total trade by partner",
+      subtitle = paste0("Twelve largest partners by two-way trade, goods and services, ",
+                        cur_sym[[cur]], ", ", total_yr),
+      x = NULL, y = NULL,
+      caption = paste0("Sources: DFAT, goods country and commodity pivot table; ABS, International Trade: Supplementary Information, Calendar Year (services).\n",
+                       "Goods come from customs records and services from surveys and estimates, so combined totals are approximate.\n",
+                       "China excludes Hong Kong, Macau and Taiwan. United Kingdom services include the Channel Islands and Isle of Man.",
+                       if (cur == "USD") fx_note[["USD"]] else "")
+    ) +
+    theme_csis() +
+    theme(panel.grid.major.y = element_blank(),
+          panel.grid.major.x = element_line(colour = "#E6E7E8", linewidth = 0.4),
+          axis.line.x = element_blank(), axis.ticks.x = element_blank())
+}
+save_both(make_total_partner, "total_trade_by_partner.png",
+          function(p, f) ggsave(f, p, width = 8.5, height = 6.6, dpi = 150, bg = "white"))
+total_sums <- tapply(total_partner_all$value_bn, total_partner_all$flow, sum)
+for (cur in c("AUD", "USD")) {
+  f <- if (cur == "USD") usd_file("total_trade_by_partner.png") else "total_trade_by_partner.png"
+  write_hover(make_total_partner(cur), f, width = 8.5, height = 6.6, dpi = 150, spots = hbar_spots(function(cat, series, v) {
+    row <- total_partner[as.character(total_partner$partner) == cat & as.character(total_partner$flow) == series, ]
+    sprintf("<b>%s</b><br>%s, goods and services: %s%.1fbn<br>%.0f%% of Australia's %s", sub("^[0-9]+\\. ", "", cat), series,
+            cur_sym[[cur]], v, 100 * row$value_bn[1] / total_sums[[series]], tolower(series))
   }))
 }
 
@@ -2404,15 +2492,16 @@ make_top10 <- function(cur) {
            key = reorder(key, v))
   ggplot(d, aes(v, key, fill = flow)) +
     geom_col(width = 0.7, show.legend = FALSE) +
-  # values are in the hover pop-ups, not printed on the bars
+    bar_text(cur_sym[[cur]], value = "v", dodge = FALSE) +
     # One value scale for both panels (Dec 2026), so bars of the same value are
     # the same length on both sides
     facet_wrap(~flow, scales = "free_y", ncol = 2, labeller = label_wrap_gen(26)) +   # panel titles wrap, not clip
     scale_y_discrete(labels = function(x) sub("^.*\\|\\|", "", x)) +
     scale_fill_manual(values = c("Australian exports to the U.S." = csis_colours[["navy"]],
                                  "Australian imports from the U.S." = csis_colours[["red"]])) +
-    scale_x_continuous(labels = function(x) paste0(cur_sym[[cur]], x, "bn"),
-                       expand = expansion(mult = c(0, 0.05))) +
+    scale_x_continuous(labels = function(x) paste0(cur_sym[[cur]], x, "bn"), breaks = breaks_pretty(n = 3),
+                       expand = expansion(mult = c(0, 0.3))) +
+    coord_cartesian(clip = "off") +
     labs(title = "Top ten goods traded with the United States",
          subtitle = sprintf("Value by product (SITC 3-digit), calendar %d, %s billion", top_yr, cur_sym[[cur]]),
          caption = paste0("Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0). ",
