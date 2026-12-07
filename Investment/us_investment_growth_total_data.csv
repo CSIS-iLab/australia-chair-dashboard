@@ -1,0 +1,140 @@
+"country","year","financial_center","measure","value","idx","is_au","label_name","yintercept","layer"
+"Canada","2015","FALSE","total","1315.201","100","FALSE","Canada",,
+"Canada","2016","FALSE","total","1295.605","98.5100376292293","FALSE","Canada",,
+"Canada","2017","FALSE","total","1482.897","112.750598577708","FALSE","Canada",,
+"Canada","2018","FALSE","total","1657.297","126.010929127943","FALSE","Canada",,
+"Canada","2019","FALSE","total","1743.234","132.545063454179","FALSE","Canada",,
+"Canada","2020","FALSE","total","1822.203","138.549392830449","FALSE","Canada",,
+"Canada","2021","FALSE","total","2524.53","191.950127775146","FALSE","Canada",,
+"Canada","2022","FALSE","total","2420.119","184.011341232253","FALSE","Canada",,
+"Canada","2023","FALSE","total","2723.292","207.06279876612","FALSE","Canada",,
+"Canada","2024","FALSE","total","3216","244.525361522687","FALSE","Canada",,
+"Canada","2025","FALSE","total","3647.013","277.297006313103","FALSE","Canada",,
+"France","2021","FALSE","total","909.334","179.081015719468","FALSE","France",,
+"France","2015","FALSE","total","507.778","100","FALSE","France",,
+"France","2022","FALSE","total","867.404","170.823470099138","FALSE","France",,
+"France","2023","FALSE","total","926.905","182.54138619633","FALSE","France",,
+"France","2018","FALSE","total","584.154","115.041218800342","FALSE","France",,
+"France","2016","FALSE","total","484.525","95.4206365774019","FALSE","France",,
+"France","2024","FALSE","total","1106.38","217.886556723608","FALSE","France",,
+"France","2017","FALSE","total","550.294","108.372950383829","FALSE","France",,
+"France","2019","FALSE","total","639.508","125.942439412499","FALSE","France",,
+"France","2025","FALSE","total","1360.778","267.986797379957","FALSE","France",,
+"France","2020","FALSE","total","681.675","134.246658973016","FALSE","France",,
+"Germany","2016","FALSE","total","650.106","104.01213383699","FALSE","Germany",,
+"Germany","2015","FALSE","total","625.029","100","FALSE","Germany",,
+"Germany","2017","FALSE","total","725.378","116.05509504359","FALSE","Germany",,
+"Germany","2019","FALSE","total","715.601","114.49084762467","FALSE","Germany",,
+"Germany","2018","FALSE","total","776.145","124.177438166869","FALSE","Germany",,
+"Germany","2020","FALSE","total","768.607","122.971414126385","FALSE","Germany",,
+"Germany","2021","FALSE","total","959.434","153.502317492468","FALSE","Germany",,
+"Germany","2022","FALSE","total","931.024","148.956928398522","FALSE","Germany",,
+"Germany","2023","FALSE","total","1083.425","173.339957025994","FALSE","Germany",,
+"Germany","2024","FALSE","total","1203.796","192.598423433153","FALSE","Germany",,
+"Germany","2025","FALSE","total","1337.457","213.983191179929","FALSE","Germany",,
+"United Kingdom","2018","FALSE","total","2087.599","105.899985441028","FALSE","U.K.",,
+"United Kingdom","2019","FALSE","total","2276.956","115.505711226084","FALSE","U.K.",,
+"United Kingdom","2016","FALSE","total","1931.84","97.998623238656","FALSE","U.K.",,
+"United Kingdom","2017","FALSE","total","2003.801","101.649069925171","FALSE","U.K.",,
+"United Kingdom","2015","FALSE","total","1971.293","100","FALSE","U.K.",,
+"United Kingdom","2020","FALSE","total","2523.328","128.003701124085","FALSE","U.K.",,
+"United Kingdom","2021","FALSE","total","3244.013","164.562700724854","FALSE","U.K.",,
+"United Kingdom","2023","FALSE","total","3313.236","168.074253801946","FALSE","U.K.",,
+"United Kingdom","2022","FALSE","total","3129.901","158.774012792619","FALSE","U.K.",,
+"United Kingdom","2024","FALSE","total","3664.126","185.874245989815","FALSE","U.K.",,
+"United Kingdom","2025","FALSE","total","4200.439","213.08039951443","FALSE","U.K.",,
+"Australia","2024","FALSE","total","815.585","265.409560256823","TRUE","Australia",,
+"Australia","2025","FALSE","total","913.797","297.369936835528","TRUE","Australia",,
+"Australia","2015","FALSE","total","307.293","100","TRUE","Australia",,
+"Australia","2016","FALSE","total","303.858","98.882174341752","TRUE","Australia",,
+"Australia","2018","FALSE","total","377.566","122.868402469305","TRUE","Australia",,
+"Australia","2019","FALSE","total","420.811","136.941290559824","TRUE","Australia",,
+"Australia","2017","FALSE","total","347.268","113.008757114545","TRUE","Australia",,
+"Australia","2020","FALSE","total","438.251","142.616655765019","TRUE","Australia",,
+"Australia","2022","FALSE","total","664.247","216.160797675183","TRUE","Australia",,
+"Australia","2023","FALSE","total","668.689","217.60632360646","TRUE","Australia",,
+"Australia","2021","FALSE","total","565.815","184.128828186779","TRUE","Australia",,
+"Japan","2015","FALSE","total","2304.908","100","FALSE","Japan",,
+"Japan","2016","FALSE","total","2386.851","103.555152743624","FALSE","Japan",,
+"Japan","2017","FALSE","total","2486.325","107.870899836349","FALSE","Japan",,
+"Japan","2018","FALSE","total","2558.148","110.986989502401","FALSE","Japan",,
+"Japan","2020","FALSE","total","3184.957","138.181523948027","FALSE","Japan",,
+"Japan","2019","FALSE","total","2913.598","126.408429316919","FALSE","Japan",,
+"Japan","2021","FALSE","total","3418.46","148.312210292124","FALSE","Japan",,
+"Japan","2022","FALSE","total","3138.613","136.170858012554","FALSE","Japan",,
+"Japan","2023","FALSE","total","3189.725","138.38838686837","FALSE","Japan",,
+"Japan","2024","FALSE","total","3341.178","144.959278201126","FALSE","Japan",,
+"Japan","2025","FALSE","total","3659.242","158.758700998044","FALSE","Japan",,
+,,,,,,,,"100","GeomHline"
+"Canada","2015","FALSE","total","1315.201","100","FALSE","Canada",,"GeomLine"
+"Canada","2016","FALSE","total","1295.605","98.5100376292293","FALSE","Canada",,"GeomLine"
+"Canada","2017","FALSE","total","1482.897","112.750598577708","FALSE","Canada",,"GeomLine"
+"Canada","2018","FALSE","total","1657.297","126.010929127943","FALSE","Canada",,"GeomLine"
+"Canada","2019","FALSE","total","1743.234","132.545063454179","FALSE","Canada",,"GeomLine"
+"Canada","2020","FALSE","total","1822.203","138.549392830449","FALSE","Canada",,"GeomLine"
+"Canada","2021","FALSE","total","2524.53","191.950127775146","FALSE","Canada",,"GeomLine"
+"Canada","2022","FALSE","total","2420.119","184.011341232253","FALSE","Canada",,"GeomLine"
+"Canada","2023","FALSE","total","2723.292","207.06279876612","FALSE","Canada",,"GeomLine"
+"Canada","2024","FALSE","total","3216","244.525361522687","FALSE","Canada",,"GeomLine"
+"Canada","2025","FALSE","total","3647.013","277.297006313103","FALSE","Canada",,"GeomLine"
+"France","2021","FALSE","total","909.334","179.081015719468","FALSE","France",,"GeomLine"
+"France","2015","FALSE","total","507.778","100","FALSE","France",,"GeomLine"
+"France","2022","FALSE","total","867.404","170.823470099138","FALSE","France",,"GeomLine"
+"France","2023","FALSE","total","926.905","182.54138619633","FALSE","France",,"GeomLine"
+"France","2018","FALSE","total","584.154","115.041218800342","FALSE","France",,"GeomLine"
+"France","2016","FALSE","total","484.525","95.4206365774019","FALSE","France",,"GeomLine"
+"France","2024","FALSE","total","1106.38","217.886556723608","FALSE","France",,"GeomLine"
+"France","2017","FALSE","total","550.294","108.372950383829","FALSE","France",,"GeomLine"
+"France","2019","FALSE","total","639.508","125.942439412499","FALSE","France",,"GeomLine"
+"France","2025","FALSE","total","1360.778","267.986797379957","FALSE","France",,"GeomLine"
+"France","2020","FALSE","total","681.675","134.246658973016","FALSE","France",,"GeomLine"
+"Germany","2016","FALSE","total","650.106","104.01213383699","FALSE","Germany",,"GeomLine"
+"Germany","2015","FALSE","total","625.029","100","FALSE","Germany",,"GeomLine"
+"Germany","2017","FALSE","total","725.378","116.05509504359","FALSE","Germany",,"GeomLine"
+"Germany","2019","FALSE","total","715.601","114.49084762467","FALSE","Germany",,"GeomLine"
+"Germany","2018","FALSE","total","776.145","124.177438166869","FALSE","Germany",,"GeomLine"
+"Germany","2020","FALSE","total","768.607","122.971414126385","FALSE","Germany",,"GeomLine"
+"Germany","2021","FALSE","total","959.434","153.502317492468","FALSE","Germany",,"GeomLine"
+"Germany","2022","FALSE","total","931.024","148.956928398522","FALSE","Germany",,"GeomLine"
+"Germany","2023","FALSE","total","1083.425","173.339957025994","FALSE","Germany",,"GeomLine"
+"Germany","2024","FALSE","total","1203.796","192.598423433153","FALSE","Germany",,"GeomLine"
+"Germany","2025","FALSE","total","1337.457","213.983191179929","FALSE","Germany",,"GeomLine"
+"United Kingdom","2018","FALSE","total","2087.599","105.899985441028","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2019","FALSE","total","2276.956","115.505711226084","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2016","FALSE","total","1931.84","97.998623238656","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2017","FALSE","total","2003.801","101.649069925171","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2015","FALSE","total","1971.293","100","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2020","FALSE","total","2523.328","128.003701124085","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2021","FALSE","total","3244.013","164.562700724854","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2023","FALSE","total","3313.236","168.074253801946","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2022","FALSE","total","3129.901","158.774012792619","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2024","FALSE","total","3664.126","185.874245989815","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2025","FALSE","total","4200.439","213.08039951443","FALSE","U.K.",,"GeomLine"
+"Japan","2015","FALSE","total","2304.908","100","FALSE","Japan",,"GeomLine"
+"Japan","2016","FALSE","total","2386.851","103.555152743624","FALSE","Japan",,"GeomLine"
+"Japan","2017","FALSE","total","2486.325","107.870899836349","FALSE","Japan",,"GeomLine"
+"Japan","2018","FALSE","total","2558.148","110.986989502401","FALSE","Japan",,"GeomLine"
+"Japan","2020","FALSE","total","3184.957","138.181523948027","FALSE","Japan",,"GeomLine"
+"Japan","2019","FALSE","total","2913.598","126.408429316919","FALSE","Japan",,"GeomLine"
+"Japan","2021","FALSE","total","3418.46","148.312210292124","FALSE","Japan",,"GeomLine"
+"Japan","2022","FALSE","total","3138.613","136.170858012554","FALSE","Japan",,"GeomLine"
+"Japan","2023","FALSE","total","3189.725","138.38838686837","FALSE","Japan",,"GeomLine"
+"Japan","2024","FALSE","total","3341.178","144.959278201126","FALSE","Japan",,"GeomLine"
+"Japan","2025","FALSE","total","3659.242","158.758700998044","FALSE","Japan",,"GeomLine"
+"Australia","2024","FALSE","total","815.585","265.409560256823","TRUE","Australia",,"GeomLine"
+"Australia","2025","FALSE","total","913.797","297.369936835528","TRUE","Australia",,"GeomLine"
+"Australia","2015","FALSE","total","307.293","100","TRUE","Australia",,"GeomLine"
+"Australia","2016","FALSE","total","303.858","98.882174341752","TRUE","Australia",,"GeomLine"
+"Australia","2018","FALSE","total","377.566","122.868402469305","TRUE","Australia",,"GeomLine"
+"Australia","2019","FALSE","total","420.811","136.941290559824","TRUE","Australia",,"GeomLine"
+"Australia","2017","FALSE","total","347.268","113.008757114545","TRUE","Australia",,"GeomLine"
+"Australia","2020","FALSE","total","438.251","142.616655765019","TRUE","Australia",,"GeomLine"
+"Australia","2022","FALSE","total","664.247","216.160797675183","TRUE","Australia",,"GeomLine"
+"Australia","2023","FALSE","total","668.689","217.60632360646","TRUE","Australia",,"GeomLine"
+"Australia","2021","FALSE","total","565.815","184.128828186779","TRUE","Australia",,"GeomLine"
+"Canada","2025","FALSE","total","3647.013","277.297006313103","FALSE","Canada",,"GeomTextRepel"
+"France","2025","FALSE","total","1360.778","267.986797379957","FALSE","France",,"GeomTextRepel"
+"Germany","2025","FALSE","total","1337.457","213.983191179929","FALSE","Germany",,"GeomTextRepel"
+"United Kingdom","2025","FALSE","total","4200.439","213.08039951443","FALSE","U.K.",,"GeomTextRepel"
+"Australia","2025","FALSE","total","913.797","297.369936835528","TRUE","Australia",,"GeomTextRepel"
+"Japan","2025","FALSE","total","3659.242","158.758700998044","FALSE","Japan",,"GeomTextRepel"

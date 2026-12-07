@@ -1,0 +1,140 @@
+"country","year","financial_center","measure","value","idx","is_au","label_name","yintercept","layer"
+"Canada","2015","FALSE","portfolio","991.994","100","FALSE","Canada",,
+"Canada","2016","FALSE","portfolio","950.676","95.8348538398418","FALSE","Canada",,
+"Canada","2017","FALSE","portfolio","1060.83","106.939154873921","FALSE","Canada",,
+"Canada","2018","FALSE","portfolio","1210.021","121.978661161257","FALSE","Canada",,
+"Canada","2019","FALSE","portfolio","1261.512","127.169317556356","FALSE","Canada",,
+"Canada","2020","FALSE","portfolio","1334.754","134.55262834251","FALSE","Canada",,
+"Canada","2021","FALSE","portfolio","1976.5","199.245156724738","FALSE","Canada",,
+"Canada","2022","FALSE","portfolio","1843.657","185.853644276074","FALSE","Canada",,
+"Canada","2023","FALSE","portfolio","2055.019","207.160426373547","FALSE","Canada",,
+"Canada","2024","FALSE","portfolio","2507.823","252.806266973389","FALSE","Canada",,
+"Canada","2025","FALSE","portfolio","2899.665","292.306707500247","FALSE","Canada",,
+"France","2021","FALSE","portfolio","682.018","248.702006702379","FALSE","France",,
+"France","2015","FALSE","portfolio","274.231","100","FALSE","France",,
+"France","2022","FALSE","portfolio","622.255","226.909065714671","FALSE","France",,
+"France","2023","FALSE","portfolio","679.156","247.658361016807","FALSE","France",,
+"France","2018","FALSE","portfolio","329.138","120.022171089337","FALSE","France",,
+"France","2016","FALSE","portfolio","228.93","83.4807151634936","FALSE","France",,
+"France","2024","FALSE","portfolio","848.266","309.32534979634","FALSE","France",,
+"France","2017","FALSE","portfolio","291.809","106.409924479727","FALSE","France",,
+"France","2019","FALSE","portfolio","373.06","136.038595198938","FALSE","France",,
+"France","2025","FALSE","portfolio","1081.87","394.510467452622","FALSE","France",,
+"France","2020","FALSE","portfolio","399.418","145.650200013857","FALSE","France",,
+"Germany","2016","FALSE","portfolio","372.897","108.484176718044","FALSE","Germany",,
+"Germany","2015","FALSE","portfolio","343.734","100","FALSE","Germany",,
+"Germany","2017","FALSE","portfolio","427.17","124.273420726492","FALSE","Germany",,
+"Germany","2019","FALSE","portfolio","395.986","115.201289369105","FALSE","Germany",,
+"Germany","2018","FALSE","portfolio","455.688","132.569952346873","FALSE","Germany",,
+"Germany","2020","FALSE","portfolio","421.098","122.506938504774","FALSE","Germany",,
+"Germany","2021","FALSE","portfolio","561.516","163.357712649898","FALSE","Germany",,
+"Germany","2022","FALSE","portfolio","521.536","151.726625821129","FALSE","Germany",,
+"Germany","2023","FALSE","portfolio","622.862","181.204652434732","FALSE","Germany",,
+"Germany","2024","FALSE","portfolio","715.769","208.233401409229","FALSE","Germany",,
+"Germany","2025","FALSE","portfolio","800.45","232.869020812605","FALSE","Germany",,
+"United Kingdom","2018","FALSE","portfolio","1598.42","110.362283968049","FALSE","U.K.",,
+"United Kingdom","2019","FALSE","portfolio","1776.035","122.62564220117","FALSE","U.K.",,
+"United Kingdom","2016","FALSE","portfolio","1426.65","98.5024914747169","FALSE","U.K.",,
+"United Kingdom","2017","FALSE","portfolio","1493.214","103.098376830286","FALSE","U.K.",,
+"United Kingdom","2015","FALSE","portfolio","1448.339","100","FALSE","U.K.",,
+"United Kingdom","2020","FALSE","portfolio","1987.613","137.233962490826","FALSE","U.K.",,
+"United Kingdom","2021","FALSE","portfolio","2616.701","180.669097497202","FALSE","U.K.",,
+"United Kingdom","2023","FALSE","portfolio","2626.759","181.36354817484","FALSE","U.K.",,
+"United Kingdom","2022","FALSE","portfolio","2433.972","168.052645133494","FALSE","U.K.",,
+"United Kingdom","2024","FALSE","portfolio","2946.047","203.408663303274","FALSE","U.K.",,
+"United Kingdom","2025","FALSE","portfolio","3462.111","239.040100418479","FALSE","U.K.",,
+"Australia","2024","FALSE","portfolio","711.722","294.05868596974","TRUE","Australia",,
+"Australia","2025","FALSE","portfolio","804.416","332.356611054645","TRUE","Australia",,
+"Australia","2015","FALSE","portfolio","242.034","100","TRUE","Australia",,
+"Australia","2016","FALSE","portfolio","237.271","98.032094664386","TRUE","Australia",,
+"Australia","2018","FALSE","portfolio","303.42","125.362552368675","TRUE","Australia",,
+"Australia","2019","FALSE","portfolio","344.334","142.266788963534","TRUE","Australia",,
+"Australia","2017","FALSE","portfolio","270.762","111.86940677756","TRUE","Australia",,
+"Australia","2020","FALSE","portfolio","352.442","145.616731533586","TRUE","Australia",,
+"Australia","2022","FALSE","portfolio","572.421","236.50437541833","TRUE","Australia",,
+"Australia","2023","FALSE","portfolio","571.362","236.066833585364","TRUE","Australia",,
+"Australia","2021","FALSE","portfolio","467.214","193.036515530876","TRUE","Australia",,
+"Japan","2015","FALSE","portfolio","1903.073","100","FALSE","Japan",,
+"Japan","2016","FALSE","portfolio","1959.622","102.971457216828","FALSE","Japan",,
+"Japan","2017","FALSE","portfolio","1998.328","105.005325597074","FALSE","Japan",,
+"Japan","2018","FALSE","portfolio","2043.914","107.400714528555","FALSE","Japan",,
+"Japan","2020","FALSE","portfolio","2552.878","134.145038051614","FALSE","Japan",,
+"Japan","2019","FALSE","portfolio","2279.716","119.791305956209","FALSE","Japan",,
+"Japan","2021","FALSE","portfolio","2764.912","145.286702086573","FALSE","Japan",,
+"Japan","2022","FALSE","portfolio","2474.283","130.015138673083","FALSE","Japan",,
+"Japan","2023","FALSE","portfolio","2494.469","131.075844174133","FALSE","Japan",,
+"Japan","2024","FALSE","portfolio","2591.555","136.1773825807","FALSE","Japan",,
+"Japan","2025","FALSE","portfolio","2882.912","151.487199912983","FALSE","Japan",,
+,,,,,,,,"100","GeomHline"
+"Canada","2015","FALSE","portfolio","991.994","100","FALSE","Canada",,"GeomLine"
+"Canada","2016","FALSE","portfolio","950.676","95.8348538398418","FALSE","Canada",,"GeomLine"
+"Canada","2017","FALSE","portfolio","1060.83","106.939154873921","FALSE","Canada",,"GeomLine"
+"Canada","2018","FALSE","portfolio","1210.021","121.978661161257","FALSE","Canada",,"GeomLine"
+"Canada","2019","FALSE","portfolio","1261.512","127.169317556356","FALSE","Canada",,"GeomLine"
+"Canada","2020","FALSE","portfolio","1334.754","134.55262834251","FALSE","Canada",,"GeomLine"
+"Canada","2021","FALSE","portfolio","1976.5","199.245156724738","FALSE","Canada",,"GeomLine"
+"Canada","2022","FALSE","portfolio","1843.657","185.853644276074","FALSE","Canada",,"GeomLine"
+"Canada","2023","FALSE","portfolio","2055.019","207.160426373547","FALSE","Canada",,"GeomLine"
+"Canada","2024","FALSE","portfolio","2507.823","252.806266973389","FALSE","Canada",,"GeomLine"
+"Canada","2025","FALSE","portfolio","2899.665","292.306707500247","FALSE","Canada",,"GeomLine"
+"France","2021","FALSE","portfolio","682.018","248.702006702379","FALSE","France",,"GeomLine"
+"France","2015","FALSE","portfolio","274.231","100","FALSE","France",,"GeomLine"
+"France","2022","FALSE","portfolio","622.255","226.909065714671","FALSE","France",,"GeomLine"
+"France","2023","FALSE","portfolio","679.156","247.658361016807","FALSE","France",,"GeomLine"
+"France","2018","FALSE","portfolio","329.138","120.022171089337","FALSE","France",,"GeomLine"
+"France","2016","FALSE","portfolio","228.93","83.4807151634936","FALSE","France",,"GeomLine"
+"France","2024","FALSE","portfolio","848.266","309.32534979634","FALSE","France",,"GeomLine"
+"France","2017","FALSE","portfolio","291.809","106.409924479727","FALSE","France",,"GeomLine"
+"France","2019","FALSE","portfolio","373.06","136.038595198938","FALSE","France",,"GeomLine"
+"France","2025","FALSE","portfolio","1081.87","394.510467452622","FALSE","France",,"GeomLine"
+"France","2020","FALSE","portfolio","399.418","145.650200013857","FALSE","France",,"GeomLine"
+"Germany","2016","FALSE","portfolio","372.897","108.484176718044","FALSE","Germany",,"GeomLine"
+"Germany","2015","FALSE","portfolio","343.734","100","FALSE","Germany",,"GeomLine"
+"Germany","2017","FALSE","portfolio","427.17","124.273420726492","FALSE","Germany",,"GeomLine"
+"Germany","2019","FALSE","portfolio","395.986","115.201289369105","FALSE","Germany",,"GeomLine"
+"Germany","2018","FALSE","portfolio","455.688","132.569952346873","FALSE","Germany",,"GeomLine"
+"Germany","2020","FALSE","portfolio","421.098","122.506938504774","FALSE","Germany",,"GeomLine"
+"Germany","2021","FALSE","portfolio","561.516","163.357712649898","FALSE","Germany",,"GeomLine"
+"Germany","2022","FALSE","portfolio","521.536","151.726625821129","FALSE","Germany",,"GeomLine"
+"Germany","2023","FALSE","portfolio","622.862","181.204652434732","FALSE","Germany",,"GeomLine"
+"Germany","2024","FALSE","portfolio","715.769","208.233401409229","FALSE","Germany",,"GeomLine"
+"Germany","2025","FALSE","portfolio","800.45","232.869020812605","FALSE","Germany",,"GeomLine"
+"United Kingdom","2018","FALSE","portfolio","1598.42","110.362283968049","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2019","FALSE","portfolio","1776.035","122.62564220117","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2016","FALSE","portfolio","1426.65","98.5024914747169","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2017","FALSE","portfolio","1493.214","103.098376830286","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2015","FALSE","portfolio","1448.339","100","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2020","FALSE","portfolio","1987.613","137.233962490826","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2021","FALSE","portfolio","2616.701","180.669097497202","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2023","FALSE","portfolio","2626.759","181.36354817484","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2022","FALSE","portfolio","2433.972","168.052645133494","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2024","FALSE","portfolio","2946.047","203.408663303274","FALSE","U.K.",,"GeomLine"
+"United Kingdom","2025","FALSE","portfolio","3462.111","239.040100418479","FALSE","U.K.",,"GeomLine"
+"Japan","2015","FALSE","portfolio","1903.073","100","FALSE","Japan",,"GeomLine"
+"Japan","2016","FALSE","portfolio","1959.622","102.971457216828","FALSE","Japan",,"GeomLine"
+"Japan","2017","FALSE","portfolio","1998.328","105.005325597074","FALSE","Japan",,"GeomLine"
+"Japan","2018","FALSE","portfolio","2043.914","107.400714528555","FALSE","Japan",,"GeomLine"
+"Japan","2020","FALSE","portfolio","2552.878","134.145038051614","FALSE","Japan",,"GeomLine"
+"Japan","2019","FALSE","portfolio","2279.716","119.791305956209","FALSE","Japan",,"GeomLine"
+"Japan","2021","FALSE","portfolio","2764.912","145.286702086573","FALSE","Japan",,"GeomLine"
+"Japan","2022","FALSE","portfolio","2474.283","130.015138673083","FALSE","Japan",,"GeomLine"
+"Japan","2023","FALSE","portfolio","2494.469","131.075844174133","FALSE","Japan",,"GeomLine"
+"Japan","2024","FALSE","portfolio","2591.555","136.1773825807","FALSE","Japan",,"GeomLine"
+"Japan","2025","FALSE","portfolio","2882.912","151.487199912983","FALSE","Japan",,"GeomLine"
+"Australia","2024","FALSE","portfolio","711.722","294.05868596974","TRUE","Australia",,"GeomLine"
+"Australia","2025","FALSE","portfolio","804.416","332.356611054645","TRUE","Australia",,"GeomLine"
+"Australia","2015","FALSE","portfolio","242.034","100","TRUE","Australia",,"GeomLine"
+"Australia","2016","FALSE","portfolio","237.271","98.032094664386","TRUE","Australia",,"GeomLine"
+"Australia","2018","FALSE","portfolio","303.42","125.362552368675","TRUE","Australia",,"GeomLine"
+"Australia","2019","FALSE","portfolio","344.334","142.266788963534","TRUE","Australia",,"GeomLine"
+"Australia","2017","FALSE","portfolio","270.762","111.86940677756","TRUE","Australia",,"GeomLine"
+"Australia","2020","FALSE","portfolio","352.442","145.616731533586","TRUE","Australia",,"GeomLine"
+"Australia","2022","FALSE","portfolio","572.421","236.50437541833","TRUE","Australia",,"GeomLine"
+"Australia","2023","FALSE","portfolio","571.362","236.066833585364","TRUE","Australia",,"GeomLine"
+"Australia","2021","FALSE","portfolio","467.214","193.036515530876","TRUE","Australia",,"GeomLine"
+"Canada","2025","FALSE","portfolio","2899.665","292.306707500247","FALSE","Canada",,"GeomTextRepel"
+"France","2025","FALSE","portfolio","1081.87","394.510467452622","FALSE","France",,"GeomTextRepel"
+"Germany","2025","FALSE","portfolio","800.45","232.869020812605","FALSE","Germany",,"GeomTextRepel"
+"United Kingdom","2025","FALSE","portfolio","3462.111","239.040100418479","FALSE","U.K.",,"GeomTextRepel"
+"Australia","2025","FALSE","portfolio","804.416","332.356611054645","TRUE","Australia",,"GeomTextRepel"
+"Japan","2025","FALSE","portfolio","2882.912","151.487199912983","FALSE","Japan",,"GeomTextRepel"

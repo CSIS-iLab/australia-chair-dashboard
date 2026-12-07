@@ -191,7 +191,7 @@ tile <- function(page, title, text, img) {
 
 tiles <- c(
   tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
-  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, the U.S. positions over time, and annual and quarterly direct investment flows.", "Investment/iip_levels_latest.png"),
+  tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, direct investment flows, and how fast Australian investment in the U.S. has grown against the largest investors.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
   tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
@@ -687,6 +687,25 @@ research_card("trade-overview")
 ::: {.card .view-toggle .view-Annual}
 ![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
 :::
+
+### Investment in the U.S.: Growth Compared
+
+<!-- Total / Direct / Portfolio switch, top right of the chart (theme/navigation.html, 1d) -->
+::: {.card .view-toggle .view-Total}
+![](<Investment/us_investment_growth_total.png>){title="Growth of Investment in the U.S., Australia and the Five Largest Investors"}
+:::
+
+::: {.card .view-toggle .view-Direct}
+![](<Investment/us_investment_growth_direct.png>){title="Growth of Direct Investment in the U.S., Australia and the Five Largest Investors"}
+:::
+
+::: {.card .view-toggle .view-Portfolio}
+![](<Investment/us_investment_growth_portfolio.png>){title="Growth of Portfolio Investment in the U.S., Australia and the Five Largest Investors"}
+:::
+
+### Investment in the U.S.: Australia, Direct and Portfolio
+
+![](<Investment/au_investment_in_us_by_type.png>){title="Australian Investment in the U.S., Direct and Portfolio"}
 
 
 # Data Centers {orientation="columns"}
@@ -1326,7 +1345,7 @@ cat(paste0(
   'Environment and Water (Australian Energy Statistics); Department of Home Affairs; Geoscience Australia; IP Australia; ',
   'Australian Energy Market Operator; Transgrid; Reserve Bank of Australia; U.S. Bureau of Economic Analysis; U.S. Bureau of Labor ',
   'Statistics (also via the Federal Reserve Bank of St. Louis, FRED); U.S. Census Bureau; U.S. Energy Information Administration; ',
-  'U.S. Geological Survey; U.S. Department of State; U.S. Department of Labor; Lawrence Berkeley National Laboratory; ',
+  'U.S. Geological Survey; U.S. Department of State; U.S. Department of Labor; U.S. Department of the Treasury (TIC); Lawrence Berkeley National Laboratory; ',
   'Electric Power Research Institute (EPRI); CAISO; ERCOT; International Monetary Fund; OECD; World Bank; UN Comtrade; IRENA; ',
   'OpenAlex; Epoch AI; PeeringDB; CIA World Factbook; Natural Earth; and company announcements (Amazon Web Services, Blackstone, Microsoft). ',
   'Each chart names its own sources in its footnote.</p>',
