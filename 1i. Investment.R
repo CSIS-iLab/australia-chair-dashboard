@@ -283,9 +283,9 @@ plot_dat <- iip |>
     # second level is drawn on top within each pair
     direction = factor(direction, levels = c("Foreign investment in Australia",
                                              "Australian investment abroad")),
-    # bar labels: billions, or trillions (two decimals) from 1,000bn
+    # bar labels: billions, or trillions (one decimal) from 1,000bn
     label     = ifelse(value_bn >= 1000,
-                       sprintf("%s%.2ftn", cur_sym[[cur]], value_bn / 1000),
+                       sprintf("%s%.1ftn", cur_sym[[cur]], value_bn / 1000),
                        sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(value_bn), big.mark = ","))))
   )
 
@@ -308,8 +308,7 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
   labs(
     title    = sprintf("Two-way investment between Australia and selected major partners, %d", YEAR),
     subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
-    caption  = paste("Source: ABS, International Investment Position, Australia:",
-                     "Supplementary Statistics, Tables 2 and 5.",
+    caption  = paste("Source: ABS, International Investment Position, Australia.",
                      if (cur == "USD") "
 Converted to US$ at the RBA exchange rate on 31 December." else ""),
     x = NULL, y = NULL, fill = NULL
@@ -399,7 +398,7 @@ make_iip_us_ts <- function(cur) {
       plot.margin        = margin(10, 25, 10, 10)
     )
 }
-bar_label_ts <- function(v, cur) ifelse(v >= 1000, sprintf("%s%.2ftn", cur_sym[[cur]], v / 1000),
+bar_label_ts <- function(v, cur) ifelse(v >= 1000, sprintf("%s%.1ftn", cur_sym[[cur]], v / 1000),
                                         sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(v), big.mark = ","))))
 save_both(make_iip_us_ts, file.path(OUT_DIR, "iip_us_over_time.png"),
           function(p, f) ggsave(f, p, width = 9, height = 5.5, dpi = 200, bg = "white"))
@@ -498,12 +497,8 @@ if (us_in_ok) {
            label_name = recode(country, "United Kingdom" = "U.K."))
   MEASURE_TXT <- c(total = "Direct plus portfolio investment", direct = "Direct investment",
                    portfolio = "Portfolio investment")
-  US_IN_SRC <- paste0("Sources: U.S. BEA, foreign direct investment position in the U.S.; U.S. Treasury, TIC annual survey of ",
-                      "foreign holdings of U.S. securities.")
-  # Caveats shared by both charts
-  US_IN_NOTE <- paste0("Direct investment at 31 December, at historical cost, by country of the immediate foreign parent; ",
-                       "portfolio holdings at 30 June, at market value, by the country where the securities are held, ",
-                       "which may understate Australia.")
+  # Footnotes are kept short; the caveats on U.S. data are in the page's Definitions
+  US_IN_SRC <- "Sources: U.S. BEA (direct investment); U.S. Treasury, TIC survey (portfolio holdings)."
   make_growth <- function(m) {
     x <- grow |> filter(measure == m)
     ends <- x |> filter(year == US_IN_LAST)
@@ -520,9 +515,8 @@ if (us_in_ok) {
       labs(title = "Growth of investment in the U.S., Australia and the five largest investors",
            subtitle = sprintf("%s, index (%d = 100)", MEASURE_TXT[[m]], GROWTH_BASE),
            caption = paste0(US_IN_SRC,
-                            "\nThe five largest investors in the U.S. in ", US_IN_LAST, " by direct plus portfolio investment, excluding ",
-                            "financial centers (such as the Cayman Islands, Luxembourg, Ireland, Switzerland, Belgium and the Netherlands). ",
-                            "Measured in US$. ", US_IN_NOTE),
+                            "\nLargest investors in ", US_IN_LAST, ", excluding financial centers such as the Cayman Islands. ",
+                            "U.S. data may understate Australia (see Definitions)."),
            x = NULL, y = NULL) +
       theme_minimal(base_size = 12, base_family = font_family) +
       theme(plot.title = element_text(face = "bold", colour = csis_navy, size = rel(1.2)),
@@ -550,9 +544,8 @@ if (us_in_ok) {
       geom_col(width = 0.75) +
       geom_text(data = filter(tot, year == max(year)), aes(year, value_bn, label = bar_label_ts(value_bn, cur)),
                 inherit.aes = FALSE, vjust = -0.5, size = 3.4, family = font_family, colour = "#2E2E2E", fontface = "bold") +
-      # Golds, so the chart does not echo the navy and red used for the two
-      # directions of investment elsewhere on the page
-      scale_fill_manual(values = c(Direct = "#8A6D00", Portfolio = "#F2A900"),
+      # Two shades of blue: all of it is Australian investment (navy = Australia on this page)
+      scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC"),
                         breaks = c("Direct", "Portfolio"), labels = c("Direct", "Portfolio (shares and bonds)")) +
       scale_y_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                          expand = expansion(mult = c(0, 0.08))) +
@@ -560,7 +553,6 @@ if (us_in_ok) {
       labs(title = "Australian investment in the U.S.",
            subtitle = sprintf("%s billion, %d–%d", cur_sym[[cur]], min(x$year), US_IN_LAST),
            caption = paste0(US_IN_SRC,
-                            "\n", US_IN_NOTE,
                             if (cur == "AUD") "\nConverted to A$ at the RBA exchange rate on 31 December (direct) and 30 June (portfolio)." else ""),
            x = NULL, y = NULL, fill = NULL) +
       theme_minimal(base_size = 12, base_family = font_family) +
@@ -648,9 +640,9 @@ by_type <- by_type |>
 stopifnot("Types of investment not found in Tables 2 and 5" = nrow(by_type) > 0)
 write.csv(by_type, file.path(OUT_DIR, "iip_by_type_latest.csv"), row.names = FALSE)
 
-# Total labels at the end of the bars: billions, or trillions (two decimals) from 1,000bn
+# Total labels at the end of the bars: billions, or trillions (one decimal) from 1,000bn
 bar_label <- function(v, cur) ifelse(v >= 1000,
-                                     sprintf("%s%.2ftn", cur_sym[[cur]], v / 1000),
+                                     sprintf("%s%.1ftn", cur_sym[[cur]], v / 1000),
                                      sprintf("%s%sbn", cur_sym[[cur]], trimws(format(round(v), big.mark = ","))))
 
 make_iip_type <- function(cur) {
@@ -676,10 +668,8 @@ make_iip_type <- function(cur) {
     labs(
       title    = sprintf("Two-way investment by type, %d", YEAR),
       subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
-      caption  = paste0("Source: ABS, International Investment Position, Australia: Supplementary Statistics, Tables 2 and 5.",
-                        "\nDirect = a lasting interest (10% or more of voting power). Portfolio = shares and bonds.",
-                        " Other = loans, deposits, trade credit, derivatives and reserves.",
-                        if (any(by_type$np)) "\nSome partner-type values are not published by the ABS and are left out, so totals here can be lower than on the By Partner chart. Published components only." else "\nPublished components only.",
+      caption  = paste0("Source: ABS, International Investment Position, Australia.",
+                        if (any(by_type$np)) "\nValues the ABS does not publish are left out." else "",
                         if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
       x = NULL, y = NULL, fill = NULL
     ) +

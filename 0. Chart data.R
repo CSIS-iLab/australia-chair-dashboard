@@ -740,10 +740,10 @@ hover_value <- function(built, v, whole, axis = "y") {
     out <- tryCatch(f(round(v, digits)), error = function(e) NULL)
   }
   res <- if (is.null(out) || !length(out) || is.na(out[1]) || !nzchar(out[1])) plain(v) else as.character(out[1])
-  # Values of 1,000bn or more read as trillions, as the chart labels do (A$1,361.2bn -> A$1.36tn)
+  # Values of 1,000bn or more read as trillions, as the chart labels do (A$1,361.2bn -> A$1.4tn)
   m <- regmatches(res, regexec("^(-?)(A\\$|US\\$|\\$)([0-9,]+(\\.[0-9]+)?)bn$", res))[[1]]
   if (length(m) && as.numeric(gsub(",", "", m[4])) >= 1000)
-    res <- sprintf("%s%s%.2ftn", m[2], m[3], as.numeric(gsub(",", "", m[4])) / 1000)
+    res <- sprintf("%s%s%.1ftn", m[2], m[3], as.numeric(gsub(",", "", m[4])) / 1000)
   # A unit the axis leaves out can be added for the pop-ups with labs(hover_suffix = "/MWh")
   sfx <- built$plot$labels$hover_suffix
   if (axis == "y" && is.character(sfx)) res <- paste0(res, sfx)

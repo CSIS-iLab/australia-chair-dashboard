@@ -48,7 +48,7 @@ takeaway <- function(chart, aud, usd = aud) {
 # Money for takeaways: A$1.4tn, A$911bn, A$60.5bn, A$850m (no decimals from
 # 100bn up)
 fmt_bn <- function(bn, sym = "A$", digits = 1) {
-  ifelse(abs(bn) >= 1000, sprintf("%s%.2ftn", sym, bn / 1000),
+  ifelse(abs(bn) >= 1000, sprintf("%s%.1ftn", sym, bn / 1000),
          ifelse(abs(bn) >= 100, sprintf("%s%.0fbn", sym, bn),
          ifelse(abs(bn) >= 1, sprintf(paste0("%s%.", digits, "fbn"), sym, bn),
                 sprintf("%s%.0fm", sym, bn * 1000))))
