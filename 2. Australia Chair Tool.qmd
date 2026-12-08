@@ -1056,7 +1056,7 @@ map
 ### Production, Reserves and Import Reliance
 
 ```{r}
-#| title: "Australia's Share of World Production and U.S. Import Reliance"
+#| title: "Australia's Share of World Production and Reserves, and U.S. Import Reliance"
 #| echo: false
 #| output: asis
 #| padding: 0
