@@ -1099,12 +1099,16 @@ if (!file.exists(mtab_file)) {
 # its support or status changes. Rows show in the file's order: refining and
 # processing first, the two most advanced on top. Amounts are written as
 # announced, in the currency announced, so they do not follow the A$/US$ toggle.
+# A row with more than one source lists them in source_label and source_url,
+# separated by " | "; the project name links to the first.
 jp_file <- "Critical minerals/minerals_joint_projects.csv"
 jp <- tryCatch(read.csv(jp_file, stringsAsFactors = FALSE, check.names = FALSE), error = function(e) NULL)
 if (is.null(jp) || !nrow(jp)) {
   cat("<p style='color:#5E6B78'>No joint projects data found.</p>")
 } else {
   jp <- jp[order(jp$order), ]
+  split_src <- function(x) trimws(strsplit(as.character(x), "|", fixed = TRUE)[[1]])
+  first_url <- vapply(jp$source_url, function(u) split_src(u)[1], "")
   esc <- function(x) htmltools::htmlEscape(as.character(x))
   # "$" written as &#36; so Pandoc does not read text between two dollar signs as math
   txt <- function(x) gsub("$", "&#36;", esc(x), fixed = TRUE)
@@ -1113,12 +1117,14 @@ if (is.null(jp) || !nrow(jp)) {
     '<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a><div class="jp-co">%s</div></td>',
     '<td>%s<div class="jp-co">%s</div></td><td><span class="jp-stage %s">%s</span></td>',
     '<td>%s</td><td>%s</td><td>%s</td></tr>'),
-    esc(jp$source_url[i]), txt(jp$project[i]), txt(jp$company[i]),
+    esc(first_url[i]), txt(jp$project[i]), txt(jp$company[i]),
     txt(jp$mineral[i]), txt(jp$location[i]),
     if (is.na(stage_cls[jp$stage[i]])) "jp-nd" else stage_cls[jp$stage[i]], txt(jp$stage[i]),
     txt(jp$us_support[i]), txt(jp$au_support[i]), txt(jp$status[i])), "")
   rows <- paste(rows, collapse = "")                      # one table, all rows
-  srcs <- unique(jp[, c("source_label", "source_url")])
+  srcs <- do.call(rbind, lapply(seq_len(nrow(jp)), function(i)
+    data.frame(source_label = split_src(jp$source_label[i]), source_url = split_src(jp$source_url[i]))))
+  srcs <- srcs[!duplicated(srcs$source_url), ]
   checked <- format(as.Date(max(jp$as_of)), "%e %B %Y")
   csv_uri <- paste0("data:text/csv;base64,", base64enc::base64encode(jp_file))
   cat(paste0(
@@ -1141,10 +1147,10 @@ if (is.null(jp) || !nrow(jp)) {
     '<th>U.S. support</th><th>Australian support</th><th>Status</th></tr></thead><tbody>',
     rows, '</tbody></table>',
     '<p class="us-dc-note">Most support is a letter of interest or a conditional commitment, not a final loan or investment. ',
-    'Amounts are as announced, in the currency announced; the April 2026 Tronox and Ardea figures were announced as &#36; without a currency. ',
+    'Amounts are as announced, in the currency announced; the April 2026 Tronox and Ardea figures, announced by the Australian Government with no currency stated, are taken to be A&#36;. ',
     'The Australian Government says more than A&#36;6bn in support has been announced under the Framework; ',
     'projects for vanadium and scandium given indicative support but not named are not listed. ',
-    'Not disclosed: no figure or detail in the announcements. Checked ', trimws(checked), '. Sources: ',
+    'Amount not disclosed: support announced without a figure. None announced: no support from that government has been announced. Checked ', trimws(checked), '. Sources: ',
     paste(sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', esc(srcs$source_url), txt(srcs$source_label)), collapse = "; "),
     '. ',
     '<a href="', csv_uri, '" download="us_australia_joint_minerals_projects.csv">Download data (CSV)</a></p>',
