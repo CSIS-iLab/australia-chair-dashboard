@@ -183,9 +183,9 @@ stats <- c(
   # figures come first so they stay side by side however the figures wrap
   stat2("trade-overview", rank_txt(total_rank), "Australia&#39;s trading partner", "Australia's Trade by Partner|Total"),
   stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner", "Australia's Trade by Partner|Services"),
+  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S.", "U.S. Trade Balance with Australia|By Year"),
   stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank)), "By Partner"),
   stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank)), "By Partner"),
-  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S.", "U.S. Trade Balance with Australia|By Year"),
   stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia", "Patents|Applications")
 )
 
