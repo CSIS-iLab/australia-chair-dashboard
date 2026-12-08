@@ -1084,6 +1084,74 @@ if (!file.exists(mtab_file)) {
 }
 ```
 
+### Joint Projects
+
+```{r}
+#| title: "U.S.-Australia Joint Critical Minerals Projects"
+#| echo: false
+#| output: asis
+#| padding: 0
+
+# Projects the two governments have backed under the October 2025 U.S.-Australia
+# Critical Minerals Framework (Dec 2026). Kept by hand in
+# 'Critical minerals/minerals_joint_projects.csv', one row per project with its
+# source and the date it was checked; edit that file when a project is added or
+# its support or status changes. Rows show in the file's order: refining and
+# processing first, the two most advanced on top. Amounts are written as
+# announced, in the currency announced, so they do not follow the A$/US$ toggle.
+jp_file <- "Critical minerals/minerals_joint_projects.csv"
+jp <- tryCatch(read.csv(jp_file, stringsAsFactors = FALSE, check.names = FALSE), error = function(e) NULL)
+if (is.null(jp) || !nrow(jp)) {
+  cat("<p style='color:#5E6B78'>No joint projects data found.</p>")
+} else {
+  jp <- jp[order(jp$order), ]
+  esc <- function(x) htmltools::htmlEscape(as.character(x))
+  # "$" written as &#36; so Pandoc does not read text between two dollar signs as math
+  txt <- function(x) gsub("$", "&#36;", esc(x), fixed = TRUE)
+  stage_cls <- c("Refining/processing" = "jp-ref", "Mine and processing" = "jp-mp", "Mine" = "jp-mine")
+  rows <- vapply(seq_len(nrow(jp)), function(i) sprintf(paste0(
+    '<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a><div class="jp-co">%s</div></td>',
+    '<td>%s<div class="jp-co">%s</div></td><td><span class="jp-stage %s">%s</span></td>',
+    '<td>%s</td><td>%s</td><td>%s</td></tr>'),
+    esc(jp$source_url[i]), txt(jp$project[i]), txt(jp$company[i]),
+    txt(jp$mineral[i]), txt(jp$location[i]),
+    if (is.na(stage_cls[jp$stage[i]])) "jp-nd" else stage_cls[jp$stage[i]], txt(jp$stage[i]),
+    txt(jp$us_support[i]), txt(jp$au_support[i]), txt(jp$status[i])), "")
+  rows <- paste(rows, collapse = "")                      # one table, all rows
+  srcs <- unique(jp[, c("source_label", "source_url")])
+  checked <- format(as.Date(max(jp$as_of)), "%e %B %Y")
+  csv_uri <- paste0("data:text/csv;base64,", base64enc::base64encode(jp_file))
+  cat(paste0(
+    '<div class="us-dc jp-wrap">',
+    '<style>',
+    '.jp-wrap{max-width:none;height:100%;overflow:auto;}',
+    '.jp-sub{color:#5E6B78;font-size:0.9rem;margin:0 0 8px;}',
+    '.jp-wrap .us-dc-table{font-size:0.84rem;}',
+    '.jp-wrap .us-dc-table th{position:sticky;top:0;background:#FFFFFF;z-index:1;}',
+    '.jp-wrap .us-dc-table td:nth-child(1){min-width:9rem;}',
+    '.jp-wrap .us-dc-table td:nth-child(4),.jp-wrap .us-dc-table td:nth-child(5){min-width:9rem;}',
+    '.jp-co{font-weight:400;color:#5E6B78;font-size:0.8rem;margin-top:2px;}',
+    '.jp-stage{display:inline-block;padding:1px 7px;border-radius:9px;font-size:0.76rem;white-space:nowrap;border:1px solid #C9D1DD;color:#1F2A3A;}',
+    '.jp-ref{background:#00205B;border-color:#00205B;color:#FFFFFF;}',
+    '.jp-mp{background:#DCE6F2;border-color:#B7C8DF;}',
+    '.jp-nd{color:#5E6B78;font-style:italic;}',
+    '</style>',
+    '<p class="jp-sub">Projects backed under the October 2025 U.S.-Australia Critical Minerals Framework; refining and processing projects first</p>',
+    '<table class="us-dc-table"><thead><tr><th>Project</th><th>Mineral and location</th><th>Stage</th>',
+    '<th>U.S. support</th><th>Australian support</th><th>Status</th></tr></thead><tbody>',
+    rows, '</tbody></table>',
+    '<p class="us-dc-note">Most support is a letter of interest or a conditional commitment, not a final loan or investment. ',
+    'Amounts are as announced, in the currency announced; the April 2026 Tronox and Ardea figures were announced as &#36; without a currency. ',
+    'The Australian Government says more than A&#36;6bn in support has been announced under the Framework; ',
+    'projects for vanadium and scandium given indicative support but not named are not listed. ',
+    'Not disclosed: no figure or detail in the announcements. Checked ', trimws(checked), '. Sources: ',
+    paste(sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', esc(srcs$source_url), txt(srcs$source_label)), collapse = "; "),
+    '. ',
+    '<a href="', csv_uri, '" download="us_australia_joint_minerals_projects.csv">Download data (CSV)</a></p>',
+    '</div>'))
+}
+```
+
 ## Column {.tabset title="CSIS Research"}
 
 ### Related Analysis
