@@ -150,7 +150,13 @@ two_way_rank <- function(f, us_pattern) safely_num({
        top  = sub(" \\(.*$", "", names(tot)[1]))
 })
 svc_rank   <- two_way_rank("Trade/services_trade_by_partner_data.csv", "^United States")
-goods_rank <- two_way_rank("Trade/goods_trade_by_partner_data.csv", "^United States")
+# Goods plus services (the Trade page's Total tab; partner names carry their rank)
+total_rank <- safely_num({
+  d <- read.csv("Trade/total_trade_by_partner_data.csv", check.names = FALSE)
+  d$country <- sub("^[0-9]+\\. ", "", d$partner)
+  tot <- sort(tapply(d$value_bn, d$country, sum), decreasing = TRUE)
+  list(rank = which(grepl("^United States", names(tot)))[1], top = names(tot)[1])
+})
 after_top  <- function(r) if (!is.null(r) && isTRUE(r$rank > 1)) paste0(", after ", r$top) else ""
 rank_num   <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 
@@ -166,17 +172,21 @@ rank_fig <- function(r) if (is.null(r) || is.na(r$rank)) "a leading" else fig(pa
 # Patents: the U.S. is the largest country of origin of patent applicants in
 # Australia (IP RAPID, standard patents filed in 2025: U.S. 41%, China 10%,
 # Australia 9%; checked Nov 2026)
-stat2 <- function(page, num, label) sprintf(
-  '<a class="ov-stat" href="#%s" data-page="%s"><div class="ov-stat-num">%s</div><div class="ov-stat-label">%s</div></a>',
-  page, page, num, label)
+# `go` opens a chart on that page: "Card|Tab" as the page's left-hand menu
+# names them (theme/navigation.html), e.g. "Australia's Trade by Partner|Total"
+stat2 <- function(page, num, label, go = "") sprintf(
+  '<a class="ov-stat" href="#%s" data-page="%s" data-go="%s"><div class="ov-stat-num">%s</div><div class="ov-stat-label">%s</div></a>',
+  page, page, htmltools::htmlEscape(go, attribute = TRUE), num, label)
 rank_txt <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 stats <- c(
-  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank))),
-  stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank))),
-  stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner"),
-  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S."),
-  stat2("trade-overview", rank_txt(goods_rank), "Australia&#39;s goods trading partner"),
-  stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia")
+  # Goods plus services since Dec 2026 (was goods only); the two trading partner
+  # figures come first so they stay side by side however the figures wrap
+  stat2("trade-overview", rank_txt(total_rank), "Australia&#39;s trading partner", "Australia's Trade by Partner|Total"),
+  stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner", "Australia's Trade by Partner|Services"),
+  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S.", "U.S. Trade Balance with Australia|By Year"),
+  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank)), "By Partner"),
+  stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank)), "By Partner"),
+  stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia", "Patents|Applications")
 )
 
 # Page buttons: trade first, as in the Key Figures; each thumbnail is the
@@ -292,6 +302,14 @@ cat(paste0(
   '  var a = e.target.closest("[data-page]"); if (!a) return;',
   '  var nav = document.querySelector(\'.navbar .nav-link[href="#\' + a.dataset.page + \'"]\');',
   '  if (nav) { e.preventDefault(); nav.click(); window.scrollTo(0, 0);',
+  # data-go="Card|Tab": open that chart through the page's left-hand menu
+  '    if (a.dataset.go) setTimeout(function () {',
+  '      var want = a.dataset.go.split("|"), seen = want.length < 2, pg = document.getElementById(a.dataset.page);',
+  '      var bs = pg ? pg.querySelectorAll(\'nav[aria-label="Charts on this page"] button\') : [];',
+  '      for (var i = 0; i < bs.length; i++) { var t = bs[i].textContent.trim();',
+  '        if (!seen) { if (t === want[0]) seen = true; continue; }',
+  '        if (t === want[want.length - 1]) { bs[i].click(); break; } }',
+  '    }, 60);',
   # "Author contact information" also scrolls the Methodology page to the authors
   '    var t = a.dataset.scroll && document.getElementById(a.dataset.scroll);',
   # (scrolls only the page's own card, never the CSIS page around an embed)
@@ -915,10 +933,13 @@ mines <- mines |>
                         "<br>Status: ", Status, "<br>State: ", State))
 
 sd <- SharedData$new(mines)
-filter_family <- filter_select("family", "End-Use Family", sd, ~Family, multiple = TRUE)
-filter_status <- filter_select("status", "Lifecycle Stage", sd, ~Status, multiple = TRUE)
+# Tick boxes rather than drop-downs, so the choices are in view. The map opens
+# with no sites shown: ticking a box shows the sites that match (see the
+# sidebar chunk below).
+filter_status <- filter_checkbox("status", "Lifecycle stage", sd, ~Status)
+filter_family <- filter_checkbox("family", "End-use family", sd, ~Family)
 
-map <- leaflet(sd) |>                       # no fixed height -> fills the card
+map <- leaflet(sd, elementId = "cm-map") |>   # no fixed height -> fills the card
   # Esri basemaps: CARTO's (used before) now need an API key and show a
   # watermark without one
   addProviderTiles(providers$Esri.WorldGrayCanvas, group = "Light") |>
@@ -942,8 +963,83 @@ map <- leaflet(sd) |>                       # no fixed height -> fills the card
 
 ```{r}
 #| echo: false
-filter_family
-filter_status
+# The map opens empty. Ticking any box shows the matching sites; with nothing
+# ticked the sites are hidden and a prompt sits on the map. Boxes in both lists
+# combine (a stage and a family shows sites that are both). In print, an empty
+# map prints with every site, rather than blank.
+cm_swatch <- paste(sprintf('#status input[value="%s"] + span::before{background:%s;}',
+                           status_levels, pal(status_levels)), collapse = "")
+htmltools::tagList(
+  tags$div(class = "cm-filter-head",
+    tags$p(class = "cm-filter-title", "Choose sites to show on the map"),
+    tags$p(class = "cm-filter-hint", "Tick one or more boxes. Ticking boxes in both lists shows sites that match both."),
+    tags$div(class = "cm-filter-btns",
+      tags$button(type = "button", id = "cm-show-all", class = "cm-btn cm-btn-main", "Show all sites"),
+      tags$button(type = "button", id = "cm-clear", class = "cm-btn", "Clear"))),
+  filter_status,
+  filter_family,
+  tags$style(HTML(paste0(
+    '.cm-filter-head{margin-bottom:12px;}',
+    '.cm-filter-title{font-weight:700;color:#00205B;font-size:0.98rem;margin:0 0 4px;padding-right:24px;}',
+    '.cm-filter-hint{color:#5E6B78;font-size:0.82rem;margin:0 0 8px;line-height:1.35;}',
+    '.cm-filter-btns{display:flex;gap:6px;}',
+    '.cm-btn{border:1px solid #00205B;background:#fff;color:#00205B;border-radius:4px;padding:3px 10px;font-size:0.82rem;cursor:pointer;}',
+    '.cm-btn-main{background:#00205B;color:#fff;}',
+    '.cm-btn:hover{background:#DCE6F2;color:#00205B;}',
+    '.cm-btn:focus-visible{outline:2px solid #C9A227;outline-offset:2px;}',
+    '#status .control-label,#family .control-label{font-weight:700;color:#1F2A3A;font-size:0.9rem;margin-bottom:4px;}',
+    '#status .checkbox,#family .checkbox{margin:0 0 3px;}',
+    '#status .checkbox label,#family .checkbox label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.86rem;padding:3px 6px;border-radius:4px;}',
+    '#status .checkbox label:hover,#family .checkbox label:hover{background:#EEF2F7;}',
+    '#status input[type=checkbox],#family input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#00205B;cursor:pointer;}',
+    '#status input + span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff;box-shadow:0 0 0 1px #C9D1DD;}',
+    cm_swatch,
+    '#cm-map.cm-empty .leaflet-overlay-pane path.leaflet-interactive{display:none;}',
+    '#cm-map .cm-prompt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:450;pointer-events:none;',
+    'background:rgba(255,255,255,0.95);border:1px solid #C9D1DD;border-left:4px solid #C9A227;border-radius:6px;',
+    'padding:10px 14px;max-width:80%;text-align:center;color:#00205B;font-weight:600;font-size:0.95rem;box-shadow:0 2px 8px rgba(0,0,0,0.12);}',
+    '#cm-map:not(.cm-empty) .cm-prompt{display:none;}',
+    '@media print{#cm-map.cm-empty .leaflet-overlay-pane path.leaflet-interactive{display:inline !important;}#cm-map .cm-prompt{display:none !important;}}'
+  ))),
+  tags$script(HTML('
+(function () {
+  function boxes() { return document.querySelectorAll("#status input[type=checkbox], #family input[type=checkbox]"); }
+  function sync() {
+    var map = document.getElementById("cm-map");
+    if (!map) return;
+    if (!map.querySelector(".cm-prompt")) {
+      var p = document.createElement("div");
+      p.className = "cm-prompt"; p.setAttribute("role", "status");
+      p.textContent = "Tick a lifecycle stage or end-use family to show sites";
+      map.appendChild(p);
+    }
+    var any = Array.prototype.some.call(boxes(), function (b) { return b.checked; });
+    map.classList.toggle("cm-empty", !any);
+  }
+  function setBoxes(sel, on) {
+    document.querySelectorAll(sel).forEach(function (b) {
+      if (b.checked !== on) { b.checked = on; b.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target.closest && e.target.closest("#status, #family")) sync();
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest("#cm-show-all")) {          // every stage ticked, no family filter: all sites
+      setBoxes("#family input[type=checkbox]", false);
+      setBoxes("#status input[type=checkbox]", true);
+      sync();
+    } else if (e.target.closest("#cm-clear")) {
+      setBoxes("#status input[type=checkbox], #family input[type=checkbox]", false);
+      sync();
+    }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync); else sync();
+  window.addEventListener("load", sync);
+})();
+'))
+)
 ```
 
 ## Column {.tabset title="Australia's Critical Minerals"}
@@ -951,7 +1047,7 @@ filter_status
 ### Map
 
 ```{r}
-#| title: "Critical Minerals Map: Hover and Click Each Location for Details"
+#| title: "Critical Minerals Map: Choose Sites to Show, Then Click Each for Details"
 #| echo: false
 #| padding: 0
 map
@@ -1064,6 +1160,78 @@ if (!file.exists(mtab_file)) {
     'rows.forEach(function(r){body.appendChild(r);});});});',
     '})();</script>'
   ))
+}
+```
+
+### Joint Projects
+
+```{r}
+#| title: "U.S.-Australia Joint Critical Minerals Projects"
+#| echo: false
+#| output: asis
+#| padding: 0
+
+# Projects the two governments have backed under the October 2025 U.S.-Australia
+# Critical Minerals Framework (Dec 2026). Kept by hand in
+# 'Critical minerals/minerals_joint_projects.csv', one row per project with its
+# source and the date it was checked; edit that file when a project is added or
+# its support or status changes. Rows show in the file's order: refining and
+# processing first, the two most advanced on top. Amounts are written as
+# announced, in the currency announced, so they do not follow the A$/US$ toggle.
+# A row with more than one source lists them in source_label and source_url,
+# separated by " | "; the project name links to the first.
+jp_file <- "Critical minerals/minerals_joint_projects.csv"
+jp <- tryCatch(read.csv(jp_file, stringsAsFactors = FALSE, check.names = FALSE), error = function(e) NULL)
+if (is.null(jp) || !nrow(jp)) {
+  cat("<p style='color:#5E6B78'>No joint projects data found.</p>")
+} else {
+  jp <- jp[order(jp$order), ]
+  split_src <- function(x) trimws(strsplit(as.character(x), "|", fixed = TRUE)[[1]])
+  first_url <- vapply(jp$source_url, function(u) split_src(u)[1], "")
+  esc <- function(x) htmltools::htmlEscape(as.character(x))
+  # "$" written as &#36; so Pandoc does not read text between two dollar signs as math
+  txt <- function(x) gsub("$", "&#36;", esc(x), fixed = TRUE)
+  stage_cls <- c("Refining/processing" = "jp-ref", "Mine and processing" = "jp-mp", "Mine" = "jp-mine")
+  rows <- vapply(seq_len(nrow(jp)), function(i) sprintf(paste0(
+    '<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a><div class="jp-co">%s</div></td>',
+    '<td>%s<div class="jp-co">%s</div></td><td><span class="jp-stage %s">%s</span></td>',
+    '<td>%s</td><td>%s</td><td>%s</td></tr>'),
+    esc(first_url[i]), txt(jp$project[i]), txt(jp$company[i]),
+    txt(jp$mineral[i]), txt(jp$location[i]),
+    if (is.na(stage_cls[jp$stage[i]])) "jp-nd" else stage_cls[jp$stage[i]], txt(jp$stage[i]),
+    txt(jp$us_support[i]), txt(jp$au_support[i]), txt(jp$status[i])), "")
+  rows <- paste(rows, collapse = "")                      # one table, all rows
+  srcs <- do.call(rbind, lapply(seq_len(nrow(jp)), function(i)
+    data.frame(source_label = split_src(jp$source_label[i]), source_url = split_src(jp$source_url[i]))))
+  srcs <- srcs[!duplicated(srcs$source_url), ]
+  checked <- format(as.Date(max(jp$as_of)), "%e %B %Y")
+  csv_uri <- paste0("data:text/csv;base64,", base64enc::base64encode(jp_file))
+  cat(paste0(
+    '<div class="us-dc jp-wrap">',
+    '<style>',
+    '.jp-wrap{max-width:none;height:100%;overflow:auto;}',
+    '.jp-sub{color:#5E6B78;font-size:0.9rem;margin:0 0 8px;}',
+    '.jp-wrap .us-dc-table{font-size:0.84rem;}',
+    '.jp-wrap .us-dc-table th{position:sticky;top:0;background:#FFFFFF;z-index:1;}',
+    '.jp-wrap .us-dc-table td:nth-child(1){min-width:9rem;}',
+    '.jp-wrap .us-dc-table td:nth-child(4),.jp-wrap .us-dc-table td:nth-child(5){min-width:9rem;}',
+    '.jp-co{font-weight:400;color:#5E6B78;font-size:0.8rem;margin-top:2px;}',
+    '.jp-stage{display:inline-block;padding:1px 7px;border-radius:9px;font-size:0.76rem;white-space:nowrap;border:1px solid #C9D1DD;color:#1F2A3A;}',
+    '.jp-ref{background:#00205B;border-color:#00205B;color:#FFFFFF;}',
+    '.jp-mp{background:#DCE6F2;border-color:#B7C8DF;}',
+    '.jp-nd{color:#5E6B78;font-style:italic;}',
+    '</style>',
+    '<p class="jp-sub">Projects backed under the October 2025 U.S.-Australia Critical Minerals Framework; refining and processing projects first</p>',
+    '<table class="us-dc-table"><thead><tr><th>Project</th><th>Mineral and location</th><th>Stage</th>',
+    '<th>U.S. support</th><th>Australian support</th><th>Status</th></tr></thead><tbody>',
+    rows, '</tbody></table>',
+    '<p class="us-dc-note">Most support is a letter of interest or a conditional commitment, not a final loan or investment. ',
+    'Projects for vanadium and scandium given indicative support but not named are not listed. ',
+    'Amount not disclosed: support announced without a figure. Updated ', trimws(checked), '. Sources: ',
+    paste(sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', esc(srcs$source_url), txt(srcs$source_label)), collapse = "; "),
+    '. ',
+    '<a href="', csv_uri, '" download="us_australia_joint_minerals_projects.csv">Download data (CSV)</a></p>',
+    '</div>'))
 }
 ```
 
