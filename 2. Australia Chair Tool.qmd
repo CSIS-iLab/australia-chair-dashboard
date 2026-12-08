@@ -1053,7 +1053,7 @@ htmltools::tagList(
 map
 ```
 
-### Australia's Global Share
+### Production, Reserves and Import Reliance
 
 ```{r}
 #| title: "Australia's Share of World Production and U.S. Import Reliance"
