@@ -150,7 +150,13 @@ two_way_rank <- function(f, us_pattern) safely_num({
        top  = sub(" \\(.*$", "", names(tot)[1]))
 })
 svc_rank   <- two_way_rank("Trade/services_trade_by_partner_data.csv", "^United States")
-goods_rank <- two_way_rank("Trade/goods_trade_by_partner_data.csv", "^United States")
+# Goods plus services (the Trade page's Total tab; partner names carry their rank)
+total_rank <- safely_num({
+  d <- read.csv("Trade/total_trade_by_partner_data.csv", check.names = FALSE)
+  d$country <- sub("^[0-9]+\\. ", "", d$partner)
+  tot <- sort(tapply(d$value_bn, d$country, sum), decreasing = TRUE)
+  list(rank = which(grepl("^United States", names(tot)))[1], top = names(tot)[1])
+})
 after_top  <- function(r) if (!is.null(r) && isTRUE(r$rank > 1)) paste0(", after ", r$top) else ""
 rank_num   <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 
@@ -166,17 +172,20 @@ rank_fig <- function(r) if (is.null(r) || is.na(r$rank)) "a leading" else fig(pa
 # Patents: the U.S. is the largest country of origin of patent applicants in
 # Australia (IP RAPID, standard patents filed in 2025: U.S. 41%, China 10%,
 # Australia 9%; checked Nov 2026)
-stat2 <- function(page, num, label) sprintf(
-  '<a class="ov-stat" href="#%s" data-page="%s"><div class="ov-stat-num">%s</div><div class="ov-stat-label">%s</div></a>',
-  page, page, num, label)
+# `go` opens a chart on that page: "Card|Tab" as the page's left-hand menu
+# names them (theme/navigation.html), e.g. "Australia's Trade by Partner|Total"
+stat2 <- function(page, num, label, go = "") sprintf(
+  '<a class="ov-stat" href="#%s" data-page="%s" data-go="%s"><div class="ov-stat-num">%s</div><div class="ov-stat-label">%s</div></a>',
+  page, page, htmltools::htmlEscape(go, attribute = TRUE), num, label)
 rank_txt <- function(r) if (is.null(r) || is.na(r$rank)) "n/a" else paste0("#", r$rank)
 stats <- c(
-  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank))),
-  stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank))),
-  stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner"),
-  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S."),
-  stat2("trade-overview", rank_txt(goods_rank), "Australia&#39;s goods trading partner"),
-  stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia")
+  stat2("investment", money0(us_in, us_in_usd), sprintf("Australia&#39;s %s foreign investor", rank_word(us_in_rank)), "By Partner"),
+  stat2("investment", money0(us_out, us_out_usd), sprintf("The %s destination for Australian investment", rank_word(us_out_rank)), "By Partner"),
+  stat2("trade-overview", rank_txt(svc_rank), "Australia&#39;s services trading partner", "Australia's Trade by Partner|Services"),
+  stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S.", "U.S. Trade Balance with Australia|By Year"),
+  # Goods plus services since Dec 2026 (was goods only)
+  stat2("trade-overview", rank_txt(total_rank), "Australia&#39;s trading partner", "Australia's Trade by Partner|Total"),
+  stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia", "Patents|Applications")
 )
 
 # Page buttons: trade first, as in the Key Figures; each thumbnail is the
@@ -292,6 +301,14 @@ cat(paste0(
   '  var a = e.target.closest("[data-page]"); if (!a) return;',
   '  var nav = document.querySelector(\'.navbar .nav-link[href="#\' + a.dataset.page + \'"]\');',
   '  if (nav) { e.preventDefault(); nav.click(); window.scrollTo(0, 0);',
+  # data-go="Card|Tab": open that chart through the page's left-hand menu
+  '    if (a.dataset.go) setTimeout(function () {',
+  '      var want = a.dataset.go.split("|"), seen = want.length < 2, pg = document.getElementById(a.dataset.page);',
+  '      var bs = pg ? pg.querySelectorAll(\'nav[aria-label="Charts on this page"] button\') : [];',
+  '      for (var i = 0; i < bs.length; i++) { var t = bs[i].textContent.trim();',
+  '        if (!seen) { if (t === want[0]) seen = true; continue; }',
+  '        if (t === want[want.length - 1]) { bs[i].click(); break; } }',
+  '    }, 60);',
   # "Author contact information" also scrolls the Methodology page to the authors
   '    var t = a.dataset.scroll && document.getElementById(a.dataset.scroll);',
   # (scrolls only the page's own card, never the CSIS page around an embed)
