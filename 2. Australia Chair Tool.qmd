@@ -932,10 +932,13 @@ mines <- mines |>
                         "<br>Status: ", Status, "<br>State: ", State))
 
 sd <- SharedData$new(mines)
-filter_family <- filter_select("family", "End-Use Family", sd, ~Family, multiple = TRUE)
-filter_status <- filter_select("status", "Lifecycle Stage", sd, ~Status, multiple = TRUE)
+# Tick boxes rather than drop-downs, so the choices are in view. The map opens
+# with no sites shown: ticking a box shows the sites that match (see the
+# sidebar chunk below).
+filter_status <- filter_checkbox("status", "Lifecycle stage", sd, ~Status)
+filter_family <- filter_checkbox("family", "End-use family", sd, ~Family)
 
-map <- leaflet(sd) |>                       # no fixed height -> fills the card
+map <- leaflet(sd, elementId = "cm-map") |>   # no fixed height -> fills the card
   # Esri basemaps: CARTO's (used before) now need an API key and show a
   # watermark without one
   addProviderTiles(providers$Esri.WorldGrayCanvas, group = "Light") |>
@@ -959,8 +962,83 @@ map <- leaflet(sd) |>                       # no fixed height -> fills the card
 
 ```{r}
 #| echo: false
-filter_family
-filter_status
+# The map opens empty. Ticking any box shows the matching sites; with nothing
+# ticked the sites are hidden and a prompt sits on the map. Boxes in both lists
+# combine (a stage and a family shows sites that are both). In print, an empty
+# map prints with every site, rather than blank.
+cm_swatch <- paste(sprintf('#status input[value="%s"] + span::before{background:%s;}',
+                           status_levels, pal(status_levels)), collapse = "")
+htmltools::tagList(
+  tags$div(class = "cm-filter-head",
+    tags$p(class = "cm-filter-title", "Choose sites to show on the map"),
+    tags$p(class = "cm-filter-hint", "Tick one or more boxes. Ticking boxes in both lists shows sites that match both."),
+    tags$div(class = "cm-filter-btns",
+      tags$button(type = "button", id = "cm-show-all", class = "cm-btn cm-btn-main", "Show all sites"),
+      tags$button(type = "button", id = "cm-clear", class = "cm-btn", "Clear"))),
+  filter_status,
+  filter_family,
+  tags$style(HTML(paste0(
+    '.cm-filter-head{margin-bottom:12px;}',
+    '.cm-filter-title{font-weight:700;color:#00205B;font-size:0.98rem;margin:0 0 4px;padding-right:24px;}',
+    '.cm-filter-hint{color:#5E6B78;font-size:0.82rem;margin:0 0 8px;line-height:1.35;}',
+    '.cm-filter-btns{display:flex;gap:6px;}',
+    '.cm-btn{border:1px solid #00205B;background:#fff;color:#00205B;border-radius:4px;padding:3px 10px;font-size:0.82rem;cursor:pointer;}',
+    '.cm-btn-main{background:#00205B;color:#fff;}',
+    '.cm-btn:hover{background:#DCE6F2;color:#00205B;}',
+    '.cm-btn:focus-visible{outline:2px solid #C9A227;outline-offset:2px;}',
+    '#status .control-label,#family .control-label{font-weight:700;color:#1F2A3A;font-size:0.9rem;margin-bottom:4px;}',
+    '#status .checkbox,#family .checkbox{margin:0 0 3px;}',
+    '#status .checkbox label,#family .checkbox label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.86rem;padding:3px 6px;border-radius:4px;}',
+    '#status .checkbox label:hover,#family .checkbox label:hover{background:#EEF2F7;}',
+    '#status input[type=checkbox],#family input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#00205B;cursor:pointer;}',
+    '#status input + span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff;box-shadow:0 0 0 1px #C9D1DD;}',
+    cm_swatch,
+    '#cm-map.cm-empty .leaflet-overlay-pane path.leaflet-interactive{display:none;}',
+    '#cm-map .cm-prompt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:450;pointer-events:none;',
+    'background:rgba(255,255,255,0.95);border:1px solid #C9D1DD;border-left:4px solid #C9A227;border-radius:6px;',
+    'padding:10px 14px;max-width:80%;text-align:center;color:#00205B;font-weight:600;font-size:0.95rem;box-shadow:0 2px 8px rgba(0,0,0,0.12);}',
+    '#cm-map:not(.cm-empty) .cm-prompt{display:none;}',
+    '@media print{#cm-map.cm-empty .leaflet-overlay-pane path.leaflet-interactive{display:inline !important;}#cm-map .cm-prompt{display:none !important;}}'
+  ))),
+  tags$script(HTML('
+(function () {
+  function boxes() { return document.querySelectorAll("#status input[type=checkbox], #family input[type=checkbox]"); }
+  function sync() {
+    var map = document.getElementById("cm-map");
+    if (!map) return;
+    if (!map.querySelector(".cm-prompt")) {
+      var p = document.createElement("div");
+      p.className = "cm-prompt"; p.setAttribute("role", "status");
+      p.textContent = "Tick a lifecycle stage or end-use family to show sites";
+      map.appendChild(p);
+    }
+    var any = Array.prototype.some.call(boxes(), function (b) { return b.checked; });
+    map.classList.toggle("cm-empty", !any);
+  }
+  function setBoxes(sel, on) {
+    document.querySelectorAll(sel).forEach(function (b) {
+      if (b.checked !== on) { b.checked = on; b.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target.closest && e.target.closest("#status, #family")) sync();
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest("#cm-show-all")) {          // every stage ticked, no family filter: all sites
+      setBoxes("#family input[type=checkbox]", false);
+      setBoxes("#status input[type=checkbox]", true);
+      sync();
+    } else if (e.target.closest("#cm-clear")) {
+      setBoxes("#status input[type=checkbox], #family input[type=checkbox]", false);
+      sync();
+    }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync); else sync();
+  window.addEventListener("load", sync);
+})();
+'))
+)
 ```
 
 ## Column {.tabset title="Australia's Critical Minerals"}
@@ -968,7 +1046,7 @@ filter_status
 ### Map
 
 ```{r}
-#| title: "Critical Minerals Map: Hover and Click Each Location for Details"
+#| title: "Critical Minerals Map: Choose Sites to Show, Then Click Each for Details"
 #| echo: false
 #| padding: 0
 map

@@ -360,10 +360,6 @@ $border-radius:           6px;
 // tabbed card's button stacked beside it
 .quarto-dashboard .card.tabset:has(.tab-pane.active .bslib-card .bslib-full-screen-enter) > bslib-tooltip { display: none; }
 
-// Critical minerals filters: say what an empty box means
-#critical-minerals .selectize-control .selectize-input:not(.has-items):not(.focus)::before {
-  content: "All (click to filter)"; color: $muted; font-size: 0.85rem;
-}
 
 // CSIS link at the right-hand end of the top bar (in place of the GitHub icon)
 .navbar .csis-link {
