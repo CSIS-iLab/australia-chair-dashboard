@@ -251,13 +251,29 @@
       imgs.forEach(function (i) { i.loading = "eager"; });
       Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
         .then(function () {
-          // Every chart prints at one scale (Dec 2026): 305 of its pixels to the
-          // inch, so a standard 9-inch chart is 4.4 inches wide and text is the
-          // same size in every chart; two standard charts share a sheet
+          // Every chart prints at one scale (Dec 2026): 275 of its pixels to the
+          // inch, so a standard 9-inch chart is 4.9 inches wide and text is the
+          // same size in every chart; charts sit two across, two rows to a sheet
           imgs.forEach(function (i) {
             if (i.naturalWidth < 600) return;
-            i.style.setProperty("--pa-w", (i.naturalWidth / 305).toFixed(2) + "in");
+            i.style.setProperty("--pa-w", (i.naturalWidth / 275).toFixed(2) + "in");
             i.classList.add("pa-sized"); tagged.push([i, "pa-sized"]);
+          });
+          // Two across (Dec 2026): on pages of charts, each chart card is a cell of
+          // a two-column grid; the boxes around them step aside (display: contents)
+          // and tables, text and cards with several charts take the full width
+          [].forEach.call(document.querySelectorAll(".dashboard-page"), function (page) {
+            if (/^(home|geography|methodology|critical-minerals)$/.test(page.id)) return;
+            var leaves = [].filter.call(page.querySelectorAll(".card"), function (c) { return !c.querySelector(".card"); });
+            if (!leaves.some(function (c) { return c.querySelectorAll("img.pa-sized").length === 1; })) return;
+            page.classList.add("pa-grid"); tagged.push([page, "pa-grid"]);
+            leaves.forEach(function (c) {
+              var one = c.querySelectorAll("img.pa-sized").length === 1 && !c.querySelector("table");
+              if (one) { c.classList.add("pa-cell"); tagged.push([c, "pa-cell"]); }
+              for (var e = c.parentElement; e && e !== page; e = e.parentElement) {
+                if (!e.classList.contains("pa-contents")) { e.classList.add("pa-contents"); tagged.push([e, "pa-contents"]); }
+              }
+            });
           });
           // A card holding two or more charts (a page's views or tabs) may break
           // between them, so its first chart can share a sheet with what comes before

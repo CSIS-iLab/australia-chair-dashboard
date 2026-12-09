@@ -658,6 +658,16 @@ $border-radius:           6px;
   html.print-all .dashboard-page:not(#home) .card:not(:has(.card)) { break-inside: avoid; page-break-inside: avoid; }
   html.print-all .print-head { break-after: avoid; page-break-after: avoid; }
   html.print-all .dashboard-page:not(#home) .card.pa-split { break-inside: auto !important; page-break-inside: auto !important; }
+  // Two across (Dec 2026, theme/navigation.html): only the rows are a grid; each
+  // cell (tab name, chart, footnote) is kept whole, and nothing has a fixed height
+  // (:not(#home):not(#x) outranks the plain-block rules above, which name #home)
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.2in; row-gap: 6px; align-items: start; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .pa-contents { display: contents !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) * { grid-column: 1 / -1 !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .card.pa-cell { grid-column: auto !important; break-inside: avoid; page-break-inside: avoid;
+    height: auto !important; overflow: visible !important; position: static !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .pa-cell img.pa-sized { width: min(var(--pa-w), 100%) !important; max-height: 2.75in !important; margin: 0; }
   // No trailing margin at the end of a page of the dashboard (it spilled onto a blank sheet)
   html.print-all .quarto-dashboard .dashboard-page { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   html.print-all .dashboard-page:not(#home) :is(.card, .card-body, .tab-pane, .tab-content, .bslib-grid, .cell-output-display, .html-fill-container, p, ul):last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
