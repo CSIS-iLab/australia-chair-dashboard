@@ -284,7 +284,7 @@ p_a <- three_share |>
     subtitle = paste0("Share of world publications, ", min(YEARS), "–", max(YEARS)),
     x = NULL, y = NULL, fill = NULL,
     caption = paste0(OA_SRC, "
-", OA_NOTE, " ", KW_NOTE, " All publications: the same measure across every field. Papers with authors in several countries count for each. ",
+All publications: the same measure across every field. Papers with authors in several countries count for each. ",
                      max(YEARS), " may be incomplete while recent papers are still being indexed.")
   ) +
   theme_minimal(base_size = 13) +
@@ -343,7 +343,7 @@ p_g <- share_time |>
     subtitle = paste0("Share of world publications, ", min(YEARS), "–", last_year),
     x = NULL, y = NULL, colour = NULL,
     caption = paste0(OA_SRC, "
-", OA_NOTE, " ", KW_NOTE, " Papers with authors in several countries count for each. ",
+Papers with authors in several countries count for each. ",
                      last_year, " may be incomplete while recent papers are still being indexed. All panels on the same scale.")
   ) +
   theme_minimal(base_size = 13) +
@@ -398,7 +398,7 @@ p_b <- quality_gap |>
     subtitle = sprintf("Share of world output, all papers vs the top 10%% most cited, %d\u2013%d", min(YEARS), max(YEARS)),
     x = NULL, y = NULL, colour = NULL,
     caption = paste0(OA_SRC, "
-", OA_NOTE, " ", KW_NOTE)
+", KW_NOTE)
   ) +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold"),
@@ -457,7 +457,7 @@ p_c <- au_institutions |>
     title    = "Leading Australian institutions by publications in each field",
     subtitle = paste0("Publications ", min(YEARS), "–", max(YEARS), ", top six institutions per field"),
     x = NULL, y = NULL, caption = paste0(OA_SRC, "
-", OA_NOTE, " CSIRO includes its Data61 unit.")
+CSIRO includes its Data61 unit.")
   ) +
   theme_minimal(base_size = 12) +
   theme(plot.title = element_text(face = "bold", size = 15),
@@ -533,8 +533,8 @@ p_d <- collab |>
     subtitle = paste0("Share of Australian publications in each field, ", min(YEARS), "–", max(YEARS)),
     x = NULL, y = NULL, fill = NULL,
     caption = paste0(OA_SRC, "
-", OA_NOTE, " Shares overlap: a paper can have both U.S. and Chinese co-authors. ", KW_NOTE,
-                     " All publications: the same measure across every field. ", max(YEARS),
+Shares overlap: a paper can have both U.S. and Chinese co-authors. ",
+                     "All publications: the same measure across every field. ", max(YEARS),
                      " may be incomplete while recent papers are still being indexed.")
   ) +
   theme_minimal(base_size = 13) +
@@ -689,8 +689,8 @@ if (is.null(rd) || nrow(rd) == 0) {
       title    = "R&D intensity",
       subtitle = "Gross domestic expenditure on R&D, % of GDP",
       x = NULL, y = NULL,
-      caption = paste("Source: OECD, Main Science and Technology Indicators (from the ABS R&D surveys for Australia,",
-                      "\nwhich are run every second year).")
+      caption = paste("Source: OECD, Main Science and Technology Indicators.",
+                      "\nAustralian figures come from ABS R&D surveys, run every second year.")
     ) +
     theme_minimal(base_size = 13) +
     theme(plot.title = element_text(face = "bold"),

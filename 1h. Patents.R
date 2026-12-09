@@ -1055,7 +1055,7 @@ p_field_share <- ggplot(plot_fs, aes(share_us, field)) +
   labs(title    = "U.S. share of patent applications in Australia, by field",
        subtitle = paste0("15 fields with the highest U.S. share, ", window_lab),
        x = NULL, y = NULL,
-       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release). Fields: WIPO technology concordance.",
+       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release).\nFields: WIPO technology concordance.",
                         "Standard complete applications. Dashed line: U.S. share across all fields.")) +
   theme_chart(horizontal_bars = TRUE)
 
@@ -1077,7 +1077,7 @@ p_sector_trend <- ggplot(sector_trend, aes(filing_year, n_us, colour = sector)) 
   labs(title    = "Patent applications in Australia with a U.S. applicant, by technology sector",
        subtitle = "Standard complete applications; each application split across its sectors",
        x = NULL, y = "Applications", colour = NULL,
-       caption  = paste0("Source: IP Australia, IP RAPID (November 2026 release). Sectors: WIPO technology concordance.
+       caption  = paste0("Source: IP Australia, IP RAPID (November 2026 release).\nSectors: WIPO technology concordance.
 ", LAG_NOTE)) +
   theme_chart() +
   theme(legend.position = "top")
@@ -1120,7 +1120,7 @@ p_collab_fields <- ggplot(plot_cf, aes(n_us_au, field)) +
   labs(title    = "Joint U.S.-Australian patent applications in Australia, by field",
        subtitle = paste0("Co-applied patent applications by technology field, ", window_lab),
        x = "Applications", y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). Applications split across fields, so counts can be fractional.") +
+       caption  = "Source: IP Australia, IP RAPID (November 2026 release).\nApplications split across fields, so counts can be fractional.") +
   theme_chart(horizontal_bars = TRUE)
 
 # Chart 5: Australian partner state (recent window)
@@ -1149,7 +1149,7 @@ p_collab_states <- ggplot(plot_st, aes(n_us_au, state)) +
   labs(title    = "Location of Australian co-applicants on U.S.–Australian patents",
        subtitle = paste0("Patent applications by state of the Australian applicant, ", window_lab),
        x = "Applications", y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). An application with partners in two states counts in both.") +
+       caption  = "Source: IP Australia, IP RAPID (November 2026 release).\nAn application with partners in two states counts in both.") +
   theme_chart(horizontal_bars = TRUE)
 
 # Partner tables (recent window) --------------------------------------------
@@ -1424,7 +1424,7 @@ p_tm_class_share <- ggplot(plot_tc, aes(share_us, class_label)) +
   labs(title    = "U.S. share of trademark applications in Australia, by class",
        subtitle = paste0("15 classes with the highest U.S. share, ", tm_window_lab),
        x = NULL, y = NULL,
-       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release). Nice classification; class names shortened.",
+       caption  = paste("Source: IP Australia, IP RAPID (November 2026 release).\nNice classification; class names shortened.",
                         "Standard trademark applications. Dashed line: U.S. share across all classes.")) +
   theme_chart(horizontal_bars = TRUE)
 
@@ -1447,7 +1447,7 @@ p_tm_group_trend <- ggplot(tm_group_trend, aes(filing_year, n_us, colour = class
   labs(title    = "Trademark applications in Australia with a U.S. applicant, by sector",
        subtitle = "Standard trademark applications grouped by Nice class",
        x = NULL, y = "Applications", colour = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). Multi-class applications split across sectors.") +
+       caption  = "Source: IP Australia, IP RAPID (November 2026 release).\nMulti-class applications split across sectors.") +
   theme_chart() +
   theme(legend.position = "top") +
   guides(colour = guide_legend(ncol = 3))   # three columns: every sector name fits
@@ -1487,7 +1487,7 @@ p_tm_collab_classes <- ggplot(plot_tcf, aes(n_us_au, class_label)) +
   labs(title    = "Joint U.S.-Australian trademark applications in Australia, by class",
        subtitle = paste0("Co-applied trademark applications by Nice class, ", tm_window_lab),
        x = "Applications", y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). Multi-class applications split across classes.") +
+       caption  = "Source: IP Australia, IP RAPID (November 2026 release).\nMulti-class applications split across classes.") +
   theme_chart(horizontal_bars = TRUE)
 
 # Chart 5: Australian partner state (recent window)
@@ -1516,7 +1516,7 @@ p_tm_collab_states <- ggplot(plot_tst, aes(n_us_au, state)) +
   labs(title    = "Location of Australian co-applicants on U.S.–Australian trademarks",
        subtitle = paste0("Trademark applications by state of the Australian applicant, ", tm_window_lab),
        x = "Applications", y = NULL,
-       caption  = "Source: IP Australia, IP RAPID (November 2026 release). An application with partners in two states counts in both.") +
+       caption  = "Source: IP Australia, IP RAPID (November 2026 release).\nAn application with partners in two states counts in both.") +
   theme_chart(horizontal_bars = TRUE)
 
 # Partner tables (recent window) --------------------------------------------

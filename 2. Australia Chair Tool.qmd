@@ -777,8 +777,9 @@ cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><t
     paste(sprintf('<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a></td><td class="num">%s</td><td>%s</td><td>%s</td></tr>',
                   esc(us_dc$url), esc(us_dc$company), amt, esc(us_dc$what), esc(us_dc$when)), collapse = ""),
     '</tbody></table>',
-    '<p class="us-dc-note">Figures are company announcements, not ABS data, and are not adjusted for inflation. ',
-    'Amounts were announced in A&#36;; US&#36; figures use the Reserve Bank of Australia&#39;s average exchange rate in the month each was announced. ',
+    '<p class="us-dc-note">Company announcements, not ABS data; not adjusted for inflation. ',
+    'Announced in A&#36;; US&#36; figures use the RBA&#39;s average exchange rate in the month each was announced. ',
+    'Updated 5 December 2026. ',   # the date the rows above were last checked: change it when they are
     'Sources: ',
     '<a href="', esc(us_dc$url[1]), '" target="_blank" rel="noopener">Amazon news release</a> (June 2025); ',
     '<a href="', esc(us_dc$url[3]), '" target="_blank" rel="noopener">Microsoft Australia news release</a> (October 2023); ',
@@ -956,7 +957,10 @@ map <- leaflet(sd, elementId = "cm-map") |>   # no fixed height -> fills the car
   addLayersControl(baseGroups = c("Light", "Dark", "Satellite"),
     options = layersControlOptions(collapsed = FALSE)) |>
   addLegend("bottomright", pal = pal, values = status_levels,
-    title = "Lifecycle stage", opacity = 0.9)
+    title = "Lifecycle stage", opacity = 0.9) |>
+  # Source line, as on every other chart (Dec 2026)
+  addControl("<span style='font-size:11px;color:#5E6B78;background:rgba(255,255,255,.85);padding:1px 4px'>Source: Geoscience Australia (2025).</span>",
+             position = "bottomleft", className = "cm-source")
 ```
 
 ## {.sidebar width=280}
@@ -1137,13 +1141,11 @@ if (!file.exists(mtab_file)) {
     '</tr></thead><tbody>', rows, '</tbody></table>',
     '<p class="mt-note">Click a column heading to sort; click again to reverse. ',
     'Bars show each value out of 100%. ',
-    'Source: USGS, Mineral Commodity Summaries 2026 data release (doi:10.5066/P1WKQ63T); 2025 values are USGS estimates. ',
-    'Alumina is refinery output; all others are mine output. Titanium import share covers all titanium mineral concentrates. ',
-    'Import reliance for lead, zinc and tin is for refined metal, for rare earths compounds and metals, and for zirconium ores and concentrates; ',
-    '&#39;&gt;&#39; and &#39;&lt;&#39; are USGS bounds. &#39;Not a major source&#39;: USGS does not list that country among the main U.S. suppliers. ',
-    'Import shares are for the same form as the import reliance figure (e.g. refined metal; for zirconium, ores and concentrates). Reserves are as estimated by USGS; n/a where USGS gives no world total. ',
-    'World totals for lithium and bauxite exclude U.S. output, which USGS withholds. ',
-    'Some countries&#39; output is withheld for antimony; ranks count only published figures. ',
+    'Source: USGS, Mineral Commodity Summaries 2026 data release. ',
+    'Notes: 2025 values are USGS estimates. Alumina is refinery output; all others are mine output. ',
+    'U.S. import figures are for refined metal (lead, zinc, tin), compounds and metals (rare earths), ores and concentrates (zirconium) ',
+    'and all mineral concentrates (titanium). &#39;&gt;&#39; and &#39;&lt;&#39; are USGS bounds; &#39;Not a major source&#39;: not among the main U.S. suppliers; ',
+    'n/a: no USGS world total. Lithium and bauxite world totals exclude withheld U.S. output; antimony ranks count only published figures. ',
     '<a href="', csv_uri, '" download="minerals_au_us.csv">Download data (CSV)</a></p>',
     '</div>',
     '<script>(function(){',

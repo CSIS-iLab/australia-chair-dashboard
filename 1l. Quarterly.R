@@ -152,11 +152,9 @@ make_trade_q <- function(cur) {
          subtitle = "Goods, quarterly",
          x = NULL, y = NULL,
          caption = paste0(
-           "Source: ABS, International Trade in Goods (cat. no. 5368.0), Tables 14a and 14b; monthly values summed to quarters.\n",
-           "Notes: The ABS does not publish services trade by country each quarter; see the Services tab (BEA data). ",
-           "U.S. trade surplus = Australian imports from the U.S. less Australian exports to the U.S. ",
-           "Exports are free on board; imports are at customs value. Includes non-monetary gold, ",
-           "which drove much of the rise in exports to the U.S. in 2025. Not seasonally adjusted.",
+           "Source: ABS, International Trade in Goods (cat. no. 5368.0), Tables 14a and 14b.\n",
+           "Notes: Monthly values summed to quarters; not seasonally adjusted. Includes non-monetary gold, ",
+           "which drove much of the rise in exports to the U.S. in 2025. Services by country are not published quarterly by the ABS (see the Services tab).",
            if (cur == "USD") fx_note[["USD"]] else "")) +
     theme_csis() +
     theme(legend.box = "vertical", legend.box.just = "left",
@@ -435,7 +433,7 @@ if (!nzchar(bea_key)) {
                                     c(`U.S. direct investment in Australia` = "for U.S. into Australia",
                                       `Australian direct investment in the U.S.` = "for Australia into the U.S.")[levels(droplevels(dia_gaps$series))],
                                     collapse = "; "), ").") else "",
-                            if (cur == "AUD") " Converted to A$ at the RBA's average exchange rate for each year." else "")) +
+                            if (cur == "AUD") fx_note_aud_from_usd else "")) +
       theme_csis()
   }
   save_both(make_di_annual, "Investment/us_au_direct_investment_annual.png", save_plot)
@@ -484,9 +482,8 @@ if (nzchar(bea_key)) {
            x = NULL, y = NULL,
            caption = paste0(
              "Source: U.S. BEA, International Transactions Accounts, Table 1.3 (Australia).\n",
-             "Notes: U.S. data, seasonally adjusted. Australian exports to the U.S. are U.S. imports of services from Australia, ",
-             "and Australian imports from the U.S. are U.S. exports to Australia. U.S. trade surplus = U.S. exports less U.S. imports. ",
-             "BEA figures differ from the ABS services data in the annual chart (timing, valuation and coverage).",
+             "Notes: U.S. data, seasonally adjusted: Australian exports to the U.S. are U.S. imports from Australia. ",
+             "BEA figures differ from the ABS data in the annual chart (timing, valuation and coverage).",
              if (cur == "AUD") fx_note_aud_from_usd else "")) +
       theme_csis() +
       theme(legend.box = "vertical", legend.box.just = "left",

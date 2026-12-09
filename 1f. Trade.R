@@ -674,7 +674,7 @@ scale_fill_csis <- function(...) {
 }
 
 DFAT_SOURCE <- paste0(
-  "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years."
+  "Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0), calendar years."
 )
 
 
@@ -1007,10 +1007,8 @@ ggplot(plot_dat,
     #title    = "China's rise reshaped Australia's export base",
     title = "Australian goods exports, five largest partners",
     subtitle = paste0("By destination, ", cur_sym[[cur]], " billion, 2006–", max(plot_dat$year)),
-    caption  = paste0("Labels show each partner's rank among all destinations in ", max(plot_dat$year), ". ",
-      "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years.",
-      "\nGoods only. Not comparable in level with ABS ",
-      "series covering goods and services.",
+    caption  = paste0("Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0).",
+      "\nLabels show each partner's rank in ", max(plot_dat$year), ". Goods only.",
       if (cur == "USD") fx_note[["USD"]] else ""
     ),
     x = NULL, y = paste0("Exports (", cur_sym[[cur]], " billion)")
@@ -1055,7 +1053,7 @@ p_shares_long <- ggplot(plot_dat,
     title = "Share of Australia's total goods exports",
     subtitle = "By destination, 2006–2025",
     caption  = paste0(
-      "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years."
+      "Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0), calendar years."
     ),
     x = NULL, y = "Share of total goods exports"
   ) +
@@ -1203,12 +1201,9 @@ plot_partner_series <- function(dat, yvar, ylab, y_scale,
 }
 
 DFAT_SRC <- paste0(
-  "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years."
+  "Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0)."
 )
-GOODS_NOTE <- paste0(
-  "\nGoods only. Not comparable in level with ABS ",
-  "series covering goods and services."
-)
+GOODS_NOTE <- " Goods only."
 
 
 # ---------------------------------------------------------------
@@ -1226,7 +1221,7 @@ make_imports_long <- function(cur) plot_partner_series(
   #title    = "China supplies more than a quarter of Australia's goods imports",
    title = "Australian goods imports, five largest partners",
   subtitle = paste0("By origin, ", cur_sym[[cur]], " billion, 2006–", max(imports_long$year)),
-  caption  = paste0("Labels show each partner's rank among all sources in ", max(imports_long$year), ". ", DFAT_SRC, GOODS_NOTE,
+  caption  = paste0(DFAT_SRC, "\nLabels show each partner's rank in ", max(imports_long$year), ".", GOODS_NOTE,
                     if (cur == "USD") fx_note[["USD"]] else ""),
   ranks = imp_rank
 )
@@ -1447,9 +1442,9 @@ make_svc_long <- function(fl) function(cur) {
                        limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
     labs(title = sprintf("Australian services %s, five largest partners", tolower(fl)),
          subtitle = paste0("By partner, ", cur_sym[[cur]], " billion, ", min(d$year), "–", max(d$year)),
-         caption = paste0("Labels show each partner's rank among all partners in ", svc_yr, ". ",
-                          "Source: ABS, International Trade: Supplementary Information, Calendar Year.",
-                          if (length(intersect(names(svc_notes), top5))) paste0("\n", paste(svc_notes[names(svc_notes) %in% top5], collapse = " ")) else "",
+         caption = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year.",
+                          "\nLabels show each partner's rank in ", svc_yr, ".",
+                          if (length(intersect(names(svc_notes), top5))) paste0(" ", paste(svc_notes[names(svc_notes) %in% top5], collapse = " ")) else "",
                           if (cur == "USD") fx_note[["USD"]] else ""),
          x = NULL, y = NULL) +
     theme_csis() +
@@ -1509,7 +1504,7 @@ make_goods_partner <- function(cur) {
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
                         goods_yr),
       x = NULL, y = NULL,
-      caption = paste0("Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar ", goods_yr, ".\n",
+      caption = paste0("Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0), calendar ", goods_yr, ".\n",
                        paste(goods_notes, collapse = " "),
                        if (cur == "USD") fx_note[["USD"]] else "")
     ) +
@@ -1586,7 +1581,7 @@ make_total_partner <- function(cur) {
       subtitle = paste0("Twelve largest partners by two-way trade, goods and services, ",
                         cur_sym[[cur]], ", ", total_yr),
       x = NULL, y = NULL,
-      caption = paste0("Sources: DFAT, goods country and commodity pivot table; ABS, International Trade: Supplementary Information, Calendar Year (services).\n",
+      caption = paste0("Sources: DFAT, country and commodity pivot table; ABS, International Trade: Supplementary Information, Calendar Year (services).\n",
                        "Goods come from customs records and services from surveys and estimates, so combined totals are approximate.\n",
                        "China excludes Hong Kong, Macau and Taiwan. United Kingdom services include the Channel Islands and Isle of Man.",
                        if (cur == "USD") fx_note[["USD"]] else "")
@@ -2201,7 +2196,7 @@ theme_dash <- theme_minimal(base_size = 11) +
         plot.caption     = element_text(hjust = 0, colour = "grey40", size = 8),
         panel.grid.minor = element_blank())
 
-src_caption <- "Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0), calendar years. Goods trade basis."
+src_caption <- "Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0), calendar years. Goods trade basis."
 
 # ---- One chart per flow x industry ------------------------------------------
 # Clear last run's charts first: the number in each file name is the
@@ -2387,10 +2382,9 @@ ggplot() +
     subtitle = paste0(if (INCLUDE_SERVICES) "Goods and services" else "Goods", ", calendar years"),
     x = NULL, y = NULL,
     caption  = paste0(
-      "Sources: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0)",
+      "Sources: DFAT, country and commodity pivot table (ABS cat. no. 5368.0)",
       if (INCLUDE_SERVICES) "; ABS, International Trade: Supplementary Information, Calendar Year" else "",
-      ".\nU.S. trade surplus = Australian imports from the U.S. less Australian exports to the U.S.",   # notes (run on after the sources)
-      " The dashed line leaves out non-monetary gold (SITC 971) from both exports and imports.",
+      ".\nThe dashed line leaves out non-monetary gold (SITC 971) from both exports and imports.",   # note (run on after the sources); the surplus is defined in Definitions
       if (cur == "USD") fx_note[["USD"]] else ""
     )
   ) +
@@ -2472,8 +2466,8 @@ make_top10 <- function(cur) {
     v <- gold_top$us_m[gold_top$flow == f] * k / 1000
     if (length(v)) sprintf("%s%.1fbn", cur_sym[[cur]], v) else "none"
   }
-  gold_note <- sprintf(paste0("\nGold has been removed from both sides, non-monetary gold (SITC 971) and gold coin (SITC 951): ",
-                              "Australian exports to the U.S. %s, imports from the U.S. %s in %d."),
+  gold_note <- sprintf(paste0(" Gold (SITC 971 and 951) is left out of both: ",
+                              "exports to the U.S. %s, imports from the U.S. %s in %d."),
                        gold_bn("Exports"), gold_bn("Imports"), top_yr)
   d <- top10 |>
     mutate(v = us_m * k / 1000, us_m = us_m * k, total_m = total_m * k,   # US$ data download in US$
@@ -2494,8 +2488,8 @@ make_top10 <- function(cur) {
     coord_cartesian(clip = "off") +
     labs(title = "Top ten goods traded with the United States",
          subtitle = sprintf("Value by product (SITC 3-digit), calendar %d, %s billion", top_yr, cur_sym[[cur]]),
-         caption = paste0("Source: DFAT, Australia's goods exports and imports country and commodity pivot table (ABS cat. no. 5368.0). ",
-                          "Confidential items (SITC 988) are not shown.", gold_note,
+         caption = paste0("Source: DFAT, country and commodity pivot table (ABS cat. no. 5368.0).",
+                          "\nConfidential items (SITC 988) are not shown.", gold_note,
                           if (cur == "USD") fx_note[["USD"]] else ""),
          x = NULL, y = NULL) +
     theme_csis() +

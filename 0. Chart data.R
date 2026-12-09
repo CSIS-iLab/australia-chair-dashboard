@@ -224,6 +224,13 @@ tidy_caption <- function(x) {
     k <- length(joined)
     if (grepl("[,;:(]$", joined[k]) || (grepl("^[a-z(]", l) && !grepl("[.!?]$", joined[k]))) joined[k] <- paste(joined[k], l) else joined <- c(joined, l)
   }
+  # 1b. Sources first: a note written before the source ("Labels show ...
+  #     Source: ...") is split off and moved after it (Dec 2026)
+  joined <- unlist(lapply(joined, function(l) strsplit(l, "(?<=[.!?]) (?=Sources?:)", perl = TRUE)[[1]]))
+  if (!grepl("^Sources?:", joined[1]) && any(grepl("^Sources?:", joined))) {
+    s <- grepl("^Sources?:", joined)
+    joined <- c(joined[s], joined[!s])
+  }
   # 2. Group: the source line plus any country-by-country source lines after it
   #    ("U.S.: EIA ..."), then every other note run together
   is_src  <- grepl("^Sources?:", joined)
@@ -264,7 +271,9 @@ tidy_caption <- function(x) {
       lines[k] <- paste0(if (n_sent > 1) "Notes: " else "Note: ", lines[k])
     }
   }
-  paste(lines, collapse = " ")
+  out <- paste(lines, collapse = " ")
+  # "U.S." in notes too ("Australia: market sector; U.S.: business sector")
+  gsub("\\bUnited States: ", "U.S.: ", out)
 }
 
 # Lines and points the same weight in every chart: data lines at HOUSE_LINE and
