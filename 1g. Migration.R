@@ -572,7 +572,7 @@ p_temp <- ggplot(temp_ma, aes(snapshot, holders, fill = group)) +
        subtitle = sprintf("Four-quarter moving average, %s\u2013%s",
                           format(min(temp_ma$snapshot), "%B %Y"), format(max(temp_ma$snapshot), "%B %Y")),
        x = NULL, y = NULL,
-       caption = paste0(HA_CAPTION, ", temporary visa holders in Australia (BP0019). ",
+       caption = paste0(HA_CAPTION, ", temporary visa holders in Australia (BP0019).\n",
                         "U.S. citizens holding work, study and graduate visas, primary and secondary applicants. ",
                         "Excludes visitor, bridging, transit and other temporary visas.")) +
   theme_csis()
@@ -594,9 +594,9 @@ save_csis(p_temp, "us_citizens_temporary_visas.png")
 
 # Footnote on the job charts, whose dashboard tabs say "Skilled visas": what an
 # LCA is and how it differs from a visa issued
-LCA_NOTE <- paste0("These are skilled jobs certified, not visas: the employer's Labor Condition Application (LCA) ",
-                   "for the job comes before the E-3 skilled visa.\nEmployers file one for each new job, transfer ",
-                   "and extension, so certified jobs run well above visas issued and are not a count of people.")
+# Kept short: the Labor Condition Application is explained in Definitions
+LCA_NOTE <- paste0("Jobs certified, not visas or people: employers file one for each new job, transfer ",
+                   "and extension, so jobs run well above visas issued.")
 # E-3 rows are extracted once per file (extract_e3_lca.py) and cached.
 
 DOL_DIR <- file.path("data-raw", "dol")
@@ -665,10 +665,8 @@ p_lca_occ <- ggplot(lca_occ, aes(lcas, group)) +
        subtitle = sprintf("Certified Labor Condition Applications, U.S. fiscal year %d (%s in total)",
                           lca_fy, comma(nrow(e3_lca))),
        x = NULL, y = NULL,
-       caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data. ",
-                        "Occupation groups are 2018 SOC major groups. Visa class E-3.\n",
-                        "Employers file an LCA for each new job, transfer and extension, so LCAs ",
-                        "exceed visas issued and are not a count of people.")) +
+       caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data.\n",
+                        "Visa class E-3; occupation groups are 2018 SOC major groups. ", LCA_NOTE)) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(),
         panel.grid.major.x = element_line(colour = "#E6E7E8", linewidth = 0.4),
@@ -702,9 +700,8 @@ p_lca_trend <- ggplot(lca_trend, aes(fy, lcas, fill = group)) +
        subtitle = sprintf("Certified Labor Condition Applications by occupation group and U.S. fiscal year, FY%d\u2013FY%d",
                           min(lca_trend$fy), max(lca_trend$fy)),
        x = NULL, y = NULL,
-       caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data. ",
-                        "Occupation groups are SOC major groups. Visa class E-3.\n",
-                        LCA_NOTE)) +
+       caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data.\n",
+                        "Visa class E-3; occupation groups are SOC major groups. ", LCA_NOTE)) +
   theme_csis()
 
 save_csis(p_lca_trend, "e3_jobs_trend.png", height = 6.6)
@@ -792,7 +789,7 @@ p_lca_ec <- ggplot(emp_city, aes(lcas, item)) +
        subtitle = sprintf("Certified Labor Condition Applications, top employers and worksite cities, U.S. fiscal year %d", lca_fy),
        x = NULL, y = NULL,
        caption = paste0("Source: U.S. Department of Labor, Office of Foreign Labor Certification, LCA disclosure data.\n",
-                        "Employer names standardized, with each firm's U.S. entities counted together (e.g. Amazon); New York City includes all five boroughs. First listed worksite. Visa class E-3. ",
+                        "Visa class E-3. Each firm's U.S. entities counted together; New York City includes all five boroughs; first listed worksite. ",
                         LCA_NOTE)) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(),

@@ -332,8 +332,8 @@ mix_ts <- bind_rows(au_fy_cmp, us_gen) |>
   group_by(country, year) |> mutate(share = gwh / sum(gwh)) |> ungroup() |>
   mutate(fuel = factor(fuel, levels = cmp_levels))
 
-US_SRC <- paste0("EIA, Monthly Energy Review, Tables 7.2a and 10.6 (calendar years; small-scale solar ",
-                 "estimated from 2014, so earlier U.S. solar is utility-scale only).")
+US_SRC <- paste0("EIA, Monthly Energy Review, Tables 7.2a and 10.6 (calendar years; ",
+                 "small-scale solar from 2014 only).")
 
 
 # ------------------------------------------------------------------------------
@@ -358,7 +358,7 @@ p1 <- mix_ts |>
     subtitle = sprintf("Share of total generation, 1990–%d", us_last),
     x = NULL, y = NULL,
     caption  = paste0("Sources: DCCEEW, Australian Energy Statistics, Table O (includes rooftop solar); ",
-                      US_SRC, "\nAustralian years are financial years (to June), labeled by the year they end, so the latest Australian year differs slightly from the calendar-year Source tab. Australia's black and brown coal are combined. U.S. pumped storage is left out.")
+                      US_SRC, "\nAustralian years are financial years (to June), labeled by the year they end. Black and brown coal are combined; U.S. pumped storage is left out.")
   ) +
   theme_csis() +
   theme(strip.text = element_text(face = "bold", hjust = 0.5), panel.spacing.x = unit(1.5, "lines"))
@@ -467,8 +467,7 @@ p2 <- ggplot(state_mix, aes(share, label, fill = fuel)) +
     x = NULL, y = NULL,
     caption  = paste0("Sources: DCCEEW, Australian Energy Statistics, Table O (calendar 2025); EIA, Electric Power ",
                       "Annual, net generation by state and Table 3.21\n(small-scale solar), calendar ", st_year,
-                      ".\nIncludes rooftop solar. Right-hand figure: renewable share. Generation is where power is made, not where it is used. New South Wales and Victoria have ",
-                      "about 96% of Australia's data center demand (AEMO, 2025-26).")
+                      ".\nIncludes rooftop solar. Right-hand figure: renewable share. Generation is where power is made, not where it is used.")
   ) +
   theme_csis() +
   theme(strip.text.y = element_text(angle = 0, hjust = 0, face = "bold", size = 8.5),
@@ -640,10 +639,10 @@ p4 <- ggplot() +
     subtitle = "Share of generation against each country's target",
     x = NULL, y = NULL,
     caption = paste0("Sources: DCCEEW, Australian Energy Statistics, Table O; ", US_SRC,
-                     "\nAustralia's line is its renewable share; the U.S. line is its carbon-free share (renewables plus nuclear), as each target is defined. ",
-                     "Dotted lines: straight paths to target. Australian years are financial years (to June), labeled by the year they end. ",
-                     "Australia's 82% target applies to the main grids (NEM and WA's SWIS); this all-Australia share is a close proxy. ",
-                     "The U.S. has no current national target; the 2035 target (2021) was reversed in January 2025.")
+                     "\nLines show the renewable share for Australia and the carbon-free share (renewables plus nuclear) for the U.S., as each target is defined. ",
+                     "Dotted lines: straight paths to target. Australian years end in June. ",
+                     "Australia's 82% target is for the main grids (NEM and WA's SWIS). ",
+                     "The U.S. 2035 target (2021) was reversed in January 2025.")
   ) +
   theme_csis() +
   theme(legend.key.width = unit(1.2, "cm"))
@@ -1044,11 +1043,9 @@ p_ss <- ggplot(ss, aes(ratio, fuel, fill = series, group = series)) +
        subtitle = "Production as a share of use",
        x = NULL, y = NULL,
        caption = paste0("Sources: DCCEEW, Australian Energy Statistics, Table J; EIA, Monthly Energy Review, Tables 1.2 and 1.3.\n",
-                        "Notes: Oil includes crude oil, condensate and natural gas liquids (including LPG) for both countries; use includes refined ",
+                        "Notes: Oil includes crude oil, condensate and natural gas liquids (including LPG); use includes refined ",
                         "products. Excluding LPG, Australia's oil production covers ", percent(ss_au_oil_ex_lpg, accuracy = 1), " of use. ",
-                        "Most Australian crude oil and condensate is exported, so most of the oil Australia uses is imported. ",
-                        "Below 100% means a net importer of that fuel, above 100% a net exporter. Net exports are exports minus imports of the same fuel: a country above 100% exports more of that fuel than it imports, ",
-                        "though it may still import some (e.g. the U.S. still imports crude oil).")) +
+                        "Below 100%: a net importer of that fuel; above 100%: a net exporter, though it may still import some.")) +
   theme_csis() +
   theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(colour = "grey92"),
         legend.position = "top", legend.justification = "left", axis.text.y = element_text(size = 11))
@@ -1141,9 +1138,9 @@ if (ct_key == "") {
          subtitle = sprintf("China's share of imports by value, %d–%d", min(ct$year), ct_last),
          x = NULL, y = NULL,
          caption = paste0("Sources: UN Comtrade (Australia); U.S. Census Bureau (U.S.).\n",
-                          "Notes: Solar before 2022 is HS 854140, which also includes LEDs and other light-sensitive devices; from 2022 HS 854142-43 ",
-                          "(cells and panels only). Lithium-ion batteries HS 850760; electric cars HS 870380 (battery electric). ",
-                          "Australia's electric-car share jumps in 2021, when Tesla began supplying Model 3s to Australia from its Shanghai factory rather than the U.S.")) +
+                          "Notes: Solar is HS 854140 before 2022 (also includes LEDs), then HS 854142-43 (cells and panels only); ",
+                          "batteries HS 850760; electric cars HS 870380. ",
+                          "Australia's electric-car share jumps in 2021, when Tesla began shipping Model 3s from Shanghai.")) +
     theme_csis() +
     theme(legend.position = "top", legend.justification = "left", strip.text = element_text(face = "bold", size = 11),
           panel.grid.major.x = element_blank())
@@ -1564,8 +1561,9 @@ ggplot(price_qtr, aes(quarter, price, colour = region)) +
     caption  = paste0("Sources: AEMO aggregated price and demand data (5-minute regional prices); ",
                       "CAISO OASIS (hourly day-ahead price, SP15 hub);\n",
                       if (has_ercot) "ERCOT (15-minute real-time price, hub average HB_HUBAVG); " else "",
-                      "RBA daily A$/US$ exchange rates, averaged for each month to convert that month.\n",
+                      "RBA (exchange rates).\n",
                       "Simple time-weighted averages of all intervals. NEM and Texas: real-time prices; California: day-ahead prices.",
+                      " Converted at the RBA's average daily exchange rate for each month.",
                       if (has_ercot) "" else " Texas (ERCOT) not shown: no ERCOT data available on this run.")
   ) +
   theme_csis() +

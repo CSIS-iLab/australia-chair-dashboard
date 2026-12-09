@@ -189,10 +189,13 @@ stats <- c(
   stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia", "Patents|Applications")
 )
 
-# Page buttons: trade first, as in the Key Figures; each thumbnail is the
-# page's headline chart. The description shows on hover.
+# Page buttons, in navbar order; each thumbnail is a chart shown on that page
+# (the same file, so it never drifts from the page). The description shows on hover.
 tile <- function(page, title, text, img) {
-  thumb <- if (file.exists(img)) sprintf('<img src="%s" alt="">', knitr::image_uri(img)) else ""
+  # the same file the page shows, with its US$ version for the A$/US$ toggle
+  usd <- sub("\\.png$", "_usd.png", img)
+  thumb <- if (file.exists(img)) sprintf('<img src="%s"%s alt="">', knitr::image_uri(img),
+                                         if (file.exists(usd)) sprintf(' data-usd="%s"', knitr::image_uri(usd)) else "") else ""
   sprintf(paste0('<a class="ov-tile" href="#%s" data-page="%s" title="%s"><div class="ov-thumb">%s</div>',
                  '<div class="ov-tile-body"><p class="ov-tile-title">%s</p>',
                  '<div class="ov-tile-go">EXPLORE &rarr;</div></div></a>'),
@@ -200,13 +203,13 @@ tile <- function(page, title, text, img) {
 }
 
 tiles <- c(
-  tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
+  tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/total_trade_by_partner.png"),
   tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, direct investment flows, and how fast Australian investment in the U.S. has grown against the largest investors.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
-  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
+  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_us_table.png"),
   tile("economic-indicators", "Economic Indicators", "Size, growth, productivity and government debt of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
-  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/03_primary_vs_electricity.png"),
+  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/08_self_sufficiency_by_fuel.png"),
   tile("research-and-ai", "Research and AI", "Research strengths in critical technologies, collaboration with the U.S. and China, AI models and R&amp;D.", "Tech/D_collaboration_partners.png"),
   tile("human-capital", "Human Capital", "Skilled and student flows between the two countries.", "Migration/e3_visas_australians.png"),
   tile("geography", "Geography", "Two continent-sized countries at the same scale, and the distances between them.", "Overview/australia_over_us.png")
@@ -777,8 +780,9 @@ cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><t
     paste(sprintf('<tr><td class="us-dc-co"><a href="%s" target="_blank" rel="noopener">%s</a></td><td class="num">%s</td><td>%s</td><td>%s</td></tr>',
                   esc(us_dc$url), esc(us_dc$company), amt, esc(us_dc$what), esc(us_dc$when)), collapse = ""),
     '</tbody></table>',
-    '<p class="us-dc-note">Figures are company announcements, not ABS data, and are not adjusted for inflation. ',
-    'Amounts were announced in A&#36;; US&#36; figures use the Reserve Bank of Australia&#39;s average exchange rate in the month each was announced. ',
+    '<p class="us-dc-note">Company announcements, not ABS data; not adjusted for inflation. ',
+    'Announced in A&#36;; US&#36; figures use the RBA&#39;s average exchange rate in the month each was announced. ',
+    'Updated 5 December 2026. ',   # the date the rows above were last checked: change it when they are
     'Sources: ',
     '<a href="', esc(us_dc$url[1]), '" target="_blank" rel="noopener">Amazon news release</a> (June 2025); ',
     '<a href="', esc(us_dc$url[3]), '" target="_blank" rel="noopener">Microsoft Australia news release</a> (October 2023); ',
@@ -956,7 +960,10 @@ map <- leaflet(sd, elementId = "cm-map") |>   # no fixed height -> fills the car
   addLayersControl(baseGroups = c("Light", "Dark", "Satellite"),
     options = layersControlOptions(collapsed = FALSE)) |>
   addLegend("bottomright", pal = pal, values = status_levels,
-    title = "Lifecycle stage", opacity = 0.9)
+    title = "Lifecycle stage", opacity = 0.9) |>
+  # Source line, as on every other chart (Dec 2026)
+  addControl("<span style='font-size:11px;color:#5E6B78;background:rgba(255,255,255,.85);padding:1px 4px'>Source: Geoscience Australia (2025).</span>",
+             position = "bottomleft", className = "cm-source")
 ```
 
 ## {.sidebar width=280}
@@ -1137,13 +1144,11 @@ if (!file.exists(mtab_file)) {
     '</tr></thead><tbody>', rows, '</tbody></table>',
     '<p class="mt-note">Click a column heading to sort; click again to reverse. ',
     'Bars show each value out of 100%. ',
-    'Source: USGS, Mineral Commodity Summaries 2026 data release (doi:10.5066/P1WKQ63T); 2025 values are USGS estimates. ',
-    'Alumina is refinery output; all others are mine output. Titanium import share covers all titanium mineral concentrates. ',
-    'Import reliance for lead, zinc and tin is for refined metal, for rare earths compounds and metals, and for zirconium ores and concentrates; ',
-    '&#39;&gt;&#39; and &#39;&lt;&#39; are USGS bounds. &#39;Not a major source&#39;: USGS does not list that country among the main U.S. suppliers. ',
-    'Import shares are for the same form as the import reliance figure (e.g. refined metal; for zirconium, ores and concentrates). Reserves are as estimated by USGS; n/a where USGS gives no world total. ',
-    'World totals for lithium and bauxite exclude U.S. output, which USGS withholds. ',
-    'Some countries&#39; output is withheld for antimony; ranks count only published figures. ',
+    'Source: USGS, Mineral Commodity Summaries 2026 data release. ',
+    'Notes: 2025 values are USGS estimates. Alumina is refinery output; all others are mine output. ',
+    'U.S. import figures are for refined metal (lead, zinc, tin), compounds and metals (rare earths), ores and concentrates (zirconium) ',
+    'and all mineral concentrates (titanium). &#39;&gt;&#39; and &#39;&lt;&#39; are USGS bounds; &#39;Not a major source&#39;: not among the main U.S. suppliers; ',
+    'n/a: no USGS world total. Lithium and bauxite world totals exclude withheld U.S. output; antimony ranks count only published figures. ',
     '<a href="', csv_uri, '" download="minerals_au_us.csv">Download data (CSV)</a></p>',
     '</div>',
     '<script>(function(){',

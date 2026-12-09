@@ -380,7 +380,7 @@ make_iip_us_ts <- function(cur) {
       subtitle = sprintf("At 31 December each year, %s billion, %d\u2013%d", cur_sym[[cur]], US_FROM, YEAR),
       caption  = paste("Source: ABS, International Investment Position, Australia:",
                        "Supplementary Statistics, Tables 2 and 5. All types of investment.",
-                       if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December of each year." else ""),
+                       if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
       x = NULL, y = NULL, colour = NULL
     ) +
     theme_minimal(base_size = 12, base_family = font_family) +

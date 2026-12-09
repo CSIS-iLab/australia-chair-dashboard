@@ -289,8 +289,8 @@ save_csis <- function(plot, file, width = 8, height = 4.8) {
   ggsave(file, plot, width = width, height = height, dpi = 150, bg = "white")
 }
 
-MCS_SOURCE <- sprintf(paste0("Source: USGS, Mineral Commodity Summaries %d data release ",
-                             "(doi:10.5066/P1WKQ63T). %d values are USGS estimates."),
+MCS_SOURCE <- sprintf(paste0("Source: USGS, Mineral Commodity Summaries %d data release.",
+                             "\n%d values are USGS estimates."),
                       MCS_YEAR, DATA_YEAR)
 
 
@@ -483,14 +483,12 @@ local({
     scale_fill_manual(values = setNames(c(csis_colours[["navy"]], "#5B7FB5", csis_colours[["red"]], csis_colours[["teal"]], "#8C9196"), panels), guide = "none") +
     scale_colour_manual(values = c(`FALSE` = csis_colours[["navy"]], `TRUE` = csis_colours[["ltgrey"]]), guide = "none") +
     scale_x_continuous(limits = c(0, 160), breaks = NULL, expand = expansion(c(0, 0))) +
-    labs(title = sprintf("Australia's share of world production and U.S. import reliance, critical minerals, %d", DATA_YEAR),
+    labs(title = sprintf("Australia's share of world production and reserves, and U.S. import reliance, critical minerals, %d", DATA_YEAR),
          x = NULL, y = NULL,
-         caption = paste0(MCS_SOURCE,
-           "\nAlumina is refinery output; all others are mine output. Titanium import shares cover all titanium mineral concentrates. ",
-           "Import reliance and import shares for lead, zinc and tin are for refined metal, for rare earths compounds and metals, and for zirconium ores ",
-           "and concentrates; '>' and '<' are USGS bounds. 'Not a major source': USGS does not list the country among the main U.S. suppliers. ",
-           "Reserves n/a: for tantalum USGS gives no world reserves total, so only Australia's rank is shown; alumina is refined, so has no reserves. ",
-           "USGS uses Geoscience Australia's economic demonstrated resources as Australia's reserves.")) +
+         caption = paste0(MCS_SOURCE, " Alumina is refinery output; all others are mine output. ",
+           "U.S. import figures are for refined metal (lead, zinc, tin), compounds and metals (rare earths), ores and concentrates (zirconium) ",
+           "and all mineral concentrates (titanium). '>' and '<' are USGS bounds; 'Not a major source': not among the main U.S. suppliers; ",
+           "n/a: no USGS world total (tantalum) or no reserves (alumina, which is refined).")) +
     theme_csis() +
     theme(strip.text = element_text(face = "bold", colour = csis_colours[["navy"]], size = rel(0.85), hjust = 0, lineheight = 1),
           panel.grid.major.y = element_blank(), panel.spacing.x = unit(1, "lines"),

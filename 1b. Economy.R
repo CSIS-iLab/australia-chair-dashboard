@@ -681,9 +681,8 @@ p_ind <- ind_share |>
        subtitle = ind_sub(ind_yr),
        x = NULL, y = NULL,
        caption = paste0("Source: OECD National Accounts, value added by economic activity (Table 6A, ISIC Rev.4), ",
-                        "from ABS and BEA data.\nIndustries are classified by activity in both countries, so ",
-                        "government-run schools and hospitals are in Education and Health.\n",
-                        "Owner-occupied housing (imputed rent) is excluded; the 19 groups sum to 100%. Current prices. Sorted by the gap between the two countries.\n",
+                        "from ABS and BEA data.\nCurrent prices; owner-occupied housing (imputed rent) is excluded. ",
+                        "Government-run schools and hospitals are in Education and Health.\n",
                         sprintf("Australia: financial year %s; United States: calendar %d.", au_yr_lab, ind_yr))) +
   theme_csis() +
   theme_bars +
@@ -769,7 +768,8 @@ us_gdp_cy <- bea_nipa_q("A191RC") |>
   summarise(usd_tn = mean(value) / 1e6, .groups = "drop")
 au_gdp_usd_tn <- function(yr) au_gdp_cy$usd_tn[au_gdp_cy$year == yr]
 # Australia's GDP is in A$; only the US$ view converts it (at the RBA's average rate for the year)
-GDP_SRC_AU <- function(cur) if (cur == "USD") "ABS (cat. no. 5206.0), converted to US$ at the RBA's average rate for the year" else "ABS (cat. no. 5206.0)"
+# (the conversion note comes after the sources, as on every other chart)
+GDP_SRC_AU <- function(cur) "ABS (cat. no. 5206.0)"
 
 # GDP per capita at PPP (World Bank): international dollars, no market rate
 wb <- WDI(country = c("AU", "US"),
@@ -820,7 +820,7 @@ make_size <- function(cur) {
       title   = "Aggregate GDP and GDP per person, Australia and the United States",
       caption = paste0("Sources: Aggregate GDP, ", GDP_SRC_AU(cur), " for Australia and U.S. BEA; GDP per person, ",
                        "World Bank World Development Indicators (PPP, current international dollars). ", size_yr, " data.",
-                       if (cur == "AUD") fx_note_aud_from_usd else ""),
+                       if (cur == "AUD") fx_note_aud_from_usd else fx_note[["USD"]]),
       theme   = theme_csis()
     )
 }
@@ -900,8 +900,8 @@ make_states <- function(cur) {
                          " among U.S. states."),
        x = NULL, y = NULL,
        caption = paste0("Sources: U.S. BEA, GDP by state (SAGDP2); ", GDP_SRC_AU(cur), " for Australia.",
-                        if (au_yr != states_yr) paste0(" Australia ", au_yr, ".") else "",
-                        if (cur == "AUD") fx_note_aud_from_usd else "")) +
+                        if (au_yr != states_yr) paste0("\nAustralia ", au_yr, ".") else "",
+                        if (cur == "AUD") fx_note_aud_from_usd else fx_note[["USD"]])) +
   theme_csis() +
   theme_bars +
   # Shown half-width on the dashboard, so state names and values are enlarged
@@ -994,9 +994,9 @@ make_oecd_rank <- function(cur) {
        subtitle = paste0("Nominal GDP, current ", sym, ", ", oecd_yr,
                          ". Ranking is among all 38 OECD members."),
        x = NULL, y = NULL,
-       caption = paste0("Sources: World Bank World Development Indicators (GDP, current US$); OECD membership list.",
-                        "\nAustralia: ", GDP_SRC_AU(cur), ".",
-                       if (cur == "AUD") fx_note_aud_from_usd else "")) +
+       caption = paste0("Sources: World Bank World Development Indicators (GDP, current US$); ", GDP_SRC_AU(cur),
+                        " for Australia; OECD membership list.",
+                       if (cur == "AUD") fx_note_aud_from_usd else fx_note[["USD"]])) +
   theme_csis() +
   theme_bars
 }
@@ -1221,8 +1221,7 @@ p_debt <- ggplot(debt, aes(year, value, colour = country)) +
   labs(title = "Government debt, Australia and the United States",
        subtitle = sprintf("General government gross debt, %% of GDP, 2000\u2013%d", debt_last_actual),
        x = NULL, y = NULL,
-       caption = paste0("Source: IMF, World Economic Outlook (latest edition), general government gross debt (GGXWDG_NGDP). ",
-                        "Note: General government includes all levels of government (federal, state and local). ",
+       caption = paste0("Source: IMF, World Economic Outlook (latest edition), general government gross debt (GGXWDG_NGDP).\n",
                         "Australia's years are financial years ending in June. U.S. series starts in 2001. Dashed lines: IMF projections. A ratio to GDP, so the same in A$ and US$.")) +
   theme_csis() +
   theme(axis.text = element_text(size = rel(1.05), colour = csis_colours[["grey"]]),

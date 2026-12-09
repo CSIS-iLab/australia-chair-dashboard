@@ -1,6 +1,7 @@
 ﻿title,"U.S. share of patent applications in Australia, by field"
 subtitle,"15 fields with the highest U.S. share, 2021–2025"
-caption,"Source: IP Australia, IP RAPID (November 2026 release). Fields: WIPO technology concordance. Standard complete applications. Dashed line: U.S. share across all fields."
+caption,"Source: IP Australia, IP RAPID (November 2026 release).
+Fields: WIPO technology concordance. Standard complete applications. Dashed line: U.S. share across all fields."
 chart_type,Horizontal bar with reference line
 category_variable,field
 category_axis,vertical

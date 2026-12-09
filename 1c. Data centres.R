@@ -200,7 +200,7 @@ cp_for <- function(cur) if (cur == "USD") cp_usd else cp_aud
 # lines break at them instead of drawing straight across.
 GAPS <- "Gaps: not published by ABS."
 y_lab  <- function(cur, extra = "") paste0(cur_sym[[cur]], " million", extra)
-src_cp <- function(cur, extra = "") paste0(SRC, " Current price, original. ", GAPS,
+src_cp <- function(cur, extra = "") paste0(SRC, "\nCurrent price, original. ", GAPS,
                                            if (nzchar(extra)) paste0("
 ", extra) else "",
                                           if (cur == "USD") fx_note[["USD"]] else "")
@@ -252,7 +252,7 @@ p2 <- cp %>%
     title    = "Information Media and Telecommunications share of all-industry capex",
     subtitle = "Share of all-industry capital expenditure, rolling four-quarter sum",
     y = "Share of total", x = NULL,
-    caption  = paste(SRC, "Current price, original.", GAPS)
+    caption  = paste(SRC, "\nCurrent price, original.", GAPS)
   )
 save_csis(p2, "02_divj_share.png")
 
@@ -545,9 +545,8 @@ ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
     title    = "Information Media and Telecommunications capital expenditure",
     subtitle = paste0("Financial years, ", cur_sym[[cur]], " billion"),
     y = NULL, x = NULL,
-    caption  = src_cp(cur, paste0("Financial years (July to June). Actual years are complete years only. ",
-                                  "Data centers are part of this industry; the ABS does not report them separately.",
-                                  if (nrow(exp_divj)) sprintf(" %s: what firms expect to spend on equipment, plant and machinery (the ABS's %s estimate).",
+    caption  = src_cp(cur, paste0("Data centers are part of this industry; the ABS does not report them separately.",
+                                  if (nrow(exp_divj)) sprintf(" %s: what firms expect to spend (the ABS's %s estimate).",
                                                               fy_label(exp_fy), est_name(exp_est)) else "",
                                   if (nrow(exp_divj) && cur == "USD")
                                     sprintf(" %s is converted at the average rate so far in that year.", fy_label(exp_fy)) else ""))
@@ -840,9 +839,8 @@ make_p15 <- function(cur) {
     labs(title = "Australian imports of computers and parts",
          subtitle = paste0("Per month, ", cur_sym[[cur]], " billion, 12-month moving average"),
          x = NULL, y = NULL,
-         caption = paste("Source: ABS, merchandise imports by SITC and country of origin (ABS Data API),",
-                         "SITC 752 (computers) and 759 (parts). Current prices; monthly values also shown.",
-                         "Includes data center servers, which the ABS does not report separately, as well as ordinary computers.",
+         caption = paste("Source: ABS, merchandise imports by SITC and country of origin (ABS Data API), SITC 752 (computers) and 759 (parts).",
+                         "\nCurrent prices. Includes data center servers, which the ABS does not report separately, and ordinary computers.",
                          GAPS, if (cur == "USD") fx_note[["USD"]] else ""))
 }
 save_both(make_p15, "15_computer_imports.png", save_csis, height = 5)
