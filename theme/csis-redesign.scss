@@ -625,8 +625,10 @@ $border-radius:           6px;
   // Sized for Chrome's printable height (about 730px on landscape Letter):
   // two wide chart boxes, with their tab and view names, fit on a sheet, and a
   // page heading plus a tall chart fit on one
-  html.print-all .dashboard-page:not(#home) img.pa-wide { max-height: 2.5in !important; }
-  html.print-all .dashboard-page:not(#home) img.pa-tall { max-height: 5.1in !important; }
+  // One scale for every chart (Dec 2026): the width comes from the chart's own
+  // size (theme/navigation.html), so charts of the same kind print the same size
+  html.print-all .dashboard-page:not(#home) img.pa-sized { width: var(--pa-w) !important; max-width: 100% !important;
+    height: auto !important; max-height: 6.3in !important; object-fit: contain; display: block; margin: 0 auto; }
   html.print-all .dashboard-page:not(#home) .card-body { padding: 4px 10px !important; }
   html.print-all .print-head { margin-bottom: 4px !important; padding-bottom: 3px !important; }
   // Tables and text (the minerals table, Geography, Methodology) flow on from

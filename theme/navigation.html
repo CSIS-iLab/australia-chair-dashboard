@@ -187,7 +187,7 @@
       document.documentElement.classList.remove("print-all");
       added.forEach(function (el) { el.remove(); });
       added = [];
-      tagged.forEach(function (t) { t[0].classList.remove(t[1]); });
+      tagged.forEach(function (t) { t[0].classList.remove(t[1]); t[0].style.removeProperty("--pa-w"); });
       tagged = [];
       moved.forEach(function (el) { el.classList.remove("pa-moved"); });
       moved = [];
@@ -251,12 +251,13 @@
       imgs.forEach(function (i) { i.loading = "eager"; });
       Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
         .then(function () {
-          // Wide charts print at half a sheet, so two share a sheet; tall
-          // charts (ranked bars, maps) keep a whole sheet (Dec 2026)
+          // Every chart prints at one scale (Dec 2026): 280 of its pixels to the
+          // inch, so a standard 9-inch chart is 4.8 inches wide and text is the
+          // same size in every chart; two standard charts share a sheet
           imgs.forEach(function (i) {
-            if (!i.naturalWidth) return;
-            var c = i.naturalWidth / i.naturalHeight >= 1.45 ? "pa-wide" : "pa-tall";
-            i.classList.add(c); tagged.push([i, c]);
+            if (i.naturalWidth < 600) return;
+            i.style.setProperty("--pa-w", (i.naturalWidth / 280).toFixed(2) + "in");
+            i.classList.add("pa-sized"); tagged.push([i, "pa-sized"]);
           });
           window.print();
         });
