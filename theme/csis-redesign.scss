@@ -625,10 +625,21 @@ $border-radius:           6px;
   // Sized for Chrome's printable height (about 730px on landscape Letter):
   // two wide chart boxes, with their tab and view names, fit on a sheet, and a
   // page heading plus a tall chart fit on one
-  html.print-all .dashboard-page:not(#home) img.pa-wide { max-height: 2.5in !important; }
-  html.print-all .dashboard-page:not(#home) img.pa-tall { max-height: 5.1in !important; }
+  // One scale for every chart (Dec 2026): the width comes from the chart's own
+  // size (theme/navigation.html), so charts of the same kind print the same size
+  // Capped at 2.45in tall so any two charts, with their tab names and a page heading, share a sheet
+  // in Chrome (about 7.6in printable); only the tallest charts are scaled down
+  html.print-all .dashboard-page:not(#home) img.pa-sized { width: var(--pa-w) !important; max-width: 100% !important;
+    height: auto !important; max-height: 2.45in !important; object-fit: contain; display: block; margin: 0 auto; }
+  // A page heading never sits alone at the foot of a sheet
+  html.print-all .print-head + * { break-before: avoid; page-break-before: avoid; }
   html.print-all .dashboard-page:not(#home) .card-body { padding: 4px 10px !important; }
   html.print-all .print-head { margin-bottom: 4px !important; padding-bottom: 3px !important; }
+  // A compact page heading, so the page's first two charts share its sheet
+  html.print-all .print-title { font-size: 14pt !important; line-height: 1.15; }
+  html.print-all .print-kicker, html.print-all .print-url { font-size: 7pt !important; line-height: 1.2; }
+  html.print-all .print-tab-name { margin: 2px 0 2px !important; }
+  html.print-all .print-view-name { margin: 0 0 2px !important; }
   // Tables and text (the minerals table, Geography, Methodology) flow on from
   // the page heading instead of moving whole to the next sheet; rows stay whole
   html.print-all .dashboard-page:not(#home) .card:not(:has(.card)):has(table),
@@ -646,6 +657,17 @@ $border-radius:           6px;
   html.print-all .dashboard-page:not(#home) .card { break-inside: auto; page-break-inside: auto; }
   html.print-all .dashboard-page:not(#home) .card:not(:has(.card)) { break-inside: avoid; page-break-inside: avoid; }
   html.print-all .print-head { break-after: avoid; page-break-after: avoid; }
+  html.print-all .dashboard-page:not(#home) .card.pa-split { break-inside: auto !important; page-break-inside: auto !important; }
+  // Two across (Dec 2026, theme/navigation.html): only the rows are a grid; each
+  // cell (tab name, chart, footnote) is kept whole, and nothing has a fixed height
+  // (:not(#home):not(#x) outranks the plain-block rules above, which name #home)
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.2in; row-gap: 6px; align-items: start; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .pa-contents { display: contents !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) * { grid-column: 1 / -1 !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .card.pa-cell { grid-column: auto !important; break-inside: avoid; page-break-inside: avoid;
+    height: auto !important; overflow: visible !important; position: static !important; }
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) .pa-cell img.pa-sized { width: min(var(--pa-w), 100%) !important; max-height: 2.75in !important; margin: 0; }
   // No trailing margin at the end of a page of the dashboard (it spilled onto a blank sheet)
   html.print-all .quarto-dashboard .dashboard-page { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   html.print-all .dashboard-page:not(#home) :is(.card, .card-body, .tab-pane, .tab-content, .bslib-grid, .cell-output-display, .html-fill-container, p, ul):last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
