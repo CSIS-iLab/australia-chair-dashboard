@@ -189,10 +189,13 @@ stats <- c(
   stat2("intellectual-property", sprintf("%.0f%%", 100 * pat$share_us), "Of patent applications in Australia", "Patents|Applications")
 )
 
-# Page buttons: trade first, as in the Key Figures; each thumbnail is the
-# page's headline chart. The description shows on hover.
+# Page buttons, in navbar order; each thumbnail is a chart shown on that page
+# (the same file, so it never drifts from the page). The description shows on hover.
 tile <- function(page, title, text, img) {
-  thumb <- if (file.exists(img)) sprintf('<img src="%s" alt="">', knitr::image_uri(img)) else ""
+  # the same file the page shows, with its US$ version for the A$/US$ toggle
+  usd <- sub("\\.png$", "_usd.png", img)
+  thumb <- if (file.exists(img)) sprintf('<img src="%s"%s alt="">', knitr::image_uri(img),
+                                         if (file.exists(usd)) sprintf(' data-usd="%s"', knitr::image_uri(usd)) else "") else ""
   sprintf(paste0('<a class="ov-tile" href="#%s" data-page="%s" title="%s"><div class="ov-thumb">%s</div>',
                  '<div class="ov-tile-body"><p class="ov-tile-title">%s</p>',
                  '<div class="ov-tile-go">EXPLORE &rarr;</div></div></a>'),
@@ -200,13 +203,13 @@ tile <- function(page, title, text, img) {
 }
 
 tiles <- c(
-  tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/us_au_trade_balance.png"),
+  tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/total_trade_by_partner.png"),
   tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, direct investment flows, and how fast Australian investment in the U.S. has grown against the largest investors.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
-  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_world_share_us_reliance.png"),
+  tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_us_table.png"),
   tile("economic-indicators", "Economic Indicators", "Size, growth, productivity and government debt of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
-  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/03_primary_vs_electricity.png"),
+  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/08_self_sufficiency_by_fuel.png"),
   tile("research-and-ai", "Research and AI", "Research strengths in critical technologies, collaboration with the U.S. and China, AI models and R&amp;D.", "Tech/D_collaboration_partners.png"),
   tile("human-capital", "Human Capital", "Skilled and student flows between the two countries.", "Migration/e3_visas_australians.png"),
   tile("geography", "Geography", "Two continent-sized countries at the same scale, and the distances between them.", "Overview/australia_over_us.png")
