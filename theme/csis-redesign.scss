@@ -627,10 +627,19 @@ $border-radius:           6px;
   // page heading plus a tall chart fit on one
   // One scale for every chart (Dec 2026): the width comes from the chart's own
   // size (theme/navigation.html), so charts of the same kind print the same size
+  // Capped at 2.45in tall so any two charts, with their tab names and a page heading, share a sheet
+  // in Chrome (about 7.6in printable); only the tallest charts are scaled down
   html.print-all .dashboard-page:not(#home) img.pa-sized { width: var(--pa-w) !important; max-width: 100% !important;
-    height: auto !important; max-height: 6.3in !important; object-fit: contain; display: block; margin: 0 auto; }
+    height: auto !important; max-height: 2.45in !important; object-fit: contain; display: block; margin: 0 auto; }
+  // A page heading never sits alone at the foot of a sheet
+  html.print-all .print-head + * { break-before: avoid; page-break-before: avoid; }
   html.print-all .dashboard-page:not(#home) .card-body { padding: 4px 10px !important; }
   html.print-all .print-head { margin-bottom: 4px !important; padding-bottom: 3px !important; }
+  // A compact page heading, so the page's first two charts share its sheet
+  html.print-all .print-title { font-size: 14pt !important; line-height: 1.15; }
+  html.print-all .print-kicker, html.print-all .print-url { font-size: 7pt !important; line-height: 1.2; }
+  html.print-all .print-tab-name { margin: 2px 0 2px !important; }
+  html.print-all .print-view-name { margin: 0 0 2px !important; }
   // Tables and text (the minerals table, Geography, Methodology) flow on from
   // the page heading instead of moving whole to the next sheet; rows stay whole
   html.print-all .dashboard-page:not(#home) .card:not(:has(.card)):has(table),
@@ -648,6 +657,7 @@ $border-radius:           6px;
   html.print-all .dashboard-page:not(#home) .card { break-inside: auto; page-break-inside: auto; }
   html.print-all .dashboard-page:not(#home) .card:not(:has(.card)) { break-inside: avoid; page-break-inside: avoid; }
   html.print-all .print-head { break-after: avoid; page-break-after: avoid; }
+  html.print-all .dashboard-page:not(#home) .card.pa-split { break-inside: auto !important; page-break-inside: auto !important; }
   // No trailing margin at the end of a page of the dashboard (it spilled onto a blank sheet)
   html.print-all .quarto-dashboard .dashboard-page { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   html.print-all .dashboard-page:not(#home) :is(.card, .card-body, .tab-pane, .tab-content, .bslib-grid, .cell-output-display, .html-fill-container, p, ul):last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }

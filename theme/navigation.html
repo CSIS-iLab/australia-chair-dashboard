@@ -251,13 +251,19 @@
       imgs.forEach(function (i) { i.loading = "eager"; });
       Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }))
         .then(function () {
-          // Every chart prints at one scale (Dec 2026): 280 of its pixels to the
-          // inch, so a standard 9-inch chart is 4.8 inches wide and text is the
+          // Every chart prints at one scale (Dec 2026): 305 of its pixels to the
+          // inch, so a standard 9-inch chart is 4.4 inches wide and text is the
           // same size in every chart; two standard charts share a sheet
           imgs.forEach(function (i) {
             if (i.naturalWidth < 600) return;
-            i.style.setProperty("--pa-w", (i.naturalWidth / 280).toFixed(2) + "in");
+            i.style.setProperty("--pa-w", (i.naturalWidth / 305).toFixed(2) + "in");
             i.classList.add("pa-sized"); tagged.push([i, "pa-sized"]);
+          });
+          // A card holding two or more charts (a page's views or tabs) may break
+          // between them, so its first chart can share a sheet with what comes before
+          [].forEach.call(document.querySelectorAll(".dashboard-page .card"), function (c) {
+            if (c.querySelector(".card") || c.querySelectorAll("img.pa-sized").length < 2) return;
+            c.classList.add("pa-split"); tagged.push([c, "pa-split"]);
           });
           window.print();
         });
