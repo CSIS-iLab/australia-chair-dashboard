@@ -899,7 +899,13 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 .ov.ov-home .ov-explore-full .ov-carousel { padding-bottom: 22px; }
 .ov.ov-home .ov-car-track > .ov-tile .ov-thumb { height: 240px !important; }
 @media (max-width: 1100px) { .ov.ov-home .ov-hero2 { grid-template-columns: 1fr; } .ov.ov-home .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
-@media (max-width: 1100px) { .ov.ov-home .ov-hero-map { display: none !important; } }   // narrow screens: the intro alone, no full-width map
+@media (max-width: 1100px) { .ov.ov-home .ov-hero-map { display: none !important; } }
+// Phones: two Key Figures a row, the number sized to the screen so "US$911bn"
+// stays inside its tile in either currency (Dec 2026)
+@media (max-width: 640px) {
+  .ov.ov-home .ov-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ov.ov-home .ov-stat-num { font-size: clamp(1.2rem, 6.4vw, 1.75rem) !important; }
+}   // narrow screens: the intro alone, no full-width map
 
 // Major U.S. investments in Australian data centers (Data Centers page, Dec 2026)
 .us-dc { padding: 6px 10px; max-width: 900px; }
