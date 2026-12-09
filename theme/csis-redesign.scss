@@ -46,6 +46,8 @@ $border-radius:           6px;
     box-shadow: inset 0 -3px 0 $gold;
   }
 }
+// Ribbon height: 15px above and below its contents (Dec 2026)
+.navbar .navbar-container.container-fluid { padding-top: 15px; padding-bottom: 15px; }
 
 // ---- Cards on every page ------------------------------------------------------
 .card {
