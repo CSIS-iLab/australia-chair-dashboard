@@ -1144,7 +1144,9 @@ if (ct_key == "") {
     theme_csis() +
     theme(legend.position = "top", legend.justification = "left", strip.text = element_text(face = "bold", size = 11),
           panel.grid.major.x = element_blank())
-  ggsave("08_clean_tech_imports_china.png", p_ct, width = 10, height = 5, dpi = 150, bg = "white")
+  # Taken off the dashboard on 10 Dec 2026; still drawn, into the archive folder
+  dir.create("Archived charts", showWarnings = FALSE)
+  ggsave(file.path("Archived charts", "08_clean_tech_imports_china.png"), p_ct, width = 10, height = 5, dpi = 150, bg = "white")
   ct_l <- ct |> filter(year == ct_last)
   g_ct <- function(c, p) percent(ct_l$share[ct_l$country == c & ct_l$product == p], accuracy = 1)
   ct_note <- sprintf(
@@ -1636,7 +1638,7 @@ local({
     v("au"), fy(rl$year[rl$k == "au"] - 1), v("us"), rl$year[rl$k == "us"]))
   takeaway(en("08_energy_security_oil.png"), per_fuel_note)
   takeaway(en("08_self_sufficiency_by_fuel.png"), ss_note)
-  if (exists("ct_note")) takeaway(en("08_clean_tech_imports_china.png"), ct_note)
+  if (exists("ct_note")) takeaway(en("Archived charts/08_clean_tech_imports_china.png"), ct_note)
   l6 <- function(cur) {
     k <- if (cur == "AUD") 1 / lcoe_rate else 1
     v <- function(t, c) lcoe_latest$lcoe[lcoe_latest$technology == t & lcoe_latest$country == c] * k

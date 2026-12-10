@@ -206,11 +206,11 @@ tile <- function(page, title, text, img) {
 tiles <- c(
   tile("trade-overview", "Trade", "Australia&#39;s trade by partner, the U.S. trade balance with Australia by year and by quarter, and the goods and services traded with the U.S.", "Trade/total_trade_by_partner.png"),
   tile("investment", "Foreign Investment", "Two-way investment positions with the U.S. and Australia&#39;s other partners, direct investment flows, and how fast Australian investment in the U.S. has grown against the largest investors.", "Investment/iip_levels_latest.png"),
-  tile("data-centers", "Data Centers", "Data centers&#39; share of electricity use, and investment in data centers in Australia.", "Data centres/12_dc_share_of_grid_au_us.png"),
+  tile("data-centers", "Data Centers", "Investment in data centers in Australia: building work, capital spending, computer imports and major U.S. investments.", "Data centres/14_commercial_nec_building.png"),
   tile("intellectual-property", "Intellectual Property", "U.S. patents and trademarks in Australia and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
   tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&#39;s share of world supply and U.S. import reliance.", "Critical minerals/minerals_au_us_table.png"),
   tile("economic-indicators", "Economic Indicators", "Size, growth, productivity and government debt of the two economies.", "Economy/gdp_growth_quarterly_au_us.png"),
-  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, clean tech imports, and each country&#39;s electricity mix.", "Energy/08_self_sufficiency_by_fuel.png"),
+  tile("energy", "Energy", "Energy security, prices, the cost of new solar and wind, and each country&#39;s electricity mix.", "Energy/08_self_sufficiency_by_fuel.png"),
   tile("research-and-ai", "Research and AI", "Research strengths in critical technologies, collaboration with the U.S. and China, AI models and R&amp;D.", "Tech/D_collaboration_partners.png"),
   tile("human-capital", "Human Capital", "Skilled and student flows between the two countries.", "Migration/e3_visas_australians.png"),
   tile("geography", "Geography", "Two continent-sized countries at the same scale, and the distances between them.", "Overview/australia_over_us.png")
@@ -282,8 +282,9 @@ cat(paste0(
   '<div class="ov-meta">Updated ', trimws(gsub(" +", " ", format(Sys.time(), "%e %B %Y", tz = "America/New_York"))),
   if (!is.null(next_rel)) paste0(' &middot; Next update ', next_rel) else '',
   '<span class="ov-edition-stamp" hidden>', edition_stamp(edition), '</span></div>',
-  '</div><div class="ov-hero-map"><img src="', knitr::image_uri("Overview/home_pacific_map.png"), '" alt="Map of the Pacific: Australia and the United States linked across the ocean"></div>',
-  '</section>',
+  # (the Pacific map beside the intro came out on 10 Dec 2026; it is kept in
+  # Overview/Archived charts/home_pacific_map.png, drawn by '1a. Overview.R')
+  '</div></section>',
     # "Key Figures in <year>": the latest calendar year of trade data (2025 in
   # the December 2026 edition), so the heading moves on with the data
   '<section class="ov-keyfig"><h2 class="ov-keyfig-title">Key Figures in ', if (is.null(bal) || !length(bal$year)) '2025' else max(bal$year), '</h2>',
@@ -791,9 +792,6 @@ cat('<div class="us-dc"><table class="us-dc-table"><thead><tr><th>Company</th><t
 ```
 :::
 
-::: {.card title="Data Centers' Share of Electricity Use"}
-![](<Data centres/12_dc_share_of_grid_au_us.png>){title="Data Centers' Share of Electricity Use, Australia and the U.S."}
-:::
 
 
 
@@ -1324,10 +1322,6 @@ research_card("economic-indicators")
 ### Self-Sufficiency
 
 ![](Energy/08_self_sufficiency_by_fuel.png){title="Energy Self-Sufficiency by Fuel, Australia and the U.S."}
-
-### Clean Tech Imports
-
-![](Energy/08_clean_tech_imports_china.png){title="Reliance on China for Solar Panels, Batteries and Electric Cars, Australia and the U.S."}
 
 ## Column {.tabset .energy-costs width="50%" title="Prices and Costs"}
 

@@ -364,5 +364,7 @@ local({
     geom_point(data = cities, aes(lon360, lat), colour = "white", fill = "#F2A900", shape = 21, size = 2.3, stroke = 0.8) +
     coord_sf(xlim = c(110, 296), ylim = c(-45, 55), expand = FALSE, crs = 4326, default_crs = 4326, datum = NA) +
     theme_void() + theme(plot.background = element_rect(fill = "#F4F6FA", colour = NA), plot.margin = margin(0, 0, 0, 0))
-  ggplot2::ggsave("home_pacific_map.png", p, width = 9, height = 4.8, dpi = 150, bg = "#F4F6FA")
+  # Taken off Home on 10 Dec 2026; still drawn, into the archive folder
+  dir.create("Archived charts", showWarnings = FALSE)
+  ggplot2::ggsave(file.path("Archived charts", "home_pacific_map.png"), p, width = 9, height = 4.8, dpi = 150, bg = "#F4F6FA")
 })

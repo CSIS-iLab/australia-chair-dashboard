@@ -721,7 +721,9 @@ Lawrence Berkeley National Laboratory,",
                        "(share of total U.S. electricity use).
 Australia covers the NEM only (not Western Australia or",
                        "the Northern Territory)."))
-save_csis(p12, "12_dc_share_of_grid_au_us.png", height = 5)
+# Taken off the dashboard on 10 Dec 2026; still drawn, into the archive folder
+dir.create("Archived charts", showWarnings = FALSE)
+save_csis(p12, file.path("Archived charts", "12_dc_share_of_grid_au_us.png"), height = 5)
 
 # 13d. Transgrid: Sydney basin enquiries vs capacity
 tg <- ref_get("transgrid_sydney")
@@ -884,7 +886,7 @@ local({
     sum(pipe$projects), sum(pipe$value), sum(dem$value[dem$period == levels(dem$period)[2]]) / 1000,
     levels(dem$period)[2]))
   au <- gs_line[gs_line$country == "Australia", ]; au <- au[order(au$year), ]
-  takeaway(dc("12_dc_share_of_grid_au_us.png"), sprintf(
+  takeaway(dc("Archived charts/12_dc_share_of_grid_au_us.png"), sprintf(
     "AEMO expects data centers' share of NEM electricity use to rise from %.0f%% in %s to %.0f%% in 2029-30 and %.0f%% by %s; EPRI puts the U.S. at %s-%s%% by 2030.",
     as.numeric(au$value[1]), au$period[1], as.numeric(au$value[au$period == "2029-30"]), as.numeric(au$value[nrow(au)]), au$period[nrow(au)],
     gs_rng$lo[gs_rng$src == "EPRI"], gs_rng$hi[gs_rng$src == "EPRI"]))
