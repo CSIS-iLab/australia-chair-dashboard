@@ -86,12 +86,18 @@ TITLE_SMALL <- c("a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet"
                  "during", "except", "from", "in", "into", "of", "on", "onto", "over", "per", "since",
                  "through", "throughout", "to", "toward", "towards", "under", "until", "upon", "via", "vs", "versus",
                  "with", "within", "without", "including")
+# Prefixes that cannot stand alone: the part after the hyphen stays lower case
+# (Chicago 8.161: "Co-authors", "Non-monetary", "Re-exports"), unless it is a
+# proper noun or acronym ("Non-OECD", "Pre-Columbian")
+TITLE_PREFIX <- c("anti", "co", "multi", "non", "post", "pre", "re", "semi")
 TITLE_KEEP  <- c("bn", "tn", "m", "k", "km", "kt", "mt", "pj", "gwh", "twh", "mwh", "e.g.", "i.e.", "etc.", "n.e.c.", "n.i.e", "n.i.e.")
 title_case <- function(x) {
   if (!is.character(x)) return(x)
   vapply(x, function(s) {
     if (is.na(s) || !nzchar(s)) return(s)
-    lines <- strsplit(s, "\n", fixed = TRUE)[[1]]
+    # A line break counts as a space, so a wrapped title is cased as one phrase
+    # ("Foreign\ninvestment in\nAustralia": "in" stays lower case)
+    lines <- gsub("\n", " \001 ", s, fixed = TRUE)
     out <- vapply(lines, function(l) {
       w <- strsplit(l, " ", fixed = TRUE)[[1]]
       n <- length(w); real <- which(grepl("[A-Za-z0-9]", w))
@@ -99,23 +105,30 @@ title_case <- function(x) {
         wi <- w[i]
         core <- sub("^[^A-Za-z0-9]*", "", wi); core_l <- tolower(sub("[^A-Za-z.]+$", "", core))
         first <- length(real) && i == real[1]; last <- length(real) && i == real[length(real)]
-        after_colon <- i > 1 && grepl("[:—]$", w[i - 1])
+        prev <- if (i > 1) w[i - 1] else ""; if (prev == "\001" && i > 2) prev <- w[i - 2]
+        after_colon <- grepl("[:—]$", prev)
         minor <- !first && !last && !after_colon && core_l %in% TITLE_SMALL
         if (minor && grepl("^[A-Z][a-z]+[^A-Za-z]*$", core)) {  # "From", "Over" mid-title: lower case
           w[i] <- sub("([A-Z])", "\\L\\1", wi, perl = TRUE); next
         }
         if (grepl("^[A-Z]", core)) {                           # capitalised already: just the parts after a hyphen
-          w[i] <- gsub("-([a-z])(?=[a-z]{2})", "-\\U\\1", wi, perl = TRUE); next
+          w[i] <- gsub("-([a-z])(?=[a-z]{2})", "-\\U\\1", wi, perl = TRUE)
+        } else if (grepl("^[0-9]", core)) {                    # a number: only words after its hyphen (12-month -> 12-Month)
+          w[i] <- gsub("([0-9])-([a-z])(?=[a-z]{2})", "\\1-\\U\\2", wi, perl = TRUE)
+        } else if (!grepl("^[a-z]", core) || core_l %in% TITLE_KEEP || minor) {
+          next                                                 # a symbol, a unit or a small word
+        } else {
+          # capitalise each part of a hyphenated word (small-scale -> Small-Scale)
+          w[i] <- gsub("(^|[-/(\"'‘“])([a-z])", "\\1\\U\\2", wi, perl = TRUE)
         }
-        if (!grepl("^[a-z]", core)) next                       # a number or a symbol
-        if (core_l %in% TITLE_KEEP) next
-        if (minor) next
-        # capitalise each part of a hyphenated word (small-scale -> Small-Scale)
-        w[i] <- gsub("(^|[-/(\"'‘“])([a-z])", "\\1\\U\\2", wi, perl = TRUE)
+        # ...except after a prefix that cannot stand alone (Co-authors, Non-monetary)
+        pre <- paste0("(^|[^A-Za-z])(", paste0("[", toupper(substr(TITLE_PREFIX, 1, 1)), substr(TITLE_PREFIX, 1, 1), "]",
+                                               substring(TITLE_PREFIX, 2), collapse = "|"), ")-([A-Z])(?=[a-z])")
+        w[i] <- gsub(pre, "\\1\\2-\\L\\3", w[i], perl = TRUE)
       }
       paste(w, collapse = " ")
     }, character(1))
-    paste(out, collapse = "\n")
+    gsub(" \001 ", "\n", out, fixed = TRUE)
   }, character(1), USE.NAMES = FALSE)
 }
 # Applies title case to one ggplot's title, legend titles and legend entries
@@ -129,6 +142,19 @@ title_case_plot <- function(p) {
     if (is.character(v) && length(v) == 1) new[[a]] <- title_case(v)
   }
   if (length(new)) p <- p + do.call(ggplot2::labs, new)
+  # Facet strips are panel titles, so they take title case too (as the
+  # patchwork panel titles above do). The chart's own labeller runs first, so
+  # wrapping (label_wrap_gen) and any renaming stay.
+  if (!inherits(p$facet, "FacetNull") && !isTRUE(attr(p$facet$params$labeller, "title_cased"))) {
+    lab0 <- p$facet$params$labeller
+    lab1 <- function(labels, ...) {
+      out <- if (is.function(lab0)) lab0(labels, ...) else ggplot2::label_value(labels, ...)
+      lapply(out, function(v) if (is.character(v)) title_case(v) else v)
+    }
+    class(lab1) <- unique(c(class(lab0), "function", "labeller"))
+    attr(lab1, "title_cased") <- TRUE                        # so a second pass does not wrap it again
+    p$facet$params$labeller <- lab1
+  }
   # legends drawn from ggplot's default scales: add that scale so its entries can be relabelled
   built <- tryCatch(ggplot2::ggplot_build(p), error = function(e) NULL)
   if (!is.null(built)) for (a in c("fill", "colour", "linetype", "shape")) {

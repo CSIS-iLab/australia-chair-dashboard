@@ -49,7 +49,7 @@ research_card <- function(page) {
       '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
       esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
   }
-  cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
+  cat('<div class="research-panel"><h3>CSIS Research on These Topics</h3>', items,
       '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
 }
 
@@ -705,7 +705,7 @@ research_card("trade-overview")
 
 ![](<Investment/iip_by_type_latest.png>){title="Two-Way Investment by Type"}
 
-### Positions: Growth Against Largest Investors
+### Positions: Growth against Largest Investors
 
 <!-- Total / Direct / Portfolio switch, top right of the chart (theme/navigation.html, 1d) -->
 ::: {.card .view-toggle .view-Total}
@@ -1380,7 +1380,7 @@ research_card("economic-indicators")
 
 ### Collaboration: U.S. versus China
 
-![](Tech/D_collaboration_partners.png){title="Australian Publications with U.S. and Chinese Co-Authors"}
+![](Tech/D_collaboration_partners.png){title="Australian Publications with U.S. and Chinese Co-authors"}
 
 ### AI Models
 
