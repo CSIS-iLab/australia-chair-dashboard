@@ -182,8 +182,8 @@ stats <- c(
   # Goods plus services since Dec 2026 (was goods only); the two trading partner
   # figures come first so they stay side by side however the figures wrap.
   # Every label names the U.S. (dropped in the Dec 2026 big-number redesign, restored)
-  stat2("trade-overview", rank_txt(total_rank), "U.S. rank among Australia&#39;s trading partners", "Australia's Trade by Partner|Total"),
-  stat2("trade-overview", rank_txt(svc_rank), "U.S. rank among Australia&#39;s services trading partners", "Australia's Trade by Partner|Services"),
+  stat2("trade-overview", rank_txt(total_rank), sprintf("The U.S. is Australia&#39;s %s trading partner", rank_word(total_rank$rank)), "Australia's Trade by Partner|Total"),
+  stat2("trade-overview", rank_txt(svc_rank), sprintf("The U.S. is Australia&#39;s %s services trading partner", rank_word(svc_rank$rank)), "Australia's Trade by Partner|Services"),
   stat2("trade-overview", money0(abs(surplus), abs(surplus_usd)), if (isTRUE(surplus > 0)) "U.S. trade surplus with Australia" else "Australian trade surplus with the U.S.", "U.S. Trade Balance with Australia|By Year"),
   stat2("investment", money0(us_in, us_in_usd), sprintf("U.S. investment in Australia, the %s of any country", rank_word(us_in_rank)), "By Partner"),
   stat2("investment", money0(us_out, us_out_usd), sprintf("Australian investment in the U.S., the %s in any country", rank_word(us_out_rank)), "By Partner"),
