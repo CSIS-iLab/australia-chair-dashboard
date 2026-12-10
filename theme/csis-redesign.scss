@@ -911,7 +911,10 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 // ---- Home page layout (Dec 2026): map beside the intro, big-number Key Figures,
 // and the page carousel across the full width, three at a time (the Chart of the
 // Quarter came out in Dec 2026)
-.ov.ov-home .ov-hero2 { display: grid !important; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: center; }
+// (the map came out on 10 Dec 2026: the intro now takes the full width, its lines
+// kept to a comfortable reading length)
+.ov.ov-home .ov-hero2 { display: block !important; }
+.ov.ov-home .ov-hero2 .ov-hero-text { max-width: 980px; }
 .ov.ov-home .ov-hero2 .ov-lede { font-size: 1.02rem; line-height: 1.5; }
 .ov.ov-home .ov-hero-map img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB; }
 .ov.ov-home .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
