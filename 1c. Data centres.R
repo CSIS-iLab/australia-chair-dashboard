@@ -167,6 +167,9 @@ fy_start <- function(d) {
   as.integer(ifelse(m >= 7, y, y - 1))
 }
 fy_label <- function(s) paste0(s, "-", sprintf("%02d", (s + 1) %% 100))
+# On the charts a financial year is shown as FY25 (the year to June 2025;
+# CSIS style, Dec 2026). The data keep "2024-25", which the "Data to" line reads.
+fy_short <- function(x) sub("^(19|20)\\d{2}[-\u2013](20)?(\\d{2})", "FY\\3", x)   # 2024-25 or 2024–2025
 
 # Reference FY for expected series:
 #   ST at date d -> FY containing d
@@ -375,7 +378,7 @@ make_p4 <- function(cur) {
                                             csis_colours[["navy"]]), hl)) +
     scale_y_continuous(labels = label_comma(), expand = expansion(c(0, 0.05))) +
     scale_x_continuous(breaks = pretty_breaks(8),
-                       labels = function(x) fy_label(x - 1L)) +
+                       labels = function(x) fy_short(fy_label(x - 1L))) +
     labs(title = "Expected equipment, plant and machinery capex by industry",
          subtitle = paste0("Estimate ", latest_est$est, " (the ", est_name(latest_est$est),
                            " of seven) for each financial year"),
@@ -399,7 +402,7 @@ plot_estimate_paths <- function(ind, ast, ttl, sub, n_years = 8, cur = "AUD") {
     geom_line(data = filter(d, latest), colour = csis_colours[["navy"]], linewidth = 1.1) +
     geom_point(data = filter(d, latest), colour = csis_colours[["navy"]], size = 1.8) +
     ggrepel::geom_text_repel(data = last_pts,
-              aes(label = fy, colour = if_else(latest, "latest", "other")),
+              aes(label = fy_short(fy), colour = if_else(latest, "latest", "other")),
               direction = "y", hjust = 0, nudge_x = 0.12, min.segment.length = Inf,
               size = 2.8, family = "source_sans", show.legend = FALSE) +
     scale_colour_manual(values = c(latest = csis_colours[["navy"]],
@@ -471,7 +474,7 @@ ggplot(rz, aes(fy, ratio, fill = who)) +
   annotate("text", x = fy_label(np_fy), y = 0, label = "Not\npublished", vjust = -0.3,
            size = 2.8, lineheight = 0.9, family = "source_sans",
            colour = csis_colours[["grey"]]) +
-  scale_x_discrete(drop = FALSE) +
+  scale_x_discrete(drop = FALSE, labels = fy_short) +
   scale_fill_manual(values = c("Information Media and Telecommunications" = csis_colours[["navy"]],
                                "All industries" = csis_colours[["ltgrey"]])) +
   scale_y_continuous(labels = function(x) paste0(x, "x"), expand = expansion(c(0, 0.12))) +
@@ -536,7 +539,7 @@ ggplot(d, aes(fy, value / 1000, fill = asset, alpha = kind)) +   # A$ billion
   { if (nrow(exp_divj)) annotate("text", x = lab_of(exp_fy), y = exp_tot, vjust = -0.4,
            label = sprintf("%s%.0fbn", cur_sym[[cur]], exp_tot), size = 3.2, family = "source_sans",
            colour = csis_colours[["navy"]]) } +
-  scale_x_discrete(drop = FALSE) +
+  scale_x_discrete(drop = FALSE, labels = fy_short) +
   scale_fill_manual(values = c(csis_colours[["navy"]], csis_colours[["teal"]])) +
   scale_alpha_manual(values = c(Actual = 1, Expected = 0.45), guide = "none") +
   scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),

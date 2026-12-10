@@ -188,7 +188,7 @@ map_same_scale <- ggplot() +
   labs(
     title    = "Australia and the Contiguous United States at the Same Scale",
     subtitle = "Australia laid over the 48 contiguous states and DC",
-    caption  = paste0("Sources: Natural Earth (1:50m boundaries); CIA World Factbook (Australia's land area); U.S. Census Bureau ",
+    caption  = paste0("Sources: Natural Earth (1:50m boundaries); CIA World Factbook (Australia’s land area); U.S. Census Bureau ",
                       "(contiguous states and DC).\nEach country is drawn in its own Lambert azimuthal equal-area ",
                       "projection; Australia is moved, not resized. Alaska and Hawaii are not shown.")
   ) +
@@ -321,8 +321,8 @@ map_pacific <- ggplot() +
            expand = FALSE, datum = NA) +
   labs(
     title    = "Tyranny of Distance",
-    subtitle = "Distances from Australian cities to U.S. cities and territories",
-    caption  = paste0("Source: Natural Earth (1:50m boundaries).\nDistances are great-circle (shortest path over the earth's surface), ",
+    subtitle = "Distances from Australian cities to cities and territories of the United States",
+    caption  = paste0("Source: Natural Earth (1:50m boundaries).\nDistances are great-circle (shortest path over the earth’s surface), ",
                       "in statute miles and kilometers. Gray markers show Pacific island capitals. ",
                       "Equal Earth projection centered on the Pacific.")
   ) +

@@ -6,7 +6,7 @@
 --                (written by '0. Chart data.R') is preferred, then <name>.csv.
 --   data-csv-name  file name for the download
 --   data-period  the latest period in the CSV that is not in the future
---                ("Data to"), e.g. "June 2026", "2025" or "2025-26".
+--                ("Data to"), e.g. "June 2026", "2025" or "2025–2026".
 
 local function read_all(path)
   local f = io.open(path, "rb")
@@ -62,7 +62,14 @@ local function period_of(v)
   local fy1, fy2 = v:match("^(%d%d%d%d)%-(%d%d)$")
   if fy1 then
     if tonumber(fy1) > THIS_YEAR then return nil end
-    return fy1 .. "-07-01", v
+    -- shown with four-digit years and an en dash (CSIS style, Dec 2026): 2024–2025
+    return fy1 .. "-07-01", fy1 .. "\u{2013}" .. tostring(tonumber(fy1) + 1)
+  end
+  -- a financial year already written out in full ("2024–2025" or "2024-2025")
+  local fa, fb = v:match("^(%d%d%d%d)[%-\u{2013}]+(%d%d%d%d)$")
+  if fa and tonumber(fb) == tonumber(fa) + 1 then
+    if tonumber(fa) > THIS_YEAR then return nil end
+    return fa .. "-07-01", fa .. "\u{2013}" .. fb
   end
   local q, qy = v:match("^Q([1-4]) (%d%d%d%d)$")
   if q then

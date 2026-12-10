@@ -1,12 +1,12 @@
 "industry","year","total_m","us_m","flow","product","v","key"
-"011 Beef, f.c.f.","2025","18717.438601","5854.990344","Australian exports to the U.S.","Beef, fresh, chilled or frozen","5.854990344","Australian exports to the U.S.||Beef, fresh, chilled or frozen"
+"011 Beef, f.c.f.","2025","18717.438601","5854.990344","Australian exports to the U.S.","Beef, fresh, chilled, or frozen","5.854990344","Australian exports to the U.S.||Beef, fresh, chilled, or frozen"
 "012 Meat (excl beef), f.c.f.","2025","8268.439414","2017.344742","Australian exports to the U.S.","Meat (excluding beef), fresh,
 chilled or frozen","2.017344742","Australian exports to the U.S.||Meat (excluding beef), fresh,
 chilled or frozen"
 "541 Pharm products (excl medicaments)","2025","3195.447172","1915.505782","Australian exports to the U.S.","Pharmaceutical products (excluding
 medicaments)","1.915505782","Australian exports to the U.S.||Pharmaceutical products (excluding
 medicaments)"
-"792 Aircraft, spacecraft and parts","2025","2904.137303","1352.415316","Australian exports to the U.S.","Aircraft, spacecraft and parts","1.352415316","Australian exports to the U.S.||Aircraft, spacecraft and parts"
+"792 Aircraft, spacecraft, and parts","2025","2904.137303","1352.415316","Australian exports to the U.S.","Aircraft, spacecraft, and parts","1.352415316","Australian exports to the U.S.||Aircraft, spacecraft, and parts"
 "682 Copper","2025","6229.401214","1146.369383","Australian exports to the U.S.","Copper","1.146369383","Australian exports to the U.S.||Copper"
 "872 Medical instruments (incl veterinary)","2025","2536.400865","881.692036","Australian exports to the U.S.","Medical instruments (including
 veterinary)","0.881692036","Australian exports to the U.S.||Medical instruments (including
@@ -16,9 +16,9 @@ not elsewhere specified","0.674503751","Australian exports to the U.S.||Miscella
 not elsewhere specified"
 "411 Animal oils and fats","2025","825.340897","512.241091","Australian exports to the U.S.","Animal oils and fats","0.512241091","Australian exports to the U.S.||Animal oils and fats"
 "714 Non-electric engines and motors","2025","698.070453","388.000049","Australian exports to the U.S.","Non-electric engines and motors","0.388000049","Australian exports to the U.S.||Non-electric engines and motors"
-"592 Starches, inulin and wheat gluten","2025","839.126874","384.921922","Australian exports to the U.S.","Starches, inulin and wheat gluten","0.384921922","Australian exports to the U.S.||Starches, inulin and wheat gluten"
+"592 Starches, inulin, and wheat gluten","2025","839.126874","384.921922","Australian exports to the U.S.","Starches, inulin, and wheat gluten","0.384921922","Australian exports to the U.S.||Starches, inulin, and wheat gluten"
 "752 Computers","2025","16549.68662","2835.802425","Australian imports from the U.S.","Computers","2.835802425","Australian imports from the U.S.||Computers"
-"792 Aircraft, spacecraft and parts","2025","3902.666483","2469.316729","Australian imports from the U.S.","Aircraft, spacecraft and parts","2.469316729","Australian imports from the U.S.||Aircraft, spacecraft and parts"
+"792 Aircraft, spacecraft, and parts","2025","3902.666483","2469.316729","Australian imports from the U.S.","Aircraft, spacecraft, and parts","2.469316729","Australian imports from the U.S.||Aircraft, spacecraft, and parts"
 "782 Goods vehicles","2025","15782.115817","2385.911088","Australian imports from the U.S.","Goods vehicles","2.385911088","Australian imports from the U.S.||Goods vehicles"
 "714 Non-electric engines and motors","2025","3262.039429","2176.508789","Australian imports from the U.S.","Non-electric engines and motors","2.176508789","Australian imports from the U.S.||Non-electric engines and motors"
 "541 Pharm products (excl medicaments)","2025","7768.805965","2084.260187","Australian imports from the U.S.","Pharmaceutical products (excluding

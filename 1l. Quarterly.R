@@ -214,7 +214,7 @@ p_gdp_q <- ggplot(gdp_q, aes(date, growth, fill = country)) +
   scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
   scale_x_date(breaks = qtr_breaks(gdp_q$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
   labs(hover_accuracy = 0.1, title = "Quarterly real GDP growth, Australia and the United States",
-       subtitle = "% change on the previous quarter",
+       subtitle = "Quarter-over-quarter change, %",   # CSIS style, Dec 2026 (was "% change on the previous quarter")
        x = NULL, y = NULL,
        caption = paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); U.S. BEA, NIPA Table 1.1.6.\n",
                         "Notes: Chain volume measures (Australia) and chained dollars (U.S.), seasonally adjusted. ",
@@ -251,7 +251,7 @@ quarterly_growth_chart <- function(levels_df, title, what, caption, file) {
     scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
     scale_x_date(breaks = qtr_breaks(g$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
     labs(hover_accuracy = 0.1, title = title,
-         subtitle = "% change on the previous quarter",
+         subtitle = "Quarter-over-quarter change, %",   # CSIS style, Dec 2026 (was "% change on the previous quarter")
          x = NULL, y = NULL, caption = caption) +
     theme_csis()
   save_plot(p, file)

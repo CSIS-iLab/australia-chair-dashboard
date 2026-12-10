@@ -307,7 +307,7 @@ ggplot(plot_dat, aes(x = value_bn, y = partner, fill = direction)) +
                      expand = expansion(mult = c(0, 0))) +
   labs(
     title    = sprintf("Two-way investment between Australia and selected major partners, %d", YEAR),
-    subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
+    subtitle = sprintf("Level of investment, %s billion, at 31 December %d", cur_sym[[cur]], YEAR),
     caption  = paste("Source: ABS, International Investment Position, Australia.",
                      if (cur == "USD") "
 Converted to US$ at the RBA exchange rate on 31 December." else ""),
@@ -667,7 +667,7 @@ make_iip_type <- function(cur) {
                        expand = expansion(mult = c(0, 0.24))) +   # room for the total labels
     labs(
       title    = sprintf("Two-way investment by type, %d", YEAR),
-      subtitle = sprintf("Level of investment at 31 December %d, %s billion", YEAR, cur_sym[[cur]]),
+      subtitle = sprintf("Level of investment, %s billion, at 31 December %d", cur_sym[[cur]], YEAR),
       caption  = paste0("Source: ABS, International Investment Position, Australia.",
                         if (any(by_type$np)) "\nValues the ABS does not publish are left out." else "",
                         if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
@@ -804,8 +804,8 @@ make_iip_industry <- function(cur) {
                        expand = expansion(mult = c(0, 0.3))) +   # room for the value labels
     labs(
       title    = sprintf("Direct investment by industry, %d", unique(by_ind$year)[1]),
-      subtitle = sprintf("Level of direct investment at 31 December %d, all partner countries, %s billion",
-                         unique(by_ind$year)[1], cur_sym[[cur]]),
+      subtitle = sprintf("Level of direct investment, all partner countries, %s billion, at 31 December %d",
+                         cur_sym[[cur]], unique(by_ind$year)[1]),
       caption  = paste0("Source: ABS, International Investment Position, Australia: Supplementary Statistics, Tables 15a and 17a",
                         " (industry of the Australian enterprise, ANZSIC divisions).",
                         "\nThe ABS does not publish industry by partner country, so this covers all countries, not just the U.S.",

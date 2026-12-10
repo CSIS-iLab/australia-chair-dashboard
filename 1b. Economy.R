@@ -252,7 +252,7 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
     x_dates +
     coord_cartesian(ylim = if (zoom) ylim else NULL) +
     labs(title = "Growth",
-         subtitle = paste(strwrap(paste0("% change on the same quarter a year earlier.", note), 52), collapse = "\n"),
+         subtitle = paste(strwrap(paste0("Year-over-year change, %.", note), 52), collapse = "\n"),   # CSIS style, Dec 2026 (was "% change on the same quarter a year earlier")
          x = NULL, y = NULL) +
     theme_csis()
   # Shown as % gain or loss since the base year (an index with base = 0%),
@@ -266,7 +266,7 @@ growth_and_level <- function(df, title, measure, caption, base_year = 2019, zoom
     (if (zoom_level) scale_x_date(breaks = seq(as.Date(paste0(base_year, "-01-01")), Sys.Date(), by = "1 year"),
                                   date_labels = "%Y", limits = range(dl$date)) else x_dates) +
     labs(title = "Level",
-         subtitle = paste(strwrap(paste0("% change since ", base_year, ".",
+         subtitle = paste(strwrap(paste0("Change since ", base_year, ", %.",
                            if (zoom_level) paste0(" Zoomed in: ", base_year, " onwards.") else ""), 52), collapse = "\n"),
          x = NULL, y = NULL) +
     theme_csis() +
@@ -432,7 +432,7 @@ p_gdp_recent <- ggplot(gdp_recent, aes(date, yoy, colour = country)) +
   scale_y_continuous(labels = label_percent(scale = 1, accuracy = 0.5)) +
   scale_x_date(breaks = seq(GROWTH_RECENT_FROM, max(gdp_recent$date), by = "6 months"), labels = qtr_lab) +
   labs(title = "Real GDP growth since 2022, Australia and the United States",
-       subtitle = "Quarterly data: % change on the same quarter a year earlier.",
+       subtitle = "Quarterly data, year-over-year change, %",
        x = NULL, y = NULL,
        caption = paste0("Sources: ABS, Australian National Accounts (cat. no. 5206.0); ",
                         "U.S. BEA, NIPA Table 1.1.6.", GDP_MEASURE_NOTE)) +

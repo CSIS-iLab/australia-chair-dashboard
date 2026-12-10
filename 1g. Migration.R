@@ -512,6 +512,7 @@ sk_occ <- skilled |>
   filter(!is.na(occupation), !occupation %in% c("Not Applicable", "Not Specified", "Not Recorded")) |>
   slice_max(holders, n = 15) |>
   mutate(occupation = str_remove(occupation, "^\\d+\\s*-?\\s*"),
+         occupation = sentence_case(occupation),                 # chart entries in sentence case (CSIS style, Dec 2026)
          occupation = fct_reorder(str_wrap(occupation, 40), holders))
 
 sk_total <- skilled |>
