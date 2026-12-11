@@ -939,6 +939,9 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 // 11 Dec 2026 its paragraph runs the full width too, level with the Key Figures band)
 .ov.ov-home .ov-hero2 { display: block !important; }
 .ov.ov-home .ov-hero2 .ov-hero-text { max-width: none; }
+// and the intro has no side padding, so the paragraph's edges line up exactly with
+// the Key Figures box below it
+.ov.ov-home .ov-hero2 { padding-left: 0; padding-right: 0; }
 // Dec 2026: the intro paragraph is justified; on phones words may hyphenate,
 // so justified lines do not open wide gaps
 .ov.ov-home .ov-hero2 .ov-lede { text-align: justify; }
