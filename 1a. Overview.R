@@ -180,17 +180,21 @@ hi_p <- to_plane(hawaii, HI_LAEA)
 ak_s <- place(ak_p, bb48[["xmin"]] - 1.9e6, bb48[["ymin"]] + 0.75e6)
 hi_s <- place(hi_p, st_bbox(ak_s)[["xmax"]] + 0.2e6, bb48[["ymin"]] - 0.05e6)
 
-land <- function(country) {
+# Dec 2026: units follow the dashboard's currency button: kilometers in the A$
+# view (<name>.png), miles in the US$ view (<name>_usd.png)
+land <- function(country, unit = "km") {
   v <- if (exists("facts") && !is.null(facts)) facts$land_km2[facts$country == country] else numeric(0)
-  if (length(v) && !is.na(v)) sprintf("%.2f million km²", v / 1e6) else ""
+  if (!length(v) || is.na(v)) return("")
+  if (unit == "mi") sprintf("%.2f million sq mi", v / KM2_PER_SQMI / 1e6) else sprintf("%.2f million km²", v / 1e6)
 }
 bb <- st_bbox(c(usa_p, aus_s, ak_s, hi_s))
 bw <- bb[["xmax"]] - bb[["xmin"]]; bh <- bb[["ymax"]] - bb[["ymin"]]
+draw_same_scale <- function(unit) {
 # Labels: the U.S. on the right, Australia at the top left, Alaska and Hawaii beside their shapes
 lab_us <- data.frame(x = bb[["xmax"]] + 0.03 * bw, y = bb[["ymin"]] + 0.62 * bh,
-                     label = paste0("UNITED STATES\n", land("United States")))
+                     label = paste0("UNITED STATES\n", land("United States", unit)))
 lab_au <- data.frame(x = bb48[["xmin"]] - 0.04 * bw, y = bb[["ymin"]] + 0.82 * bh,
-                     label = paste0("AUSTRALIA\n", land("Australia")))
+                     label = paste0("AUSTRALIA\n", land("Australia", unit)))
 akb <- st_bbox(ak_s); hib <- st_bbox(hi_s)
 ak_c <- st_coordinates(st_centroid(st_union(ak_s)))
 lab_parts <- data.frame(x = c(ak_c[1] + 0.02 * bw, mean(c(hib[["xmin"]], hib[["xmax"]]))),
@@ -216,14 +220,17 @@ map_same_scale <- ggplot() +
            ylim = c(bb[["ymin"]] - 0.06 * bh, bb[["ymax"]] + 0.03 * bh), expand = FALSE) +
   labs(
     title    = "Australia and the United States at the Same Scale",
-    subtitle = "Australia laid over the 48 contiguous states and DC, with Alaska and Hawaii",
+    subtitle = "Australia laid over the United States, with Alaska and Hawaii shown alongside",
     caption  = paste0("Sources: Natural Earth (1:50m boundaries); CIA World Factbook (Australia’s land area); U.S. Census Bureau ",
                       "(land area of the 50 states and DC).\nEach area is drawn in its own Lambert azimuthal equal-area ",
                       "projection; Australia, Alaska, and Hawaii are moved, not resized.")
   ) +
   map_theme()
 
-ggsave("australia_over_us.png", map_same_scale, width = 10, height = 6.8, dpi = 200, bg = "transparent")
+ggsave(if (unit == "mi") "australia_over_us_usd.png" else "australia_over_us.png", map_same_scale,
+       width = 8, height = 6.4, dpi = 200, bg = "transparent")
+}
+for (u in c("km", "mi")) draw_same_scale(u)
 
 
 # ---- Map 2: distances across the Pacific -------------------------------------
@@ -285,12 +292,15 @@ routes$miles <- mapply(function(f, t) {
 }, routes$from, routes$to)
 print(routes)
 # Each destination's distance, shown under its name
-fmt_dist <- function(m) sprintf("%s mi · %s km from %s", format(round(m, -1), big.mark = ","),
-                                format(round(m * 1.609344, -1), big.mark = ","), "%s")
-cities$dist <- ""
+fmt_dist <- function(m, unit) {
+  mi <- format(round(m, -1), big.mark = ","); km <- format(round(m * 1.609344, -1), big.mark = ",")
+  if (unit == "mi") sprintf("%s mi (%s km) from %s", mi, km, "%s") else sprintf("%s km (%s mi) from %s", km, mi, "%s")
+}
+cities$dist <- cities$dist_mi <- ""
 for (i in seq_len(nrow(routes))) {
   k <- cities$id == routes$to[i]
-  cities$dist[k] <- sprintf(fmt_dist(routes$miles[i]), cities$name[cities$id == routes$from[i]])
+  cities$dist[k]    <- sprintf(fmt_dist(routes$miles[i], "km"), cities$name[cities$id == routes$from[i]])
+  cities$dist_mi[k] <- sprintf(fmt_dist(routes$miles[i], "mi"), cities$name[cities$id == routes$from[i]])
 }
 
 islands <- data.frame(
@@ -329,12 +339,14 @@ cities$vj <- ifelse(cities$dy < 0, 1, 0)   # below the point: hang down; otherwi
 grat  <- st_transform(st_graticule(lon = seq(90, 300, 30) |> (\(l) ifelse(l > 180, l - 360, l))(),
                                    lat = seq(-60, 60, 30)), PAC_CRS)
 
+draw_pacific <- function(unit) {
+if (unit == "mi") cities$dist <- cities$dist_mi
 map_pacific <- ggplot() +
   geom_sf(data = grat, colour = "#EEF1F4", linewidth = 0.3) +
   geom_sf(data = world, fill = MAP_LAND, colour = "white", linewidth = 0.2) +
   geom_path(data = route_lines, aes(x, y, group = route), colour = MAP_MUTED, linewidth = 0.45) +
   geom_point(data = islands, aes(x, y), shape = 21, size = 1.3, fill = "white", colour = MAP_MUTED, stroke = 0.35) +
-  geom_text_repel(data = islands, aes(x, y, label = name), family = "source_sans", size = 2.5,
+  geom_text_repel(data = islands, aes(x, y, label = name), family = "source_sans", size = 2.8,
                   colour = MAP_MUTED, fontface = "italic", segment.colour = "#B5BCC4", segment.size = 0.2,
                   box.padding = 0.25, point.padding = 0.15, min.segment.length = 0.3, seed = 3,
                   bg.colour = "white", bg.r = 0.1, max.overlaps = Inf) +
@@ -342,9 +354,9 @@ map_pacific <- ggplot() +
   # City name, with the distance on a second line for destinations
   geom_text(data = cities, aes(lx, ly, label = ifelse(dist == "", name, paste0(name, "\n ")), colour = country,
                                hjust = hjust, vjust = vj),
-            family = "source_sans", fontface = "bold", size = 3.4, lineheight = 0.95) +
+            family = "source_sans", fontface = "bold", size = 3.9, lineheight = 0.95) +
   geom_text(data = cities[cities$dist != "", ], aes(lx, ly, label = paste0(" \n", dist), hjust = hjust, vjust = vj),
-            family = "source_sans", size = 2.9, colour = MAP_INK, lineheight = 0.95) +
+            family = "source_sans", size = 3.3, colour = MAP_INK, lineheight = 0.95) +
   scale_colour_manual(values = c(Australia = MAP_NAVY, `United States` = MAP_RED), guide = "none") +
   coord_sf(crs = PAC_CRS, xlim = c(view[["xmin"]], view[["xmax"]]), ylim = c(view[["ymin"]], view[["ymax"]]),
            expand = FALSE, datum = NA) +
@@ -352,7 +364,8 @@ map_pacific <- ggplot() +
     title    = "Tyranny of Distance",
     subtitle = "Distances from Australian cities to cities and territories of the United States",
     caption  = paste0("Source: Natural Earth (1:50m boundaries).\nDistances are great-circle (shortest path over the earth’s surface), ",
-                      "in statute miles and kilometers. Gray markers show Pacific island capitals. ",
+                      if (unit == "mi") "in statute miles and kilometers. " else "in kilometers and statute miles. ",
+                      "Gray markers show Pacific island capitals. ",
                       "Equal Earth projection centered on the Pacific.")
   ) +
   map_theme()
@@ -360,7 +373,10 @@ map_pacific <- ggplot() +
 # Image shaped to the map: panel height from its aspect ratio, plus room for the title and caption
 map_h <- 11.4 * (view[["ymax"]] - view[["ymin"]]) / (view[["xmax"]] - view[["xmin"]]) + 1.55
 # File name kept as "US-..." (no full stops): the dashboard reads this name
-ggsave("US-Australia distance map.png", map_pacific, width = 12, height = map_h, dpi = 200, bg = "transparent")
+ggsave(if (unit == "mi") "US-Australia distance map_usd.png" else "US-Australia distance map.png",
+       map_pacific, width = 12, height = map_h, dpi = 200, bg = "transparent")
+}
+for (u in c("km", "mi")) draw_pacific(u)
 showtext_auto(FALSE)
 
 # ---- Home page map (Dec 2026) ----------------------------------------------------
