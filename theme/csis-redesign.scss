@@ -574,6 +574,7 @@ $border-radius:           6px;
 .navbar .print-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2000; background: #fff; border: 1px solid $rule;
   border-radius: 8px; box-shadow: 0 8px 22px rgba(0, 32, 91, 0.18); padding: 4px; min-width: 150px; }
 .navbar .print-menu[hidden] { display: none; }
+.navbar .print-menu .print-hint { margin: 4px 10px 4px; max-width: 170px; font-size: 0.75rem; line-height: 1.3; color: $muted; white-space: normal; }
 .navbar .print-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 5px;
   padding: 6px 10px; font: inherit; font-size: 0.85rem; color: $navy; cursor: pointer; white-space: nowrap; }
 .navbar .print-menu button:hover, .navbar .print-menu button:focus-visible { background: #EEF2F8; }
@@ -1012,4 +1013,27 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
   html.print-all .mt-table { font-size: 8.5pt; }
   html.print-all .mt-table tbody th, html.print-all .mt-table td { padding: 2px 6px !important; }
   html.print-all .mt-table .mt-na { white-space: nowrap; }
+}
+
+// Print all in Safari (Dec 2026): WebKit does not grow a grid row when a cell
+// moves to the next sheet, so rows printed over each other. There the two-across
+// layout is side-by-side blocks, which WebKit pages correctly (theme/navigation.html
+// adds html.pa-flow in Safari only; Chrome keeps the grid)
+@media print {
+  html.print-all.pa-flow .dashboard-page.pa-grid:not(#home):not(#x) { display: block !important; }
+  html.print-all.pa-flow .dashboard-page.pa-grid:not(#home):not(#x) .card.pa-cell {
+    display: inline-block !important; width: 48.5% !important; margin: 0 1% 6px 0 !important; vertical-align: top; }
+  html.print-all.pa-flow .print-tab-name, html.print-all.pa-flow .print-group-name,
+  html.print-all.pa-flow .dashboard-page :is(h2, h3, h4, .page-section-title) { break-after: avoid; page-break-after: avoid; }
+}
+
+// The per-product and per-service picker charts on Trade stay out of print-all
+// (the two-across rules above outranked the rule that hid them)
+@media print {
+  html.print-all .dashboard-page.pa-grid:not(#home):not(#x) :is(.tab-pane:has(.svc-picker), .card:has(.svc-picker):not(:has(.card))) { display: none !important; }
+}
+
+// Print all: table rows are not split across sheets (Dec 2026)
+@media print {
+  html.print-all .us-dc-table tr, html.print-all .us-dc-table td { break-inside: avoid; page-break-inside: avoid; }
 }

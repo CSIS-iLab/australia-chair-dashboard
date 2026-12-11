@@ -170,6 +170,14 @@
     menu.innerHTML = '<button type="button" role="menuitem" data-print="this">Print this tab</button>' +
                      '<button type="button" role="menuitem" data-print="all">Print all tabs</button>';
     wrap.appendChild(menu);
+    // Safari does not take the page orientation from the page, so a short hint
+    // under the options asks for Landscape in its print dialog (Dec 2026)
+    if (/Apple/.test(navigator.vendor || "")) {
+      var hint = document.createElement("p");
+      hint.className = "print-hint";
+      hint.textContent = "In Safari, choose Landscape in the print dialog.";
+      menu.appendChild(hint);
+    }
     var closeMenu = function () { menu.hidden = true; pr.setAttribute("aria-expanded", "false"); };
     pr.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -246,6 +254,10 @@
         head.classList.add("pa-moved"); moved.push(head);
       });
       document.documentElement.classList.add("print-all");
+      // Safari (WebKit) does not grow a grid row when a chart in it moves to the
+      // next sheet, so the next row printed over it; there the two-across layout
+      // is drawn as side-by-side blocks instead (Dec 2026)
+      if (/Apple/.test(navigator.vendor || "")) { document.documentElement.classList.add("pa-flow"); tagged.push([document.documentElement, "pa-flow"]); }
       // Make sure every chart image has loaded before the print dialog opens
       var imgs = [].slice.call(document.querySelectorAll(".dashboard-page img"));
       imgs.forEach(function (i) { i.loading = "eager"; });
