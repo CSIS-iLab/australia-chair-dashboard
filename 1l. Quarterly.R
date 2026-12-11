@@ -25,10 +25,11 @@ source(file.path(DASHBOARD_DIR, "0. Exchange rates.R"))   # A$/US$ toggle
 #        (ABS 5206.0)
 #   5. Trade/us_au_services_quarterly.png      Australia's services trade with
 #        the U.S. by quarter (BEA, Table 1.3); needs the BEA key, like 4
-#   4. Investment/us_au_direct_investment_quarterly.png  U.S.-Australia
-#        direct investment flows by quarter (BEA international transactions,
-#        Table 1.3). Needs a free BEA API key (see section 4); skipped
-#        without one.
+#   4. Investment/us_au_direct_portfolio_investment_quarterly.png and _annual.png
+#        U.S.-Australia direct plus portfolio investment flows (BEA international
+#        transactions, Table 1.3); the separate direct and portfolio charts go to
+#        Investment/Archived charts/. Needs a free BEA API key (see section 4);
+#        skipped without one.
 #
 # Everything is downloaded; nothing is prepared by hand.
 # ==============================================================================
@@ -390,8 +391,8 @@ if (!nzchar(bea_key)) {
       theme_csis()
   }
   # US$ data: the A$ version is the default file name, as for every other chart
-  save_both(make_di, "Investment/us_au_direct_investment_quarterly.png", save_plot)
-  write.csv(di, "Investment/us_au_direct_investment_quarterly_tidy.csv", row.names = FALSE)
+  save_both(make_di, "Investment/Archived charts/us_au_direct_investment_quarterly.png", save_plot)
+  write.csv(di, "Investment/Archived charts/us_au_direct_investment_quarterly_tidy.csv", row.names = FALSE)
 
   # Annual view (Dec 2026): BEA's annual series for the same two indicators,
   # every complete calendar year from 2006. The year in
@@ -436,8 +437,122 @@ if (!nzchar(bea_key)) {
                             if (cur == "AUD") fx_note_aud_from_usd else "")) +
       theme_csis()
   }
-  save_both(make_di_annual, "Investment/us_au_direct_investment_annual.png", save_plot)
-  write.csv(dia, "Investment/us_au_direct_investment_annual_tidy.csv", row.names = FALSE)
+  save_both(make_di_annual, "Investment/Archived charts/us_au_direct_investment_annual.png", save_plot)
+  write.csv(dia, "Investment/Archived charts/us_au_direct_investment_annual_tidy.csv", row.names = FALSE)
+
+  # Dec 2026: the dashboard shows only the combined direct and portfolio chart
+  # below; the separate direct and portfolio charts are drawn into
+  # 'Investment/Archived charts/'.
+  # Portfolio and total flows (Dec 2026): the same BEA table and design.
+  # PfInvAssets = net U.S. purchases of Australian shares and bonds;
+  # PfInvLiabs = net Australian purchases of U.S. shares and bonds. Total is
+  # direct plus portfolio in each direction, as on the Positions charts.
+  # BEA records portfolio flows by the country of the other party to each
+  # trade (largely from Treasury's TIC data), so purchases made through dealers
+  # or custodians in third countries are not counted under Australia.
+  bea_q <- function(ind) bea_api(method = "GetData", DataSetName = "ITA", Indicator = ind, AreaOrCountry = "Australia",
+                                 Frequency = "QNSA", Year = "ALL")$Data |>
+    transmute(indicator = Indicator,
+              date = as.Date(sprintf("%s-%02d-01", substr(TimePeriod, 1, 4), as.integer(substr(TimePeriod, 6, 6)) * 3)),
+              value_bn = suppressWarnings(as.numeric(gsub(",", "", DataValue))) / 1000) |>
+    filter(!is.na(value_bn), !is.na(date))
+  pf_all <- bind_rows(lapply(c("PfInvAssets", "PfInvLiabs"), bea_q)) |>
+    mutate(dir = ifelse(indicator == "PfInvAssets", "us_in_au", "au_in_us"))
+  di_all <- bind_rows(lapply(c(ind_assets, ind_liab), bea_q)) |>
+    mutate(dir = ifelse(indicator == ind_assets, "us_in_au", "au_in_us"))
+  stopifnot("BEA portfolio investment flows not found" = n_distinct(pf_all$indicator) == 2)
+  flow_chart <- function(d, kind, title, note) {
+    lev <- c(sprintf("U.S. %s in Australia", kind), sprintf("Australian %s in the U.S.", kind))
+    d <- d |> filter(date >= first_quarter_shown(max(date))) |>
+      mutate(series = factor(ifelse(dir == "us_in_au", lev[1], lev[2]), lev))
+    make <- function(cur) {
+      sym <- cur_sym[[cur]]
+      dd <- if (cur == "AUD") mutate(d, value_bn = usd_to_aud(value_bn, fx_quarter(date))) else d
+      ggplot(dd, aes(date, value_bn, fill = series)) +
+        geom_hline(yintercept = 0, colour = csis_colours[["grey"]], linewidth = 0.4) +
+        geom_col(position = position_dodge(width = 70), width = 66) +
+        scale_fill_manual(values = setNames(unname(csis_colours[c("red", "navy")]), lev)) +
+        scale_y_continuous(labels = lab_bn(sym), limits = nice_range, breaks = function(l) pretty(l), expand = expansion(mult = 0.02)) +
+        scale_x_date(breaks = qtr_breaks(dd$date), labels = qtr_label, expand = expansion(mult = 0.02)) +
+        labs(hover_accuracy = 0.1, title = title,
+             subtitle = paste0("Quarterly, ", sym, " billion"),
+             x = NULL, y = NULL,
+             caption = paste0("Source: U.S. BEA, International Transactions Accounts.\n", note,
+                              if (cur == "AUD") fx_note_aud_from_usd else "")) +
+        theme_csis()
+    }
+    list(make = make, data = d)
+  }
+  pf_note <- paste0("Notes: Net purchases of shares and bonds; negative values are net sales. ",
+                    "BEA records these flows by the country of the other party to each trade, so purchases made ",
+                    "through dealers or custodians in third countries, such as the United Kingdom, are not counted under Australia.")
+  pfc <- flow_chart(pf_all, "portfolio investment", "Portfolio investment flows", pf_note)
+  save_both(pfc$make, "Investment/Archived charts/us_au_portfolio_investment_quarterly.png", save_plot)
+  write.csv(pfc$data, "Investment/Archived charts/us_au_portfolio_investment_quarterly_tidy.csv", row.names = FALSE)
+  # Direct plus portfolio: only quarters with both published. Not "total":
+  # other investment (loans, deposits) is left out. Drawn as one summed bar
+  # per direction; stacking the two parts inside a dodged bar does not read
+  # well when one part is negative.
+  tot_all <- bind_rows(di_all, pf_all) |> group_by(date, dir) |>
+    summarise(value_bn = sum(value_bn), n = n(), .groups = "drop") |> filter(n == 2) |> select(-n)
+  totc <- flow_chart(tot_all, "direct and portfolio investment", "Direct and portfolio investment flows",
+                     paste0("Notes: Direct plus portfolio investment; other investment, such as loans and deposits, is not included. ",
+                            "Negative values are net withdrawals or sales. Portfolio flows are recorded by the country of the other party ",
+                            "to each trade, so purchases made through dealers or custodians in third countries are not counted under Australia."))
+  save_both(totc$make, "Investment/us_au_direct_portfolio_investment_quarterly.png", save_plot)
+  write.csv(totc$data, "Investment/us_au_direct_portfolio_investment_quarterly_tidy.csv", row.names = FALSE)
+
+  # Annual views (Dec 2026), drawn like the annual direct chart: complete
+  # calendar years from 2006. A year BEA leaves blank for direct investment
+  # stays a gap in the combined line, as it does in the direct chart.
+  bea_a <- function(ind) bea_api(method = "GetData", DataSetName = "ITA", Indicator = ind, AreaOrCountry = "Australia",
+                                 Frequency = "A", Year = "ALL")$Data |>
+    transmute(indicator = Indicator, year = as.integer(TimePeriod),
+              value_bn = suppressWarnings(as.numeric(gsub(",", "", DataValue))) / 1000) |>
+    filter(!is.na(year), year >= DIA_FROM)
+  pfa <- bind_rows(lapply(c("PfInvAssets", "PfInvLiabs"), bea_a)) |>
+    mutate(dir = ifelse(indicator == "PfInvAssets", "us_in_au", "au_in_us"))
+  dia2 <- bind_rows(lapply(c(ind_assets, ind_liab), bea_a)) |>
+    mutate(dir = ifelse(indicator == ind_assets, "us_in_au", "au_in_us"))
+  stopifnot("BEA annual portfolio investment flows not found" = n_distinct(pfa$indicator) == 2)
+  tota <- bind_rows(dia2, pfa) |> group_by(year, dir) |>
+    summarise(value_bn = if (n() == 2) sum(value_bn) else NA_real_, .groups = "drop")   # NA if either part is blank
+  annual_chart <- function(d, kind, title, note) {
+    lev <- c(sprintf("U.S. %s in Australia", kind), sprintf("Australian %s in the U.S.", kind))
+    d <- d |> mutate(series = factor(ifelse(dir == "us_in_au", lev[1], lev[2]), lev))
+    gaps <- d |> filter(is.na(value_bn))
+    gap_note <- if (nrow(gaps)) paste0(" Gaps: not published by BEA (",
+      paste(vapply(split(gaps$year, droplevels(gaps$series)), function(y) paste(y, collapse = " and "), ""),
+            c("for U.S. into Australia", "for Australia into the U.S.")[match(levels(droplevels(gaps$series)), lev)],
+            collapse = "; "), ").") else ""
+    make <- function(cur) {
+      sym <- cur_sym[[cur]]
+      dd <- if (cur == "AUD") mutate(d, value_bn = usd_to_aud(value_bn, fx_calendar_year(year))) else d
+      ggplot(dd, aes(year, value_bn, colour = series)) +
+        geom_hline(yintercept = 0, colour = csis_colours[["grey"]], linewidth = 0.4) +
+        geom_line(linewidth = 1.1, na.rm = TRUE) +
+        geom_point(data = dd |> filter(!is.na(value_bn)), size = 1.4, na.rm = TRUE) +
+        scale_colour_manual(values = setNames(unname(csis_colours[c("red", "navy")]), lev)) +
+        scale_y_continuous(labels = lab_bn(sym), breaks = function(l) pretty(l), expand = expansion(mult = 0.04)) +
+        scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = 0.02)) +
+        labs(hover_accuracy = 0.1, title = title,
+             subtitle = paste0("Annual, ", sym, " billion"),
+             x = NULL, y = NULL,
+             caption = paste0("Source: U.S. BEA, International Transactions Accounts.\n", note, gap_note,
+                              if (cur == "AUD") fx_note_aud_from_usd else "")) +
+        theme_csis()
+    }
+    list(make = make, data = d)
+  }
+  pfa_c <- annual_chart(pfa, "portfolio investment", "Portfolio investment flows", pf_note)
+  save_both(pfa_c$make, "Investment/Archived charts/us_au_portfolio_investment_annual.png", save_plot)
+  write.csv(pfa_c$data, "Investment/Archived charts/us_au_portfolio_investment_annual_tidy.csv", row.names = FALSE)
+  tota_c <- annual_chart(tota, "direct and portfolio investment", "Direct and portfolio investment flows",
+                         paste0("Notes: Direct plus portfolio investment; other investment, such as loans and deposits, is not included. ",
+                                "Negative values are net withdrawals or sales. Portfolio flows are recorded by the country of the other party ",
+                                "to each trade, so purchases made through dealers or custodians in third countries are not counted under Australia."))
+  save_both(tota_c$make, "Investment/us_au_direct_portfolio_investment_annual.png", save_plot)
+  write.csv(tota_c$data, "Investment/us_au_direct_portfolio_investment_annual_tidy.csv", row.names = FALSE)
 }
 
 # ---- 5. Quarterly services trade with the U.S. (BEA) ----------------------------
