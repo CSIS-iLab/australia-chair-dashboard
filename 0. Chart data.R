@@ -61,6 +61,202 @@ write_chart_data <- function(plot, filename) {
   invisible(NULL)
 }
 
+# ---- CSIS editorial style (Dec 2026 feedback) ----------------------------------
+# Applied to every chart saved through ggsave() (see house_style() below):
+#   * curly apostrophes and quotation marks everywhere (’ ‘ “ ”), including the
+#     chart's data download and hover text
+#   * "United States", not "U.S.", in titles, subtitles and notes; "U.S." stays
+#     in data labels (legends, axis labels, text on the chart), in compounds
+#     ("U.S.-Australia") and in agency names ("U.S. Census Bureau")
+#   * year ranges with an en dash and four-digit years (2024–2025, 2000–2025),
+#     and "FY 2025" with a space, in titles, subtitles and notes
+#   * no full stop at the end of a subtitle
+#   * dates never in the title: a year or range ending the title moves to the
+#     end of the subtitle
+#   * legend entries in sentence case (titles stay in title case)
+#   * Oxford commas in lists (OXFORD_FIX: exact text, as the text can't be told
+#     apart from a title's "X, Australia and the U.S." by pattern alone)
+
+smart_quotes <- function(x) {
+  if (is.factor(x)) { new <- smart_quotes(levels(x)); if (!anyDuplicated(new)) levels(x) <- new; return(x) }
+  if (!is.character(x)) return(x)
+  nm <- names(x)
+  x <- gsub("(^|[\\s(\\[{\u2014\u2013/])'(?=[A-Za-z])", "\\1\u2018", x, perl = TRUE)   # opening single quote
+  x <- gsub("'", "\u2019", x, fixed = TRUE)                                          # apostrophe, closing quote
+  x <- gsub("(^|[\\s(\\[{\u2014\u2013/])\"", "\\1\u201C", x, perl = TRUE)            # opening double quote
+  x <- gsub("\"", "\u201D", x, fixed = TRUE)
+  names(x) <- nm
+  x
+}
+
+# Agency and other proper names that keep "U.S."
+US_KEEP <- paste0("(?= (BEA|BLS|EIA|USGS|USPTO|Census|Bureau|Department|Energy Information|Geological|Patent|Trade Representative|",
+                  "International Trade|Treasury|Federal Reserve|Securities|Small Business|Citizenship|Embassy|",
+                  "Government Accountability|Congress|Senate|Chamber|Office|Customs|Agency|Mint|Library|",
+                  "National|Navy|Army|Air Force|Marine|Department|Dollar Index|Social Security|Copyright))")
+us_spelled <- function(x, sentences = TRUE) {
+  if (!is.character(x)) return(x)
+  x <- gsub("\\bU\\.S\\.(?=['\u2019]s\\b)['\u2019]s", "United States\u2019", x, perl = TRUE)   # the U.S.'s -> the United States'
+  x <- gsub(paste0("\\bU\\.S\\.", US_KEEP), "U\u0001S\u0001", x, perl = TRUE)             # protect agency names
+  x <- gsub("\\bU\\.S\\.(?=[-\u2013])", "U\u0001S\u0001", x, perl = TRUE)                    # compounds: U.S.-Australia, U.S.–Australian
+  # A sentence ending in "U.S." keeps its full stop: at the end of the text, or
+  # before a new sentence (notes and subtitles only; title words are capitalized)
+  x <- gsub("\\bU\\.S\\.$", if (sentences) "United States." else "United States", x, perl = TRUE)
+  if (sentences) x <- gsub("(?<=\\bthe )U\\.S\\.(?= [A-Z])", "United States.", x, perl = TRUE)
+  x <- gsub("\\bU\\.S\\.", "United States", x, perl = TRUE)
+  x <- gsub("\\bUS\\b(?![$])", "United States", x, perl = TRUE)                              # "US" without full stops
+  gsub("U\u0001S\u0001", "U.S.", x, fixed = TRUE)
+}
+
+# 2024-25 -> 2024–2025; 2000-2025 -> 2000–2025; FY2025 -> FY 2025
+csis_years <- function(x) {
+  if (!is.character(x)) return(x)
+  x <- gsub("\\bFY\\s?((?:19|20)\\d\\d)\\s?[-\u2013]\\s?FY\\s?", "FY \\1\u2013", x, perl = TRUE)   # FY2019–FY2025 -> FY 2019–2025
+  x <- gsub("\\bFY(?=(19|20)\\d\\d)", "FY ", x, perl = TRUE)
+  x <- gsub("\\b((?:19|20)\\d\\d)\\s?[-\u2013]\\s?((?:19|20)\\d\\d)\\b", "\\1\u2013\\2", x, perl = TRUE)
+  m <- gregexpr("\\b(19|20)\\d\\d\\s?[-\u2013]\\s?\\d\\d\\b(?![\\d%])", x, perl = TRUE)
+  regmatches(x, m) <- lapply(regmatches(x, m), function(v) vapply(v, function(s) {
+    y1 <- as.integer(substr(s, 1, 4)); y2 <- as.integer(sub("^.*(\\d\\d)$", "\\1", s))
+    full <- (y1 %/% 100) * 100 + y2; if (full < y1) full <- full + 100
+    paste0(y1, "\u2013", full)
+  }, "", USE.NAMES = FALSE))
+  x
+}
+
+# Subtitles: no full stop at the end
+no_end_stop <- function(x) if (is.character(x)) sub("(?<!\\b[A-Z])(?<!etc)\\.(\\s*)$", "\\1", x, perl = TRUE) else x   # keeps padding lines
+
+# Sentence case for legend entries: words after the first lose their capital,
+# except proper nouns, acronyms and mixed-case words (GDP, U.S., iPhone).
+# SENTENCE_PAIR words are proper only beside another proper word ("New
+# Zealand", "United States", "Northern Territory"; but "U.S. states").
+SENTENCE_PROPER <- c(
+  "Australia", "Australian", "Australians", "America", "American", "Americans", "Kingdom", "Arab", "Emirates",
+  "China", "Chinese", "Japan", "Japanese", "Korea", "Korean", "India", "Indian", "Germany", "German", "France",
+  "French", "Canada", "Canadian", "Netherlands", "Switzerland", "Ireland", "Taiwan", "Singapore", "Malaysia",
+  "Thailand", "Indonesia", "Vietnam", "Philippines", "Italy", "Spain", "Mexico", "Brazil", "Belgium", "Luxembourg",
+  "Sweden", "Norway", "Denmark", "Israel", "Hong", "Kong", "Zealand", "Wales", "Saudi", "Arabia", "Europe",
+  "European", "Asia", "Asian", "Pacific", "Queensland", "Victoria", "Tasmania", "California", "Texas", "Washington",
+  "Florida", "York", "Illinois", "Ohio", "Pennsylvania", "Massachusetts", "Virginia", "Georgia", "Michigan",
+  "Carolina", "Jersey", "Colorado", "Arizona", "Oregon", "Utah", "Nevada", "Sydney", "Melbourne", "Brisbane",
+  "Perth", "Adelaide", "Canberra", "Darwin", "Hobart", "January", "February", "March", "April", "June", "July",
+  "August", "September", "October", "November", "December", "Nice", "Madrid", "Model")
+SENTENCE_PAIR <- c("New", "South", "North", "Western", "Northern", "Capital", "Territory", "United", "States", "Union")
+sentence_case <- function(x) {
+  if (is.factor(x)) { new <- sentence_case(levels(x)); if (!anyDuplicated(new)) levels(x) <- new; return(x) }
+  if (!is.character(x)) return(x)
+  nm <- names(x)
+  out <- vapply(x, function(s) {
+    if (is.na(s) || !nzchar(s)) return(s)
+    m <- gregexpr("[A-Za-z][A-Za-z'’]*", s, perl = TRUE)[[1]]
+    if (m[1] == -1) return(s)
+    w <- regmatches(s, list(m))[[1]]; at <- as.integer(m); n <- length(w)
+    base <- sub("['’]s$", "", w)
+    caps <- grepl("^[A-Z][a-z'’]+$", w)
+    known <- base %in% c(SENTENCE_PROPER, SENTENCE_PAIR)
+    proper <- base %in% SENTENCE_PROPER
+    for (i in which(base %in% SENTENCE_PAIR))
+      proper[i] <- (i > 1 && caps[i - 1] && known[i - 1]) || (i < n && caps[i + 1] && known[i + 1])
+    for (i in seq_len(n)[-1]) {
+      if (!caps[i] || proper[i]) next
+      before <- sub("\\s+$", "", substr(s, 1, at[i] - 1))
+      abbrev <- grepl("\\b[A-Z]\\.([A-Z]\\.)+$", before)              # "U.S. investment": not a sentence end
+      if (!abbrev && grepl("[:.?!]$", before)) next             # a new sentence or after a colon
+      substr(s, at[i], at[i]) <- tolower(substr(s, at[i], at[i]))
+    }
+    if (grepl("^[a-z]+(\\s|$)", s)) substr(s, 1, 1) <- toupper(substr(s, 1, 1))   # first word capitalised
+    s
+  }, "", USE.NAMES = FALSE)
+  names(out) <- nm
+  out
+}
+
+
+# Oxford comma in a list ("A, B and C" -> "A, B, and C"): applied to data
+# labels (legend entries, category names, text on the chart, hover text and
+# the data download), where a comma before the last item always starts a list.
+# Titles and subtitles are listed one by one in OXFORD_TEXT instead, because
+# "Real GDP, Australia and the U.S." is not a list.
+OXFORD_SKIP <- c("excluding", "excl\\.", "including", "incl\\.", "except", "other than")
+oxford <- function(x) {
+  if (is.factor(x)) { new <- oxford(levels(x)); if (!anyDuplicated(new)) levels(x) <- new; return(x) }
+  if (!is.character(x)) return(x)
+  nm <- names(x)
+  skip <- grepl(paste0(", (", paste(OXFORD_SKIP, collapse = "|"), ") [^,]* (and|or) "), x, perl = TRUE)
+  x[!skip] <- gsub("(,( [^,;:()\n]+?(\\([^)]*\\))?[^,;:()\n]*?)) (and|or)(\\s)", "\\1, \\4\\5", x[!skip], perl = TRUE)
+  names(x) <- nm
+  x
+}
+OXFORD_TEXT <- c(
+  "Hydro, wind, solar (including rooftop), bioenergy and geothermal" = "Hydro, wind, solar (including rooftop), bioenergy, and geothermal",
+  "Equipment, plant and machinery" = "Equipment, plant, and machinery",
+  "equipment, plant and machinery" = "equipment, plant, and machinery"
+)
+# Lists in chart notes, one by one (a rule would also catch "Tables 2 and 5"
+# or "DFAT, country and commodity pivot table", which are not lists)
+OXFORD_NOTES <- c(
+  "been historically significant or been widely used" = "been historically significant, or been widely used",
+  "jet fuel and other petroleum products" = "jet fuel, and other petroleum products",
+  "crude oil, condensate and natural gas liquids" = "crude oil, condensate, and natural gas liquids",
+  "work, study and graduate visas" = "work, study, and graduate visas",
+  "bridging, transit and other temporary visas" = "bridging, transit, and other temporary visas",
+  "new job, transfer and extension" = "new job, transfer, and extension",
+  "Hong Kong, Macau and Taiwan" = "Hong Kong, Macau, and Taiwan",
+  "energy, network and other charges" = "energy, network, and other charges",
+  "iron ore, coal and gas" = "iron ore, coal, and gas",
+  "timing, valuation and coverage" = "timing, valuation, and coverage",
+  "lead, zinc and tin" = "lead, zinc, and tin",
+  "compounds and metals (rare earths), ores and concentrates" = "compounds and metals (rare earths), and ores and concentrates")
+oxford_notes <- function(x) {
+  for (k in names(OXFORD_NOTES))
+    x <- gsub(gsub(" ", "\\s+", gsub("(", "\\(", gsub(")", "\\)", k, fixed = TRUE), fixed = TRUE), fixed = TRUE),
+              OXFORD_NOTES[[k]], x, perl = TRUE)
+  oxford_text(x)
+}
+oxford_text <- function(x) {
+  if (!is.character(x)) return(x)
+  for (k in names(OXFORD_TEXT)) x <- gsub(k, OXFORD_TEXT[[k]], x, fixed = TRUE)
+  x
+}
+# Data labels: "and" for "&", curly quotes, Oxford commas, and year ranges
+# written out ("2021–24" -> "2021–2024"; a bare financial year such as
+# "2024-25", an axis or period value, is left as it is)
+amp_and_data <- function(x) {
+  x <- oxford(amp_and(x))
+  if (is.factor(x)) { new <- data_years(levels(x)); if (!anyDuplicated(new)) levels(x) <- new; return(x) }
+  data_years(x)
+}
+data_years <- function(x) {
+  if (!is.character(x)) return(x)
+  nm <- names(x); keep <- is.na(x) | grepl("^\\s*(19|20)\\d\\d[-–](\\d\\d|(19|20)\\d\\d)\\s*$", x)
+  x[!keep] <- csis_years(x[!keep]); names(x) <- nm
+  x
+}
+
+# Dates never in a title: a year, range or financial year that ends the title
+# ("Two-Way Investment by Type, 2025") moves to the end of the subtitle
+TITLE_DATE <- "^(.*?)[,:]?\\s+(?:in\\s+)?\\(?((?:FY\\s?)?(?:19|20)\\d\\d(?:\\s?[-–]\\s?(?:FY\\s?)?(?:(?:19|20)\\d\\d|\\d\\d))?)\\)?$"
+move_date <- function(title, subtitle) {
+  if (!is.character(title) || length(title) != 1 || !grepl(TITLE_DATE, title, perl = TRUE)) return(NULL)
+  date <- csis_years(sub(TITLE_DATE, "\\2", title, perl = TRUE))
+  title <- sub(TITLE_DATE, "\\1", title, perl = TRUE)
+  subtitle <- if (!is.character(subtitle) || !length(subtitle) || !nzchar(subtitle)) date
+              else if (grepl(date, subtitle, fixed = TRUE)) subtitle
+              else paste0(sub("\\s+$", "", subtitle), ", ", date)
+  list(title = title, subtitle = subtitle)
+}
+move_title_date <- function(p) {
+  if (inherits(p, "patchwork")) {
+    m <- move_date(p$patches$annotation$title, p$patches$annotation$subtitle)
+    if (!is.null(m)) { p$patches$annotation$title <- m$title; p$patches$annotation$subtitle <- m$subtitle }
+    return(p)
+  }
+  if (!inherits(p, "ggplot")) return(p)
+  m <- move_date(p$labels$title, p$labels$subtitle)
+  if (!is.null(m)) { p$labels$title <- m$title; p$labels$subtitle <- m$subtitle }
+  p
+}
+
 # ---- House style --------------------------------------------------------------
 # Every chart saved through ggsave() is finished in the dashboard's house style:
 # Source Sans 3 throughout (text on the chart too), a navy bold title, grey
@@ -118,7 +314,7 @@ title_case <- function(x) {
     paste(out, collapse = "\n")
   }, character(1), USE.NAMES = FALSE)
 }
-# Applies title case to one ggplot's title, legend titles and legend entries
+# Applies title case to one ggplot's title and legend titles, and sentence case to its legend entries
 title_case_plot <- function(p) {
   if (!inherits(p, "ggplot")) return(p)
   labs_now <- tryCatch(ggplot2::get_labs(p), error = function(e) p$labels)
@@ -140,9 +336,10 @@ title_case_plot <- function(p) {
     sc <- p$scales$scales[[i]]
     if (!inherits(sc, "ScaleDiscrete") || !length(intersect(sc$aesthetics, leg_aes))) next
     sc <- sc$clone(); lab <- sc$labels
-    sc$labels <- if (inherits(lab, "waiver")) function(x) title_case(as.character(x))
-                 else if (is.function(lab)) { f <- lab; function(x) title_case(f(x)) }
-                 else if (is.character(lab)) stats::setNames(title_case(lab), names(lab))
+    # legend entries in sentence case (CSIS style, Dec 2026; title case before)
+    sc$labels <- if (inherits(lab, "waiver")) function(x) sentence_case(as.character(x))
+                 else if (is.function(lab)) { f <- lab; function(x) sentence_case(f(x)) }
+                 else if (is.character(lab)) stats::setNames(sentence_case(lab), names(lab))
                  else lab
     if (is.character(sc$name) && length(sc$name) == 1) sc$name <- title_case(sc$name)
     p$scales$scales[[i]] <- sc
@@ -215,6 +412,8 @@ HOUSE_GRID  <- "#E3E6EB"
 CAPTION_EM <- 0.41   # average character width of the footnote font, in ems (for wrapping)
 tidy_caption <- function(x) {
   if (!is.character(x) || length(x) != 1 || is.na(x) || !nzchar(x)) return(x)
+  x <- csis_years(us_spelled(smart_quotes(x), sentences = TRUE))   # CSIS style (Dec 2026)
+  x <- oxford_notes(gsub("\\bFY ?(\\d{2})\\b", "FY 20\\1", x))           # Oxford commas; "FY 2026" in notes
   lines <- trimws(strsplit(x, "\n", fixed = TRUE)[[1]])
   lines <- lines[nzchar(lines)]
   if (!length(lines)) return(x)
@@ -271,9 +470,7 @@ tidy_caption <- function(x) {
       lines[k] <- paste0(if (n_sent > 1) "Notes: " else "Note: ", lines[k])
     }
   }
-  out <- paste(lines, collapse = " ")
-  # "U.S." in notes too ("Australia: market sector; U.S.: business sector")
-  gsub("\\bUnited States: ", "U.S.: ", out)
+  paste(lines, collapse = " ")
 }
 
 # Lines and points the same weight in every chart: data lines at HOUSE_LINE and
@@ -330,42 +527,44 @@ amp_and <- function(x) {
   nm <- names(x)
   keep <- grepl(paste(AMP_KEEP, collapse = "|"), x)
   x[!keep & !is.na(x)] <- gsub(" & ", " and ", x[!keep & !is.na(x)], fixed = TRUE)
-  x <- gsub("\u2019", "'", x, fixed = TRUE)    # straight apostrophes throughout
+  x <- smart_quotes(x)                        # curly apostrophes and quotes (CSIS style, Dec 2026)
   names(x) <- if (is.null(nm)) NULL else amp_and(nm)
   x
 }
-# Titles and subtitles say "U.S." (not "United States") and "versus" (not "vs").
-head_words <- function(x) {
+# Titles and subtitles say "United States" (not "U.S.", CSIS style, Dec 2026;
+# it was the other way round before) and "versus" (not "vs").
+head_words <- function(x, subtitle = FALSE) {
   if (!is.character(x)) return(x)
-  x <- gsub("United States\\.", "U.S.", x)                     # no "U.S.." at a sentence end
-  x <- gsub("United States(?! of America)", "U.S.", x, perl = TRUE)
+  x <- us_spelled(x, sentences = subtitle)
+  x <- csis_years(x)
+  if (subtitle) x <- no_end_stop(x)
   gsub("\\bvs\\.?(?= )", "versus", x, perl = TRUE)
 }
 amp_and_plot <- function(p) {
   if (!inherits(p, "ggplot")) return(p)
-  fix_df <- function(d) { if (is.data.frame(d)) d[] <- lapply(d, amp_and); d }
+  fix_df <- function(d) { if (is.data.frame(d)) d[] <- lapply(d, amp_and_data); d }
   p$data <- fix_df(p$data)
   for (i in seq_along(p$layers)) if (is.data.frame(p$layers[[i]]$data)) {
     p$layers[[i]]$data <- fix_df(p$layers[[i]]$data)    # in place: doing it twice changes nothing
   }
   for (el in c("title", "subtitle", "fill", "colour", "color", "x", "y"))
-    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- amp_and(p$labels[[el]])
+    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- oxford_text(amp_and(p$labels[[el]]))
   for (el in c("title", "subtitle"))
-    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- head_words(p$labels[[el]])
-  if (is.character(p$labels$caption) && length(p$labels$caption) == 1) p$labels$caption <- gsub("\u2019", "'", p$labels$caption, fixed = TRUE)
+    if (is.character(p$labels[[el]]) && length(p$labels[[el]]) == 1) p$labels[[el]] <- head_words(p$labels[[el]], subtitle = el == "subtitle")
+  p <- move_title_date(p)
   for (i in seq_along(p$scales$scales)) {
     sc <- p$scales$scales[[i]]
     if (!inherits(sc, "ScaleDiscrete")) next
     sc <- sc$clone()
-    for (f in c("breaks", "limits", "labels")) if (is.character(sc[[f]])) sc[[f]] <- amp_and(sc[[f]])
-    if (is.function(sc$labels) && !inherits(sc$labels, "waiver")) { f0 <- sc$labels; sc$labels <- function(x) amp_and(f0(x)) }
+    for (f in c("breaks", "limits", "labels")) if (is.character(sc[[f]])) sc[[f]] <- amp_and_data(sc[[f]])
+    if (is.function(sc$labels) && !inherits(sc$labels, "waiver")) { f0 <- sc$labels; sc$labels <- function(x) amp_and_data(f0(x)) }
     # scale_*_manual(values = c(name = colour)): rename the values too
     raw <- function(f) { if (inherits(f, "ggproto_method")) f <- environment(f)$f; f }
     pal <- raw(sc$palette); pe <- if (is.function(pal)) environment(pal) else NULL
     if (!is.null(pe) && exists("values", envir = pe, inherits = FALSE) && !is.null(names(pe$values)) &&
-        any(grepl(" & ", names(pe$values), fixed = TRUE))) {
+        !identical(amp_and_data(names(pe$values)), names(pe$values))) {
       pe2 <- new.env(parent = parent.env(pe)); for (v in ls(pe, all.names = TRUE)) assign(v, get(v, pe), pe2)
-      pe2$values <- amp_and(pe$values)
+      pe2$values <- pe$values; names(pe2$values) <- amp_and_data(names(pe$values))
       environment(pal) <- pe2; sc$palette <- pal
       lim <- raw(sc$limits)
       if (is.function(lim) && identical(environment(lim), pe)) { environment(lim) <- pe2; sc$limits <- lim }
@@ -378,8 +577,9 @@ amp_and_plot <- function(p) {
 house_style <- function(p, width_in = NULL) {
   if (inherits(p, "patchwork")) {
     for (k in seq_along(p$patches$plots)) p$patches$plots[[k]] <- title_case_plot(p$patches$plots[[k]])
-    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(head_words(amp_and(p$patches$annotation$title)))
-    if (is.character(p$patches$annotation$subtitle)) p$patches$annotation$subtitle <- head_words(amp_and(p$patches$annotation$subtitle))
+    if (is.character(p$patches$annotation$title)) p$patches$annotation$title <- title_case(head_words(oxford_text(amp_and(p$patches$annotation$title))))
+    if (is.character(p$patches$annotation$subtitle)) p$patches$annotation$subtitle <- head_words(oxford_text(amp_and(p$patches$annotation$subtitle)), subtitle = TRUE)
+    p <- move_title_date(p)
   }
   one_plot <- function(q) {
     if (!inherits(q, "ggplot")) return(q)
@@ -451,8 +651,11 @@ chart_period <- function(p) {
   txt <- unlist(lapply(plots, function(q) tryCatch(c(q$labels$title, q$labels$subtitle), error = function(e) NULL)))
   txt <- paste(txt[vapply(txt, is.character, logical(1))], collapse = " ")
   this_year <- as.integer(format(Sys.Date(), "%Y"))
-  fy <- regmatches(txt, gregexpr("\\b(19|20)\\d{2}[-–]\\d{2}\\b", txt))[[1]]
+  fy <- regmatches(txt, gregexpr("\\b(19|20)\\d{2}[-–]((19|20)\\d{2}|\\d{2})\\b", txt))[[1]]
   fy_end <- as.integer(substr(fy, 1, 4)) + 1L
+  fy_ok <- nchar(fy) <= 7 | as.integer(substr(fy, nchar(fy) - 3, nchar(fy))) == fy_end   # 2024-25 or 2024–2025, not 2000–2025
+  fy <- fy[fy_ok]; fy_end <- fy_end[fy_ok]
+  fy <- csis_years(fy)                                          # shown as 2024–2025
   yr <- as.integer(regmatches(txt, gregexpr("\\b(19|20)\\d{2}\\b", txt))[[1]])
   cand <- data.frame(end = c(fy_end, yr), label = c(fy, as.character(yr)), stringsAsFactors = FALSE)
   cand <- cand[cand$end <= this_year + (cand$label %in% fy), ]   # a financial year may end next year
@@ -461,12 +664,62 @@ chart_period <- function(p) {
   cand$label[1]
 }
 
+# Style audit (Dec 2026): with STYLE_AUDIT set to a file path, every chart's
+# reader-facing text (title, subtitle, note, legend entries, axis categories,
+# text on the chart) is appended to that file as it is saved; with
+# STYLE_AUDIT_ONLY=1 nothing is drawn or written besides that list.
+style_inventory <- function(plot) {
+  leaves <- if (inherits(plot, "patchwork")) c(hover_leaves(plot), list(plot)) else list(plot)
+  out <- list()
+  add <- function(field, x) {
+    x <- unique(as.character(unlist(x))); x <- x[!is.na(x) & nzchar(trimws(x))]
+    if (length(x)) out[[length(out) + 1]] <<- data.frame(field = field, text = x, stringsAsFactors = FALSE)
+  }
+  if (inherits(plot, "patchwork")) for (el in c("title", "subtitle", "caption")) add(paste0("overall_", el), plot$patches$annotation[[el]])
+  for (k in seq_along(leaves)) {
+    q <- leaves[[k]]
+    if (!inherits(q, "ggplot")) next
+    labs_now <- tryCatch(ggplot2::get_labs(q), error = function(e) q$labels)
+    for (el in c("title", "subtitle", "caption")) if (is.character(labs_now[[el]])) add(el, labs_now[[el]])
+    for (el in c("x", "y")) if (is.character(labs_now[[el]]) && length(labs_now[[el]]) == 1) add(paste0("axis_title_", el), labs_now[[el]])
+    b <- tryCatch(ggplot2::ggplot_build(q), error = function(e) NULL)
+    if (is.null(b)) next
+    for (sc in b$plot$scales$scales) {
+      if (!inherits(sc, "ScaleDiscrete")) next
+      a <- sc$aesthetics[1]
+      if (a %in% c("x", "y")) next
+      labs <- tryCatch(sc$get_labels(), error = function(e) NULL)
+      add("legend", labs)
+    }
+    for (ax in c("x", "y")) {
+      sc <- b$layout[[paste0("panel_scales_", ax)]][[1]]
+      if (!is.null(sc) && sc$is_discrete()) add(paste0("axis_", ax), tryCatch(sc$get_labels(), error = function(e) NULL))
+      else if (!is.null(sc)) add(paste0("axis_", ax, "_ticks"), tryCatch(b$layout$panel_params[[1]][[ax]]$get_labels(), error = function(e) NULL))
+    }
+    fac <- b$layout$layout
+    for (v in setdiff(names(fac), c("PANEL", "ROW", "COL", "SCALE_X", "SCALE_Y", "COLS", "ROWS"))) add("facet", fac[[v]])
+    for (d in b$data) if ("label" %in% names(d)) add("chart_label", d$label)
+  }
+  if (!length(out)) return(NULL)
+  unique(do.call(rbind, out))
+}
+style_audit <- function(plot, filename) {
+  f <- Sys.getenv("STYLE_AUDIT")
+  if (!nzchar(f)) return(invisible(NULL))
+  inv <- tryCatch(style_inventory(plot), error = function(e) data.frame(field = "error", text = conditionMessage(e)))
+  if (is.null(inv) || !nrow(inv)) return(invisible(NULL))
+  inv <- cbind(script = Sys.getenv("STYLE_AUDIT_SCRIPT"), chart = sub("^.*Dashboard/", "", normalizePath(filename, mustWork = FALSE)), inv)
+  utils::write.table(inv, f, append = file.exists(f), col.names = !file.exists(f), row.names = FALSE, sep = ",", qmethod = "double", fileEncoding = "UTF-8")
+}
+
 ggsave <- function(filename, plot = ggplot2::last_plot(), ...) {
   dots <- list(...)
   showtext::showtext_auto(TRUE)
   dots_s <- scale_dims(dots)                                 # text 20% larger (see TEXT_SCALE)
   showtext::showtext_opts(dpi = dots_s$dpi)                  # must match the saved dpi
   plot <- house_style(plot, dots_s$width)
+  style_audit(plot, filename)
+  if (Sys.getenv("STYLE_AUDIT_ONLY") == "1") return(invisible(filename))
   dots_s$bg <- "transparent"                                 # whatever the script asked for
   res <- do.call(ggplot2::ggsave, c(list(filename, plot), dots_s))
   per <- tryCatch(chart_period(plot), error = function(e) NULL)
@@ -593,7 +846,7 @@ write_hover <- function(plot, file, spots, ...) {
                  x1 = b[["x0"]] + max(xs) * (b[["x1"]] - b[["x0"]]),
                  y0 = b[["y1"]] - max(ys) * (b[["y1"]] - b[["y0"]]),
                  y1 = b[["y1"]] - min(ys) * (b[["y1"]] - b[["y0"]]),
-                 text = s$text[j])
+                 text = gsub("(?<=[A-Za-z])'(?=[A-Za-z])", "\u2019", s$text[j], perl = TRUE))   # curly apostrophes, HTML left alone (CSIS style, Dec 2026)
     }))
   }))
   if (is.null(out) || !nrow(out)) return(invisible(NULL))
