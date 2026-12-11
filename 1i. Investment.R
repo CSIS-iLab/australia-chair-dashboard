@@ -506,7 +506,7 @@ if (us_in_ok) {
       geom_hline(yintercept = 100, colour = csis_grey, linewidth = 0.4) +
       geom_line(data = filter(x, !is_au), colour = "#A7A9AC", linewidth = 0.8) +
       geom_line(data = filter(x, is_au), colour = csis_navy, linewidth = 1.5) +
-      ggrepel::geom_text_repel(data = ends, aes(label = paste0(label_name, " ", round(idx))),
+      ggrepel::geom_text_repel(data = ends, aes(label = label_name),   # names only, no index values (Dec 2026)
                                colour = ifelse(ends$is_au, csis_navy, csis_grey),
                                fontface = ifelse(ends$is_au, "bold", "plain"),
                                family = font_family, size = 3.5, hjust = 0, nudge_x = 0.4, direction = "y",
