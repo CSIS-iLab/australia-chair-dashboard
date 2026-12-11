@@ -497,6 +497,58 @@ if (!nzchar(bea_key)) {
                             "to each trade, so purchases made through dealers or custodians in third countries are not counted under Australia."))
   save_both(totc$make, "Investment/us_au_direct_portfolio_investment_quarterly.png", save_plot)
   write.csv(totc$data, "Investment/us_au_direct_portfolio_investment_quarterly_tidy.csv", row.names = FALSE)
+
+  # Annual views (Dec 2026), drawn like the annual direct chart: complete
+  # calendar years from 2006. A year BEA leaves blank for direct investment
+  # stays a gap in the combined line, as it does in the direct chart.
+  bea_a <- function(ind) bea_api(method = "GetData", DataSetName = "ITA", Indicator = ind, AreaOrCountry = "Australia",
+                                 Frequency = "A", Year = "ALL")$Data |>
+    transmute(indicator = Indicator, year = as.integer(TimePeriod),
+              value_bn = suppressWarnings(as.numeric(gsub(",", "", DataValue))) / 1000) |>
+    filter(!is.na(year), year >= DIA_FROM)
+  pfa <- bind_rows(lapply(c("PfInvAssets", "PfInvLiabs"), bea_a)) |>
+    mutate(dir = ifelse(indicator == "PfInvAssets", "us_in_au", "au_in_us"))
+  dia2 <- bind_rows(lapply(c(ind_assets, ind_liab), bea_a)) |>
+    mutate(dir = ifelse(indicator == ind_assets, "us_in_au", "au_in_us"))
+  stopifnot("BEA annual portfolio investment flows not found" = n_distinct(pfa$indicator) == 2)
+  tota <- bind_rows(dia2, pfa) |> group_by(year, dir) |>
+    summarise(value_bn = if (n() == 2) sum(value_bn) else NA_real_, .groups = "drop")   # NA if either part is blank
+  annual_chart <- function(d, kind, title, note) {
+    lev <- c(sprintf("U.S. %s in Australia", kind), sprintf("Australian %s in the U.S.", kind))
+    d <- d |> mutate(series = factor(ifelse(dir == "us_in_au", lev[1], lev[2]), lev))
+    gaps <- d |> filter(is.na(value_bn))
+    gap_note <- if (nrow(gaps)) paste0(" Gaps: not published by BEA (",
+      paste(vapply(split(gaps$year, droplevels(gaps$series)), function(y) paste(y, collapse = " and "), ""),
+            c("for U.S. into Australia", "for Australia into the U.S.")[match(levels(droplevels(gaps$series)), lev)],
+            collapse = "; "), ").") else ""
+    make <- function(cur) {
+      sym <- cur_sym[[cur]]
+      dd <- if (cur == "AUD") mutate(d, value_bn = usd_to_aud(value_bn, fx_calendar_year(year))) else d
+      ggplot(dd, aes(year, value_bn, colour = series)) +
+        geom_hline(yintercept = 0, colour = csis_colours[["grey"]], linewidth = 0.4) +
+        geom_line(linewidth = 1.1, na.rm = TRUE) +
+        geom_point(data = dd |> filter(!is.na(value_bn)), size = 1.4, na.rm = TRUE) +
+        scale_colour_manual(values = setNames(unname(csis_colours[c("red", "navy")]), lev)) +
+        scale_y_continuous(labels = lab_bn(sym), breaks = function(l) pretty(l), expand = expansion(mult = 0.04)) +
+        scale_x_continuous(breaks = seq(2000, 2030, 5), expand = expansion(mult = 0.02)) +
+        labs(hover_accuracy = 0.1, title = title,
+             subtitle = paste0("Annual, ", sym, " billion"),
+             x = NULL, y = NULL,
+             caption = paste0("Source: U.S. BEA, International Transactions Accounts.\n", note, gap_note,
+                              if (cur == "AUD") fx_note_aud_from_usd else "")) +
+        theme_csis()
+    }
+    list(make = make, data = d)
+  }
+  pfa_c <- annual_chart(pfa, "portfolio investment", "Portfolio investment flows", pf_note)
+  save_both(pfa_c$make, "Investment/us_au_portfolio_investment_annual.png", save_plot)
+  write.csv(pfa_c$data, "Investment/us_au_portfolio_investment_annual_tidy.csv", row.names = FALSE)
+  tota_c <- annual_chart(tota, "direct and portfolio investment", "Direct and portfolio investment flows",
+                         paste0("Notes: Direct plus portfolio investment; other investment, such as loans and deposits, is not included. ",
+                                "Negative values are net withdrawals or sales. Portfolio flows are recorded by the country of the other party ",
+                                "to each trade, so purchases made through dealers or custodians in third countries are not counted under Australia."))
+  save_both(tota_c$make, "Investment/us_au_direct_portfolio_investment_annual.png", save_plot)
+  write.csv(tota_c$data, "Investment/us_au_direct_portfolio_investment_annual_tidy.csv", row.names = FALSE)
 }
 
 # ---- 5. Quarterly services trade with the U.S. (BEA) ----------------------------
