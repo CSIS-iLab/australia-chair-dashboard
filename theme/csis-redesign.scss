@@ -935,10 +935,10 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 // ---- Home page layout (Dec 2026): map beside the intro, big-number Key Figures,
 // and the page carousel across the full width, three at a time (the Chart of the
 // Quarter came out in Dec 2026)
-// (the map came out on 10 Dec 2026: the intro now takes the full width, its lines
-// kept to a comfortable reading length)
+// (the map came out on 10 Dec 2026: the intro now takes the full width; from
+// 11 Dec 2026 its paragraph runs the full width too, level with the Key Figures band)
 .ov.ov-home .ov-hero2 { display: block !important; }
-.ov.ov-home .ov-hero2 .ov-hero-text { max-width: 980px; }
+.ov.ov-home .ov-hero2 .ov-hero-text { max-width: none; }
 // Dec 2026: the intro paragraph is justified; on phones words may hyphenate,
 // so justified lines do not open wide gaps
 .ov.ov-home .ov-hero2 .ov-lede { text-align: justify; }
