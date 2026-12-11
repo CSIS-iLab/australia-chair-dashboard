@@ -721,7 +721,11 @@ research_card("trade-overview")
 ![](<Investment/us_investment_growth_portfolio.png>){title="Growth of Portfolio Investment in the United States, Australia and the Five Largest Investors"}
 :::
 
-### Flows: Direct Investment Flows
+### Flows: Direct and Portfolio
+
+![](<Investment/us_au_direct_portfolio_investment_quarterly.png>){title="Direct and Portfolio Investment Flows"}
+
+### Flows: Direct
 
 ::: {.card .view-toggle .view-Quarterly}
 ![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
@@ -730,6 +734,10 @@ research_card("trade-overview")
 ::: {.card .view-toggle .view-Annual}
 ![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
 :::
+
+### Flows: Portfolio
+
+![](<Investment/us_au_portfolio_investment_quarterly.png>){title="Portfolio Investment Flows"}
 
 
 # Data Centers {orientation="columns"}
