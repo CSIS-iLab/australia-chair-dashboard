@@ -1,0 +1,33 @@
+"panel","code","country","year","gdp_usd","rank","is_au","who","country_label","v","layer","pc_ppp"
+"Nominal GDP","SE","Sweden","2015","501602351911.6","15","FALSE","other","15. Sweden","0.5016023519116",,
+"Nominal GDP","CH","Switzerland","2015","706199008878.656","14","FALSE","other","14. Switzerland","0.706199008878656",,
+"Nominal GDP","NL","Netherlands","2015","775743675302.734","13","FALSE","other","13. Netherlands","0.775743675302734",,
+"Nominal GDP","TR","Türkiye","2015","865460050683.656","12","FALSE","other","12. Türkiye","0.865460050683656",,
+"Nominal GDP","ES","Spain","2015","1206164777553.12","11","FALSE","other","11. Spain","1.20616477755312",,
+"Nominal GDP","MX","Mexico","2015","1213294467653.78","10","FALSE","other","10. Mexico","1.21329446765378",,
+"Nominal GDP","AU","Australia","2015","1243729230935.46","9","TRUE","au","9. Australia","1.24372923093546",,
+"Nominal GDP","KR","Korea","2015","1539212301135.55","8","FALSE","other","8. Korea","1.53921230113555",,
+"Nominal GDP","CA","Canada","2015","1556510380200.23","7","FALSE","other","7. Canada","1.55651038020023",,
+"Nominal GDP","IT","Italy","2015","1845428048839.1","6","FALSE","other","6. Italy","1.8454280488391",,
+"Nominal GDP","FR","France","2015","2442483452642.5","5","FALSE","other","5. France","2.4424834526425",,
+"Nominal GDP","GB","United Kingdom","2015","2945579890258.46","4","FALSE","other","4. United Kingdom","2.94557989025846",,
+"Nominal GDP","DE","Germany","2015","3425099578746.09","3","FALSE","other","3. Germany","3.42509957874609",,
+"Nominal GDP","JP","Japan","2015","4534438580494.94","2","FALSE","other","2. Japan","4.53443858049494",,
+"Nominal GDP","US","United States","2015","1.8295019e+13","1","FALSE","us","1. United States","18.295019",,
+"Nominal GDP","AU","Australia","2015","1243729230935.46","9","TRUE","au","9. Australia","1.24372923093546","GeomText",
+"Nominal GDP","US","United States","2015","1.8295019e+13","1","FALSE","us","1. United States","18.295019","GeomText",
+"GDP per Person","GB","United Kingdom","2015",,"15",,"other","15. United Kingdom",,,"42772.4983791214"
+"GDP per Person","CA","Canada","2015",,"14",,"other","14. Canada",,,"44668.1361640155"
+"GDP per Person","BE","Belgium","2015",,"13",,"other","13. Belgium",,,"46071.914889496"
+"GDP per Person","AU","Australia","2015",,"12",,"au","12. Australia",,,"46464.5867627929"
+"GDP per Person","DE","Germany","2015",,"11",,"other","11. Germany",,,"48567.1117562648"
+"GDP per Person","SE","Sweden","2015",,"10",,"other","10. Sweden",,,"48762.7456496975"
+"GDP per Person","DK","Denmark","2015",,"9",,"other","9. Denmark",,,"48897.2099776611"
+"GDP per Person","AT","Austria","2015",,"8",,"other","8. Austria",,,"49549.3162311441"
+"GDP per Person","IS","Iceland","2015",,"7",,"other","7. Iceland",,,"49715.8375969779"
+"GDP per Person","NL","Netherlands","2015",,"6",,"other","6. Netherlands",,,"50956.6930942185"
+"GDP per Person","US","United States","2015",,"5",,"us","5. United States",,,"56849.4697923159"
+"GDP per Person","NO","Norway","2015",,"4",,"other","4. Norway",,,"62695.3563994725"
+"GDP per Person","CH","Switzerland","2015",,"3",,"other","3. Switzerland",,,"66418.7989292294"
+"GDP per Person","IE","Ireland","2015",,"2",,"other","2. Ireland",,,"71519.6014840656"
+"GDP per Person","LU","Luxembourg","2015",,"1",,"other","1. Luxembourg",,,"107859.685999308"

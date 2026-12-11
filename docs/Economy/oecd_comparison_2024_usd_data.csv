@@ -1,0 +1,33 @@
+"panel","code","country","year","gdp_usd","rank","is_au","who","country_label","v","layer","pc_ppp"
+"Nominal GDP","PL","Poland","2024","917767106146.761","15","FALSE","other","15. Poland","0.917767106146761",,
+"Nominal GDP","CH","Switzerland","2024","969919786394.884","14","FALSE","other","14. Switzerland","0.969919786394884",,
+"Nominal GDP","NL","Netherlands","2024","1213936238063.28","13","FALSE","other","13. Netherlands","1.21393623806328",,
+"Nominal GDP","TR","Türkiye","2024","1359123768774.12","12","FALSE","other","12. Türkiye","1.35912376877412",,
+"Nominal GDP","ES","Spain","2024","1725671652742.19","11","FALSE","other","11. Spain","1.72567165274219",,
+"Nominal GDP","AU","Australia","2024","1805071212464.17","10","TRUE","au","10. Australia","1.80507121246417",,
+"Nominal GDP","MX","Mexico","2024","1830489311088.89","9","FALSE","other","9. Mexico","1.83048931108889",,
+"Nominal GDP","KR","Korea","2024","1875388209406.8","8","FALSE","other","8. Korea","1.8753882094068",,
+"Nominal GDP","CA","Canada","2024","2270076189683.46","7","FALSE","other","7. Canada","2.27007618968346",,
+"Nominal GDP","IT","Italy","2024","2383435562458.12","6","FALSE","other","6. Italy","2.38343556245812",,
+"Nominal GDP","FR","France","2024","3160442622465.08","5","FALSE","other","5. France","3.16044262246508",,
+"Nominal GDP","GB","United Kingdom","2024","3695539513534.15","4","FALSE","other","4. United Kingdom","3.69553951353415",,
+"Nominal GDP","JP","Japan","2024","4190008188358.57","3","FALSE","other","3. Japan","4.19000818835857",,
+"Nominal GDP","DE","Germany","2024","4685592577804.69","2","FALSE","other","2. Germany","4.68559257780469",,
+"Nominal GDP","US","United States","2024","2.9298013e+13","1","FALSE","us","1. United States","29.298013",,
+"Nominal GDP","AU","Australia","2024","1805071212464.17","10","TRUE","au","10. Australia","1.80507121246417","GeomText",
+"Nominal GDP","US","United States","2024","2.9298013e+13","1","FALSE","us","1. United States","29.298013","GeomText",
+"GDP per Person","FI","Finland","2024",,"15",,"other","15. Finland",,,"65137.1816928289"
+"GDP per Person","CA","Canada","2024",,"14",,"other","14. Canada",,,"65482.9454728344"
+"GDP per Person","SE","Sweden","2024",,"13",,"other","13. Sweden",,,"71221.9379308266"
+"GDP per Person","AU","Australia","2024",,"12",,"au","12. Australia",,,"72117.8826659555"
+"GDP per Person","DE","Germany","2024",,"11",,"other","11. Germany",,,"73957.0012170966"
+"GDP per Person","BE","Belgium","2024",,"10",,"other","10. Belgium",,,"74224.5510568017"
+"GDP per Person","AT","Austria","2024",,"9",,"other","9. Austria",,,"75774.4136543206"
+"GDP per Person","DK","Denmark","2024",,"8",,"other","8. Denmark",,,"80937.8001363997"
+"GDP per Person","IS","Iceland","2024",,"7",,"other","7. Iceland",,,"83561.4294628375"
+"GDP per Person","NL","Netherlands","2024",,"6",,"other","6. Netherlands",,,"85218.3689343246"
+"GDP per Person","US","United States","2024",,"5",,"us","5. United States",,,"86169.6641581914"
+"GDP per Person","CH","Switzerland","2024",,"4",,"other","4. Switzerland",,,"97467.7447151829"
+"GDP per Person","NO","Norway","2024",,"3",,"other","3. Norway",,,"105657.0339185"
+"GDP per Person","IE","Ireland","2024",,"2",,"other","2. Ireland",,,"140779.203379453"
+"GDP per Person","LU","Luxembourg","2024",,"1",,"other","1. Luxembourg",,,"156079.3685607"

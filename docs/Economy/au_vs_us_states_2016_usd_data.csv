@@ -1,0 +1,19 @@
+"name","value","is_au","rank","layer"
+"Washington","0.4897902","FALSE","15",
+"Michigan","0.4947525","FALSE","14",
+"Virginia","0.4990324","FALSE","13",
+"Massachusetts","0.514108","FALSE","12",
+"North Carolina","0.5282843","FALSE","11",
+"Georgia","0.5549032","FALSE","10",
+"New Jersey","0.5786514","FALSE","9",
+"Ohio","0.6272947","FALSE","8",
+"Pennsylvania","0.7331659","FALSE","7",
+"Illinois","0.8135616","FALSE","6",
+"Florida","0.9645008","FALSE","5",
+"Australia","1.27379872670759","TRUE","4",
+"New York","1.55683","FALSE","3",
+"Texas","1.5829815","FALSE","2",
+"California","2.5864852","FALSE","1",
+"Florida","0.9645008","FALSE","5","GeomText"
+"Australia","1.27379872670759","TRUE","4","GeomText"
+"New York","1.55683","FALSE","3","GeomText"
