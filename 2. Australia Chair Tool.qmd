@@ -241,32 +241,39 @@ glance_html <- if (is.null(facts) || nrow(facts) != 2) "" else {
   f  <- function(x) format(round(x), big.mark = ",")
   au <- facts[facts$country == "Australia", ]
   us <- facts[facts$country == "United States", ]
-  ratio_text <- function(a, u, more, same) {
+  ratio_text <- function(a, u, more, same, almost = NULL) {
     r <- a / u
     if (abs(r - 1) < 0.03) same
+    else if (!is.null(almost) && r < 1) sprintf(almost, 100 * r)   # Dec 2026 wording: "Australia has 84% of ..."
     else if (r > 1) sprintf(more[1], 100 * (r - 1))
     else sprintf(more[2], u / a)
   }
+  # Dec 2026: distances and areas follow the currency button, kilometers with
+  # A$ and miles with US$ (same span mechanism as the dollar figures)
+  dist_lab <- function(km, mi, km_unit, mi_unit) sprintf('<span data-aud-text="%s" data-usd-text="%s">%s</span>',
+    paste0(f(km), " ", km_unit), paste0(f(mi), " ", mi_unit), paste0(f(km), " ", km_unit))
   card <- function(key, head, a, u, a_lab, u_lab) {
     w <- 100 * c(a, u) / max(a, u)
     sprintf(paste0('<div class="ov-gl"><div class="ov-gl-key">%s</div><div class="ov-gl-head">%s</div>',
-                   '<div class="ov-gl-row"><span class="ov-gl-who">Australia</span><span class="ov-gl-bar au" style="width:%.1f%%"></span><span class="ov-gl-val">%s</span></div>',
-                   '<div class="ov-gl-row"><span class="ov-gl-who">United States</span><span class="ov-gl-bar us" style="width:%.1f%%"></span><span class="ov-gl-val">%s</span></div></div>'),
+                   '<div class="ov-gl-row"><span class="ov-gl-who">Australia</span><span class="ov-gl-bar au" style="width:calc(%.1f%% * var(--gl-scale, 1))"></span><span class="ov-gl-val">%s</span></div>',
+                   '<div class="ov-gl-row"><span class="ov-gl-who">United States</span><span class="ov-gl-bar us" style="width:calc(%.1f%% * var(--gl-scale, 1))"></span><span class="ov-gl-val">%s</span></div></div>'),
             key, head, w[1] * 0.45, a_lab, w[2] * 0.45, u_lab)   # bars use up to 45% of the row
   }
   paste0(
     '<section class="ov-glance"><div class="ov-glance-title">Two Countries at a Glance</div><div class="ov-glance-grid">',
     card("Land Area", ratio_text(au$land_km2, us$land_km2, c("Australia is %.0f%% larger", "The United States is %.1f times larger"),
-                                 "The two countries are almost exactly the same size"),
-         au$land_km2, us$land_km2, sprintf("%s km&sup2;", f(au$land_km2)), sprintf("%s km&sup2;", f(us$land_km2))),
+                                 "The two countries are almost exactly the same size",
+                                 "Australia has %.0f%% of the land mass of the United States"),
+         au$land_km2, us$land_km2, dist_lab(au$land_km2, au$land_sqmi, "km&sup2;", "sq mi"),
+         dist_lab(us$land_km2, us$land_sqmi, "km&sup2;", "sq mi")),
     card("Coastline", ratio_text(au$coastline_km, us$coastline_km, c("Australia&rsquo;s coastline is %.0f%% longer", "The coastline of the United States is %.1f times longer"),
                                  "The two coastlines are about the same length"),
-         au$coastline_km, us$coastline_km, sprintf("%s km", f(au$coastline_km)), sprintf("%s km", f(us$coastline_km))),
+         au$coastline_km, us$coastline_km, dist_lab(au$coastline_km, au$coastline_miles, "km", "miles"),
+         dist_lab(us$coastline_km, us$coastline_miles, "km", "miles")),
     card("Population", ratio_text(au$population, us$population, c("Australia has %.0f%% more people", "The United States has %.0f times the people"),
                                   "The two countries have about the same population"),
          au$population, us$population, sprintf("%.1f million", au$population / 1e6), sprintf("%.1f million", us$population / 1e6)),
-    '</div><p class="ov-glance-note">Land area for the United States is the contiguous 48 states and DC; coastline and population ',
-    'are for the whole country. Population: Australia ', au$population_as_at, ', United States ', us$population_as_at,
+    '</div><p class="ov-glance-note">Figures for the United States are for all 50 states and DC. Population: Australia ', au$population_as_at, ', United States ', us$population_as_at,
     '. Sources: CIA World Factbook (final edition, 2026); U.S. Census Bureau; ABS.</p></section>')
 }
 
@@ -1449,16 +1456,20 @@ research_card("human-capital")
 ```{r}
 #| echo: false
 #| output: asis
-# Two countries at a glance (built in the Home chunk above), then the two maps
-# One map per row, full width; each map carries its own title and source line
-maps <- paste0(
-  '<div class="ov-context ov-maps">',
-  '<figure class="ov-figure"><img src="', knitr::image_uri("Overview/australia_over_us.png"), '" alt="Australia drawn over the contiguous United States at the same scale"></figure>',
-  '<figure class="ov-figure"><img src="', knitr::image_uri("Overview/US-Australia distance map.png"), '" alt="Tyranny of Distance: map of distances across the Pacific from Australian cities to cities and territories of the United States"></figure>',
-  '</div>')
+# Layout (Dec 2026): the same-scale map leads on the left (about 60%), with the
+# three facts stacked beside it at the same height; the distance map follows at
+# full width. On tablets and phones everything stacks: facts, size map,
+# distance map. Each map carries its own title and source line.
+fig <- function(file, alt, cls) paste0(
+  '<figure class="ov-figure ', cls, '"><img src="', knitr::image_uri(file),
+  '" data-usd="', knitr::image_uri(sub("\\.png$", "_usd.png", file)), '" alt="', alt, '"></figure>')
 cat(paste0(
-  '<div class="ov ov-geo">', glance_html,
-  '<section class="ov-section">', maps, '</section>',
+  '<div class="ov ov-geo">',
+  '<div class="ov-geo-top">',
+  fig("Overview/australia_over_us.png", "Australia drawn over the United States, including Alaska and Hawaii, at the same scale", "ov-geo-size"),
+  glance_html,
+  '</div>',
+  fig("Overview/US-Australia distance map.png", "Tyranny of Distance: map of distances across the Pacific from Australian cities to cities and territories of the United States", "ov-geo-dist"),
   '</div>'
 ))
 ```
@@ -1496,6 +1507,8 @@ cat(paste0(
   '<h3>Currency</h3><ul>',
   '<li>Every dollar chart is drawn twice, once in Australian dollars and once in United States dollars, and the <strong>$AUD / $USD</strong> ',
   'button switches which version you see.</li>',
+  '<li>Distances and areas on the Geography page follow the same button: kilometers and square kilometers with $AUD, ',
+  'miles and square miles with $USD (1 mile = 1.609344 km).</li>',
   '<li>Each figure is converted at the Reserve Bank of Australia&rsquo;s exchange rate for its own period: the average rate for ',
   'that year, quarter or month, or the rate on the day for values measured at a point in time, such as the stock of investment at 31 December.</li>',
   '<li>Rates are refreshed from the RBA each time the dashboard is updated (currently quarterly). A finished period&rsquo;s average ',
