@@ -255,8 +255,8 @@ glance_html <- if (is.null(facts) || nrow(facts) != 2) "" else {
   card <- function(key, head, a, u, a_lab, u_lab) {
     w <- 100 * c(a, u) / max(a, u)
     sprintf(paste0('<div class="ov-gl"><div class="ov-gl-key">%s</div><div class="ov-gl-head">%s</div>',
-                   '<div class="ov-gl-row"><span class="ov-gl-who">Australia</span><span class="ov-gl-bar au" style="width:%.1f%%"></span><span class="ov-gl-val">%s</span></div>',
-                   '<div class="ov-gl-row"><span class="ov-gl-who">United States</span><span class="ov-gl-bar us" style="width:%.1f%%"></span><span class="ov-gl-val">%s</span></div></div>'),
+                   '<div class="ov-gl-row"><span class="ov-gl-who">Australia</span><span class="ov-gl-bar au" style="width:calc(%.1f%% * var(--gl-scale, 1))"></span><span class="ov-gl-val">%s</span></div>',
+                   '<div class="ov-gl-row"><span class="ov-gl-who">United States</span><span class="ov-gl-bar us" style="width:calc(%.1f%% * var(--gl-scale, 1))"></span><span class="ov-gl-val">%s</span></div></div>'),
             key, head, w[1] * 0.45, a_lab, w[2] * 0.45, u_lab)   # bars use up to 45% of the row
   }
   paste0(
@@ -1456,18 +1456,20 @@ research_card("human-capital")
 ```{r}
 #| echo: false
 #| output: asis
-# Two countries at a glance (built in the Home chunk above), then the two maps
-# One map per row, full width; each map carries its own title and source line
-maps <- paste0(
-  '<div class="ov-context ov-maps">',
-  '<figure class="ov-figure"><img src="', knitr::image_uri("Overview/australia_over_us.png"),
-  '" data-usd="', knitr::image_uri("Overview/australia_over_us_usd.png"), '" alt="Australia drawn over the United States, including Alaska and Hawaii, at the same scale"></figure>',
-  '<figure class="ov-figure"><img src="', knitr::image_uri("Overview/US-Australia distance map.png"),
-  '" data-usd="', knitr::image_uri("Overview/US-Australia distance map_usd.png"), '" alt="Tyranny of Distance: map of distances across the Pacific from Australian cities to cities and territories of the United States"></figure>',
-  '</div>')
+# Layout (Dec 2026): the same-scale map leads on the left (about 60%), with the
+# three facts stacked beside it at the same height; the distance map follows at
+# full width. On tablets and phones everything stacks: facts, size map,
+# distance map. Each map carries its own title and source line.
+fig <- function(file, alt, cls) paste0(
+  '<figure class="ov-figure ', cls, '"><img src="', knitr::image_uri(file),
+  '" data-usd="', knitr::image_uri(sub("\\.png$", "_usd.png", file)), '" alt="', alt, '"></figure>')
 cat(paste0(
-  '<div class="ov ov-geo">', glance_html,
-  '<section class="ov-section">', maps, '</section>',
+  '<div class="ov ov-geo">',
+  '<div class="ov-geo-top">',
+  fig("Overview/australia_over_us.png", "Australia drawn over the United States, including Alaska and Hawaii, at the same scale", "ov-geo-size"),
+  glance_html,
+  '</div>',
+  fig("Overview/US-Australia distance map.png", "Tyranny of Distance: map of distances across the Pacific from Australian cities to cities and territories of the United States", "ov-geo-dist"),
   '</div>'
 ))
 ```
