@@ -915,6 +915,10 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 // kept to a comfortable reading length)
 .ov.ov-home .ov-hero2 { display: block !important; }
 .ov.ov-home .ov-hero2 .ov-hero-text { max-width: 980px; }
+// Dec 2026: the intro paragraph is justified; on phones words may hyphenate,
+// so justified lines do not open wide gaps
+.ov.ov-home .ov-hero2 .ov-lede { text-align: justify; }
+@media (max-width: 600px) { .ov.ov-home .ov-hero2 .ov-lede { hyphens: auto; -webkit-hyphens: auto; } }
 .ov.ov-home .ov-hero2 .ov-lede { font-size: 1.02rem; line-height: 1.5; }
 .ov.ov-home .ov-hero-map img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB; }
 .ov.ov-home .ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }

@@ -5,7 +5,7 @@ if (Sys.getenv("DASHBOARD_DIR") == "")
   stop("Dashboard folder not set. Run section 1 of '1. Refresh all data.R' first.")
 setwd(file.path(Sys.getenv("DASHBOARD_DIR"), "Overview"))
 # ============================================================
-# AUSTRALIA AND THE CONTIGUOUS US: SIZE, COASTLINE, POPULATION
+# AUSTRALIA AND THE UNITED STATES: SIZE, COASTLINE, POPULATION
 # ============================================================
 # Facts for the "Two countries at a glance" band and the map labels, written to
 # Overview/country_facts.csv (the .qmd reads that file).
@@ -14,12 +14,11 @@ setwd(file.path(Sys.getenv("DASHBOARD_DIR"), "Overview"))
 #   Australia: CIA World Factbook, land area 7,682,300 sq km (includes
 #     Lord Howe and Macquarie islands). The Factbook was retired on
 #     4 February 2026; figures are from its final online edition.
-#   Contiguous US (48 states + DC): US Census Bureau, State Area
-#     Measurements (2010), United States land area less Alaska and Hawaii:
-#     9,147,593 - 1,477,953 - 16,635 = 7,653,005 sq km.
+#   United States (50 states + DC): US Census Bureau, State Area
+#     Measurements (2010), land area 9,147,593 sq km. (Dec 2026: was the
+#     contiguous 48 states and DC, 7,653,005 sq km.)
 # Coastline: CIA World Factbook, final edition (Australia 25,760 km;
-#   United States 19,924 km, all states, as the Factbook gives no figure
-#   for the contiguous US alone).
+#   United States 19,924 km, all states).
 # Population (refreshed each run):
 #   Australia: ABS, National, state and territory population, estimated
 #     resident population, latest quarter (ABS Data API, dataflow ERP_Q).
@@ -69,10 +68,10 @@ keep_old <- function(country, field) {
 
 facts <- data.frame(
   country        = c("Australia", "United States"),
-  land_note      = c("Includes Lord Howe and Macquarie islands", "Contiguous 48 states and DC, as in the map"),
-  land_km2       = c(7682300, 9147593 - 1477953 - 16635),
+  land_note      = c("Includes Lord Howe and Macquarie islands", "All 50 states and DC"),
+  land_km2       = c(7682300, 9147593),
   coastline_km   = c(25760, 19924),
-  coastline_note = c("", "All U.S. states; the Factbook gives no contiguous-only figure"),
+  coastline_note = c("", "All 50 states"),
   population     = c(if (!is.null(au_pop)) au_pop$value else keep_old("Australia", "population"),
                      if (!is.null(us_pop)) us_pop$value else keep_old("United States", "population")),
   population_as_at = c(if (!is.null(au_pop)) au_pop$as_at else keep_old("Australia", "population_as_at"),
@@ -92,7 +91,7 @@ print(facts)
 # ============================================================
 # Two maps, drawn in the dashboard's house style: navy for Australia, red for
 # the United States, light grey land, Source Sans 3, a source line on each.
-#   australia_over_us.png          Australia over the contiguous US, same scale
+#   australia_over_us.png          Australia over the United States, same scale
 #   US-Australia distance map.png  great-circle distances across the Pacific
 # Boundaries: Natural Earth (1:50m countries, 1:50m states and provinces).
 # ------------------------------------------------------------
@@ -132,7 +131,7 @@ countries <- ne_countries(scale = 50, returnclass = "sf")
 sf_use_s2(FALSE)                               # planar clipping of boxes below
 
 
-# ---- Map 1: Australia over the contiguous United States, same scale ----------
+# ---- Map 1: Australia over the United States, same scale ---------------------
 # Each country is drawn in its own Lambert azimuthal equal-area projection,
 # centred on itself, so both keep their true area and close to their true
 # shape. Australia is then moved (not resized) to sit over the US.
@@ -141,15 +140,26 @@ us_box  <- st_as_sfc(st_bbox(c(xmin = -125, xmax = -66, ymin = 24, ymax = 50), c
 au_box  <- st_as_sfc(st_bbox(c(xmin = 112, xmax = 155, ymin = -44.5, ymax = -10), crs = 4326))
 US_LAEA <- "+proj=laea +lat_0=39 +lon_0=-96 +datum=WGS84 +units=m"
 AU_LAEA <- "+proj=laea +lat_0=-26 +lon_0=134 +datum=WGS84 +units=m"
+# Dec 2026: Alaska and Hawaii added, each in its own equal-area projection, so
+# they keep their true size; they are moved (not resized) to sit beside the 48
+# states, as on most U.S. maps.
+AK_LAEA <- "+proj=laea +lat_0=63 +lon_0=-152 +datum=WGS84 +units=m"
+HI_LAEA <- "+proj=laea +lat_0=20.5 +lon_0=-157 +datum=WGS84 +units=m"
+ak_box  <- st_as_sfc(st_bbox(c(xmin = -180, xmax = -129, ymin = 50, ymax = 72), crs = 4326))
+ak_box2 <- st_as_sfc(st_bbox(c(xmin = 170, xmax = 180, ymin = 50, ymax = 56), crs = 4326))   # Aleutians west of 180
+hi_box  <- st_as_sfc(st_bbox(c(xmin = -161, xmax = -154, ymin = 18.5, ymax = 22.5), crs = 4326))
 
-usa48 <- suppressWarnings(st_intersection(st_make_valid(countries[countries$admin == "United States of America", ]), us_box))
+usa_all <- st_make_valid(countries[countries$admin == "United States of America", ])
+usa48 <- suppressWarnings(st_intersection(usa_all, us_box))
+alaska <- suppressWarnings(rbind(st_intersection(usa_all, ak_box), st_intersection(usa_all, ak_box2)))
+hawaii <- suppressWarnings(st_intersection(usa_all, hi_box))
 aus   <- suppressWarnings(st_intersection(st_make_valid(countries[countries$admin == "Australia", ]), au_box))
 prov  <- st_as_sf(rnaturalearthdata::states50)   # 1:50m states and provinces (no rnaturalearthhires needed)
 prov  <- prov[prov$admin %in% c("United States of America", "Australia"), ]
 us_states <- suppressWarnings(st_intersection(st_make_valid(prov[prov$admin == "United States of America", ]), us_box))
 au_states <- suppressWarnings(st_intersection(st_make_valid(prov[prov$admin == "Australia", ]), au_box))
 
-# Project, then drop the CRS so Australia can be moved freely in metres
+# Project, then drop the CRS so Australia, Alaska and Hawaii can be moved freely in metres
 to_plane <- function(x, crs) st_set_crs(st_geometry(st_transform(x, crs)), NA)
 usa_p   <- to_plane(usa48, US_LAEA)
 uss_p   <- to_plane(us_states, US_LAEA)
@@ -160,22 +170,39 @@ shift   <- as.numeric(shift) + c(150e3, -120e3)  # small nudge so the two sit ev
 aus_s   <- aus_p + shift
 aust_s  <- aust_p + shift
 
+bb48 <- st_bbox(c(usa_p, aus_s))
+# Alaska below and to the left of the 48 states, Hawaii to its right
+place <- function(g, x_left, y_top) {
+  b <- st_bbox(g); g + c(x_left - b[["xmin"]], y_top - b[["ymax"]])
+}
+ak_p <- to_plane(alaska, AK_LAEA)
+hi_p <- to_plane(hawaii, HI_LAEA)
+ak_s <- place(ak_p, bb48[["xmin"]] - 1.9e6, bb48[["ymin"]] + 0.75e6)
+hi_s <- place(hi_p, st_bbox(ak_s)[["xmax"]] + 0.2e6, bb48[["ymin"]] - 0.05e6)
+
 land <- function(country) {
   v <- if (exists("facts") && !is.null(facts)) facts$land_km2[facts$country == country] else numeric(0)
   if (length(v) && !is.na(v)) sprintf("%.2f million km²", v / 1e6) else ""
 }
-bb <- st_bbox(c(usa_p, aus_s))
-# Labels sit beside the map: Australia on the left, the US on the right
+bb <- st_bbox(c(usa_p, aus_s, ak_s, hi_s))
 bw <- bb[["xmax"]] - bb[["xmin"]]; bh <- bb[["ymax"]] - bb[["ymin"]]
+# Labels: the U.S. on the right, Australia at the top left, Alaska and Hawaii beside their shapes
 lab_us <- data.frame(x = bb[["xmax"]] + 0.03 * bw, y = bb[["ymin"]] + 0.62 * bh,
-                     label = paste0("CONTIGUOUS\nUNITED STATES\n", land("United States")))
-lab_au <- data.frame(x = bb[["xmin"]] - 0.03 * bw, y = bb[["ymin"]] + 0.35 * bh,
+                     label = paste0("UNITED STATES\n", land("United States")))
+lab_au <- data.frame(x = bb48[["xmin"]] - 0.04 * bw, y = bb[["ymin"]] + 0.82 * bh,
                      label = paste0("AUSTRALIA\n", land("Australia")))
+akb <- st_bbox(ak_s); hib <- st_bbox(hi_s)
+ak_c <- st_coordinates(st_centroid(st_union(ak_s)))
+lab_parts <- data.frame(x = c(ak_c[1] + 0.02 * bw, mean(c(hib[["xmin"]], hib[["xmax"]]))),
+                        y = c(ak_c[2] + 0.06 * bh, hib[["ymax"]] + 0.02 * bh),
+                        vj = c(0.5, 0), label = c("Alaska", "Hawaii"))
 
 map_same_scale <- ggplot() +
   geom_sf(data = usa_p, fill = "#F3F4F6", colour = NA) +
   geom_sf(data = uss_p, fill = NA, colour = MAP_LINE, linewidth = 0.25) +
   geom_sf(data = usa_p, fill = NA, colour = MAP_RED, linewidth = 0.55) +
+  geom_sf(data = ak_s, fill = "#F3F4F6", colour = MAP_RED, linewidth = 0.45) +
+  geom_sf(data = hi_s, fill = "#F3F4F6", colour = MAP_RED, linewidth = 0.45) +
   geom_sf(data = aus_s, fill = MAP_NAVY, alpha = 0.55, colour = NA) +
   geom_sf(data = aust_s, fill = NA, colour = "white", linewidth = 0.3, alpha = 0.8) +
   geom_sf(data = aus_s, fill = NA, colour = MAP_NAVY, linewidth = 0.55) +
@@ -183,18 +210,20 @@ map_same_scale <- ggplot() +
             fontface = "bold", size = 3.6, colour = MAP_RED, lineheight = 1.05) +
   geom_text(data = lab_au, aes(x, y, label = label), hjust = 1, vjust = 0.5, family = "source_sans",
             fontface = "bold", size = 3.6, colour = MAP_NAVY, lineheight = 1.05) +
-  coord_sf(datum = NA, xlim = c(bb[["xmin"]] - 0.27 * bw, bb[["xmax"]] + 0.27 * bw),
-           ylim = c(bb[["ymin"]] - 0.03 * bh, bb[["ymax"]] + 0.03 * bh), expand = FALSE) +
+  geom_text(data = lab_parts, aes(x, y, label = label, vjust = vj), hjust = 0.5, family = "source_sans",
+            fontface = "bold", size = 3.1, colour = MAP_RED) +
+  coord_sf(datum = NA, xlim = c(bb[["xmin"]] - 0.04 * bw, bb[["xmax"]] + 0.22 * bw),
+           ylim = c(bb[["ymin"]] - 0.06 * bh, bb[["ymax"]] + 0.03 * bh), expand = FALSE) +
   labs(
-    title    = "Australia and the Contiguous United States at the Same Scale",
-    subtitle = "Australia laid over the 48 contiguous states and DC",
+    title    = "Australia and the United States at the Same Scale",
+    subtitle = "Australia laid over the 48 contiguous states and DC, with Alaska and Hawaii",
     caption  = paste0("Sources: Natural Earth (1:50m boundaries); CIA World Factbook (Australia’s land area); U.S. Census Bureau ",
-                      "(contiguous states and DC).\nEach country is drawn in its own Lambert azimuthal equal-area ",
-                      "projection; Australia is moved, not resized. Alaska and Hawaii are not shown.")
+                      "(land area of the 50 states and DC).\nEach area is drawn in its own Lambert azimuthal equal-area ",
+                      "projection; Australia, Alaska, and Hawaii are moved, not resized.")
   ) +
   map_theme()
 
-ggsave("australia_over_us.png", map_same_scale, width = 10, height = 6.4, dpi = 200, bg = "transparent")
+ggsave("australia_over_us.png", map_same_scale, width = 10, height = 6.8, dpi = 200, bg = "transparent")
 
 
 # ---- Map 2: distances across the Pacific -------------------------------------
@@ -278,10 +307,10 @@ islands[, c("x", "y")] <- pac_xy(islands$lon, islands$lat)
 # Land, cut at the seam opposite 180 degrees and projected
 world <- st_break_antimeridian(st_make_valid(countries), lon_0 = 180)
 world <- st_transform(world, PAC_CRS)
-# Area shown: 105E to 70W along the equator, 47S to 60N along 180 degrees
+# Area shown: 105E to 70W along the equator, 47S to 72N along 180 degrees
 # (Equal Earth draws parallels as straight lines, so this is a clean box)
 ex <- pac_xy(c(105, 290), c(0, 0))[, 1]
-ey <- pac_xy(c(180, 180), c(-47, 60))[, 2]
+ey <- pac_xy(c(180, 180), c(-47, 72))[, 2]   # north to 72N so all of Alaska shows (Dec 2026)
 view <- c(xmin = ex[1], xmax = ex[2], ymin = ey[1], ymax = ey[2])
 u <- (view[["xmax"]] - view[["xmin"]]) / 100           # 1% of the map's width, for label offsets
 
