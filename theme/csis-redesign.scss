@@ -969,3 +969,47 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 .us-dc-co { font-weight: 600; }
 .us-dc-note { font-size: 0.82rem; color: $muted; margin-top: 10px; line-height: 1.4; }
 .us-dc-table a, .us-dc-note a { color: $navy; }
+
+// Print all, Geography (Dec 2026): print-all flattens the page's boxes to plain
+// blocks and caps charts at 2.45in, which stacked the facts under a small map
+// and ran the fact labels into their bars. Here the layout is kept as on
+// screen: the size map beside the facts, then the distance map on its own sheet.
+@media print {
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-top {
+    display: grid !important; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important; gap: 12px; margin: 0; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-glance { display: flex !important; flex-direction: column; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-glance-grid { display: grid !important; grid-template-columns: 1fr !important; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-gl-row { display: flex !important; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-size { display: flex !important; align-items: center; }
+  html.print-all #geography.dashboard-page .ov.ov-geo img.pa-sized { width: 100% !important; max-height: none !important; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-dist { break-before: page; margin: 0; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-dist img.pa-sized { width: auto !important; max-width: 100% !important;
+    max-height: 6.2in !important; margin: 0 auto; }
+}
+
+// Print all, Geography: fact bars keep their colors on paper
+@media print {
+  .ov-gl-bar, .mt-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-top { break-inside: avoid; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-size img.pa-sized { max-height: 5.6in !important; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-figure { border: 0 !important; box-shadow: none !important; padding: 0; }
+  html.print-all #geography.dashboard-page .ov.ov-geo .ov-geo-dist img.pa-sized { max-height: 6.9in !important; display: block; }
+}
+
+// Print all, Critical Minerals (Dec 2026): the interactive map cannot print,
+// so its tick-box panel is left out too and a one-line note stands in its place
+@media print {
+  html.print-all #critical-minerals.dashboard-page .bslib-sidebar-layout > aside.sidebar,
+  html.print-all #critical-minerals.dashboard-page .bslib-sidebar-layout > .collapse-toggle,
+  html.print-all #critical-minerals.dashboard-page .leaflet-container { display: none !important; }
+  html.print-all #critical-minerals.dashboard-page .card-body:has(> .cell-output-display > .leaflet)::before {
+    content: "Interactive map of Australian critical minerals sites: see the online dashboard.";
+    display: block; font-size: 10pt; color: $muted; font-style: italic; margin: 4px 0 10px; }
+  // The production and reserves table prints whole, rather than leaving its last row on the next sheet
+  html.print-all .mt-table { break-inside: avoid; }
+  html.print-all .mt-table tr { break-inside: avoid; }
+  // Tighter rows on paper, so the whole table fits one sheet
+  html.print-all .mt-table { font-size: 8.5pt; }
+  html.print-all .mt-table tbody th, html.print-all .mt-table td { padding: 2px 6px !important; }
+  html.print-all .mt-table .mt-na { white-space: nowrap; }
+}
