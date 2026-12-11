@@ -206,7 +206,7 @@ tile <- function(page, title, text, img) {
 
 tiles <- c(
   tile("trade-overview", "Trade", "Australia&rsquo;s trade by partner, the United States trade balance with Australia by year and by quarter, and the goods and services traded with the United States.", "Trade/total_trade_by_partner.png"),
-  tile("investment", "Foreign Investment", "Two-way investment positions with the United States and Australia&rsquo;s other partners, direct investment flows, and how fast Australian investment in the United States has grown against the largest investors.", "Investment/iip_levels_latest.png"),
+  tile("investment", "Foreign Investment", "Two-way investment positions with the United States and Australia&rsquo;s other partners, direct and portfolio investment flows, and how fast Australian investment in the United States has grown against the largest investors.", "Investment/iip_levels_latest.png"),
   tile("data-centers", "Data Centers", "Investment in data centers in Australia: building work, capital spending, computer imports, and major investments by United States companies.", "Data centres/14_commercial_nec_building.png"),
   tile("intellectual-property", "Intellectual Property", "Patents and trademarks from the United States in Australia, and joint U.S.-Australian filings.", "Patents/us_applicants_share.png"),
   tile("critical-minerals", "Critical Minerals", "Mines and deposits, Australia&rsquo;s share of world supply, and United States import reliance.", "Critical minerals/minerals_au_us_table.png"),
@@ -729,26 +729,6 @@ research_card("trade-overview")
 
 ::: {.card .view-toggle .view-Annual}
 ![](<Investment/us_au_direct_portfolio_investment_annual.png>){title="Direct and Portfolio Investment Flows, Annual"}
-:::
-
-### Flows: Direct
-
-::: {.card .view-toggle .view-Quarterly}
-![](<Investment/us_au_direct_investment_quarterly.png>){title="Direct Investment Flows"}
-:::
-
-::: {.card .view-toggle .view-Annual}
-![](<Investment/us_au_direct_investment_annual.png>){title="Direct Investment Flows, Annual"}
-:::
-
-### Flows: Portfolio
-
-::: {.card .view-toggle .view-Quarterly}
-![](<Investment/us_au_portfolio_investment_quarterly.png>){title="Portfolio Investment Flows"}
-:::
-
-::: {.card .view-toggle .view-Annual}
-![](<Investment/us_au_portfolio_investment_annual.png>){title="Portfolio Investment Flows, Annual"}
 :::
 
 
