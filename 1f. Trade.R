@@ -2467,7 +2467,7 @@ make_top10 <- function(cur) {
     if (length(v)) sprintf("%s%.1fbn", cur_sym[[cur]], v) else "none"
   }
   gold_note <- sprintf(paste0(" Gold (SITC 971 and 951) is left out of both: ",
-                              "exports to the U.S. %s, imports from the U.S. %s in %d."),
+                              "exports to the U.S. of %s and imports from the U.S. of %s in %d."),
                        gold_bn("Exports"), gold_bn("Imports"), top_yr)
   d <- top10 |>
     mutate(v = us_m * k / 1000, us_m = us_m * k, total_m = total_m * k,   # US$ data download in US$
