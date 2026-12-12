@@ -99,10 +99,12 @@ us_spelled <- function(x, sentences = TRUE) {
   x <- gsub("\\bU\\.S\\.(?=['\u2019]s\\b)['\u2019]s", "United States\u2019", x, perl = TRUE)   # the U.S.'s -> the United States'
   x <- gsub(paste0("\\bU\\.S\\.", US_KEEP), "U\u0001S\u0001", x, perl = TRUE)             # protect agency names
   x <- gsub("\\bU\\.S\\.(?=[-\u2013])", "U\u0001S\u0001", x, perl = TRUE)                    # compounds: U.S.-Australia, U.S.–Australian
+  x <- gsub("\\bU\\.S\\.(?= [Ss]tates?\\b)", "U\u0001S\u0001", x, perl = TRUE)              # "U.S. states": not "United States states" (Dec 2026)
   # A sentence ending in "U.S." keeps its full stop: at the end of the text, or
   # before a new sentence (notes and subtitles only; title words are capitalized)
   x <- gsub("\\bU\\.S\\.$", if (sentences) "United States." else "United States", x, perl = TRUE)
-  if (sentences) x <- gsub("(?<=\\bthe )U\\.S\\.(?= [A-Z])", "United States.", x, perl = TRUE)
+  # (not before an amount: "exports to the U.S. US$10.2bn" is one sentence; Dec 2026)
+  if (sentences) x <- gsub("(?<=\\bthe )U\\.S\\.(?= (?!US\\$|A\\$)[A-Z])", "United States.", x, perl = TRUE)
   x <- gsub("\\bU\\.S\\.", "United States", x, perl = TRUE)
   x <- gsub("\\bUS\\b(?![$])", "United States", x, perl = TRUE)                              # "US" without full stops
   gsub("U\u0001S\u0001", "U.S.", x, fixed = TRUE)
@@ -606,7 +608,7 @@ house_style <- function(p, width_in = NULL) {
     for (k in seq_along(p$patches$plots)) p$patches$plots[[k]] <- wrap_labels(p$patches$plots[[k]], width_in)
     for (el in c("subtitle", "caption"))
       if (is.character(p$patches$annotation[[el]]))
-        p$patches$annotation[[el]] <- wrap_text_to(p$patches$annotation[[el]], width_in, c(subtitle = HOUSE_SIZES[["subtitle"]], caption = HOUSE_SIZES[["caption"]])[[el]],
+        p$patches$annotation[[el]] <- wrap_text_to(p$patches$annotation[[el]], width_in, c(subtitle = HOUSE_SIZES[["subtitle"]], caption = HOUSE_SIZES[["caption"]] * 1.05)[[el]],   # 1.05 as for single charts: without it a long first line ran off the edge (Largest OECD Economies, US$; Dec 2026)
                                                    char_em = if (el == "caption") CAPTION_EM else 0.45)
   }
   p <- one_plot(p)

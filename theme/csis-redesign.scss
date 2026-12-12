@@ -325,7 +325,7 @@ $border-radius:           6px;
 #data-centers .dc-au > .card-header, #data-centers .card.dc-au > .card-header { border-top: 4px solid #00205B; }
 #data-centers .dc-us > .card-header, #data-centers .card.dc-us > .card-header { border-top: 4px solid #D2232A; }
 #data-centers .card-body:has(> p > img), #data-centers .card-body:has(img) { overflow: hidden !important; }
-#data-centers .card-body img { max-height: 540px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
+#data-centers .card-body img { max-height: #{"min(540px, 100%)"}; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
 
 // Home page: when the dashboard was last built
 .ov .ov-updated { display: block !important; margin-top: 10px; color: rgba(255, 255, 255, 0.9); font-size: 0.95rem; }
@@ -894,6 +894,11 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 .year-pick select { font: inherit; font-size: 0.85rem; color: $navy; border: 1px solid $rule; border-radius: 5px;
   padding: 2px 6px; background: #fff; cursor: pointer; }
 @media print { .year-pick { display: none !important; } }
+// The menu sits above the chart in the same card, so the chart gives up the
+// menu's height (29px plus its 4px margin); without this the chart's bottom
+// 16px, the last footnote line, was cut off (Dec 2026)
+.quarto-dashboard .card-body:has(> .year-pick) > img { max-height: calc(100% - 33px); }
+@media print { .quarto-dashboard .card-body:has(> .year-pick) > img { max-height: 100%; } }
 
 
 // ---- Home page buttons as a carousel, three at a time (theme/navigation.html, 1g; Dec 2026)
