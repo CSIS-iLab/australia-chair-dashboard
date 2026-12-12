@@ -896,8 +896,7 @@ make_states <- function(cur) {
   scale_x_continuous(labels = label_number(prefix = sym, suffix = "tn", accuracy = 1),
                      expand = expansion(mult = c(0, 0.07))) +
   labs(title = "GDP of Australia and U.S. states",
-       subtitle = paste0("GDP, current ", sym, ", ", states_yr, ". Australia would rank ", ordinal_word(au_rank),
-                         " among U.S. states."),
+       subtitle = paste0("GDP, current ", sym, ", ", states_yr),   # the "would rank ..." sentence came out (Dec 2026)
        x = NULL, y = NULL,
        caption = paste0("Sources: U.S. BEA, GDP by state (SAGDP2); ", GDP_SRC_AU(cur), " for Australia.",
                         if (au_yr != states_yr) paste0("\nAustralia ", au_yr, ".") else "",
