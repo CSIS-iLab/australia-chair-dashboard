@@ -41,7 +41,11 @@
 "Foreign investment in Australia","United States","Direct","2025","172.7449914","FALSE","0.6693",,
 "Foreign investment in Australia","United States","Other","2025","147.5699412","FALSE","0.6693",,
 "Foreign investment in Australia","United States","Portfolio","2025","590.7455976","FALSE","0.6693",,
-"Foreign investment in Australia","China",,,"38.8695975",,,"US$39bn","GeomText"
+"Australian investment abroad","Japan","Not published by type","2025","41.262345","TRUE","0.6693",,
+"Australian investment abroad","United Kingdom","Not published by type","2025","173.6257902","TRUE","0.6693",,
+"Australian investment abroad","United States","Not published by type","2025","25.1978063999999","TRUE","0.6693",,
+"Foreign investment in Australia","China","Not published by type","2025","19.1466651","TRUE","0.6693",,
+"Foreign investment in Australia","China",,,"58.0162626",,,"US$58bn","GeomText"
 "Foreign investment in Australia","Hong Kong",,,"115.3598787",,,"US$115bn","GeomText"
 "Foreign investment in Australia","Canada",,,"71.621793",,,"US$72bn","GeomText"
 "Foreign investment in Australia","Japan",,,"191.6553936",,,"US$192bn","GeomText"
@@ -51,7 +55,7 @@
 "Australian investment abroad","China",,,"41.2382502",,,"US$41bn","GeomText"
 "Australian investment abroad","Hong Kong",,,"44.9535345",,,"US$45bn","GeomText"
 "Australian investment abroad","Canada",,,"97.2486207",,,"US$97bn","GeomText"
-"Australian investment abroad","Japan",,,"78.5791665",,,"US$79bn","GeomText"
+"Australian investment abroad","Japan",,,"119.8415115",,,"US$120bn","GeomText"
 "Australian investment abroad","New Zealand",,,"148.3429827",,,"US$148bn","GeomText"
-"Australian investment abroad","United Kingdom",,,"245.6003043",,,"US$246bn","GeomText"
-"Australian investment abroad","United States",,,"1070.2019991",,,"US$1.1tn","GeomText"
+"Australian investment abroad","United Kingdom",,,"419.2260945",,,"US$419bn","GeomText"
+"Australian investment abroad","United States",,,"1095.3998055",,,"US$1.1tn","GeomText"

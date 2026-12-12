@@ -494,11 +494,15 @@ if (us_in_ok) {
     group_by(country, measure) |>
     mutate(idx = 100 * value / value[year == GROWTH_BASE]) |> ungroup() |>
     mutate(is_au = country == "Australia",
-           label_name = recode(country, "United Kingdom" = "U.K."))
+           label_name = country)   # "United Kingdom" in full, as on every other chart (was "U.K." until Dec 2026)
   MEASURE_TXT <- c(total = "Direct plus portfolio investment", direct = "Direct investment",
                    portfolio = "Portfolio investment")
   # Footnotes are kept short; the caveats on U.S. data are in the page's Definitions
   US_IN_SRC <- "Sources: U.S. BEA (direct investment); U.S. Treasury, TIC survey (portfolio holdings)."
+  # Each growth chart cites only the source it draws on (Dec 2026)
+  GROWTH_SRC <- c(total     = US_IN_SRC,
+                  direct    = "Source: U.S. BEA, foreign direct investment in the U.S., historical-cost basis.",
+                  portfolio = "Source: U.S. Treasury, TIC annual survey of foreign holdings of U.S. securities (at 30 June).")
   make_growth <- function(m) {
     x <- grow |> filter(measure == m)
     ends <- x |> filter(year == US_IN_LAST)
@@ -511,10 +515,10 @@ if (us_in_ok) {
                                fontface = ifelse(ends$is_au, "bold", "plain"),
                                family = font_family, size = 3.5, hjust = 0, nudge_x = 0.4, direction = "y",
                                xlim = c(US_IN_LAST + 0.3, NA), segment.colour = NA, min.segment.length = Inf) +
-      scale_x_continuous(breaks = seq(GROWTH_BASE, US_IN_LAST, 2), expand = expansion(mult = c(0.01, 0.18))) +
-      labs(title = "Growth of investment in the U.S., Australia and the five largest investors",
+      scale_x_continuous(breaks = seq(GROWTH_BASE, US_IN_LAST, 2), expand = expansion(mult = c(0.01, 0.26))) +
+      labs(title = "Growth of investment in the U.S. by Australia and the five largest investors",
            subtitle = sprintf("%s, index (%d = 100)", MEASURE_TXT[[m]], GROWTH_BASE),
-           caption = paste0(US_IN_SRC,
+           caption = paste0(GROWTH_SRC[[m]],
                             "\nLargest investors in ", US_IN_LAST, ", excluding financial centers such as the Cayman Islands. ",
                             "U.S. data may understate Australia (see Definitions)."),
            x = NULL, y = NULL) +
@@ -638,6 +642,19 @@ by_type <- by_type |>
             np = any(is.na(value_m)), .groups = "drop") |>
   mutate(usd_per_aud = fx_on(as.Date(paste0(year, "-12-31"))))
 stopifnot("Types of investment not found in Tables 2 and 5" = nrow(by_type) > 0)
+# The types the ABS publishes can add up to less than the partner's total (the
+# By Partner chart), when it withholds a type (np). The rest is shown as its own
+# segment, so each bar and its label give the same total as the By Partner chart
+# (Dec 2026 check: the U.K., Japan and China were up to US$173bn short).
+NP_GROUP <- "Not published by type"
+by_type_np <- by_type |>
+  group_by(direction, partner, year, usd_per_aud) |>
+  summarise(published = sum(value_bn), .groups = "drop") |>
+  inner_join(iip |> select(direction, partner, total = value_bn), by = c("direction", "partner")) |>
+  mutate(value_bn = total - published) |>
+  filter(value_bn > 0.5) |>
+  transmute(direction, partner, group = NP_GROUP, year, value_bn, np = TRUE, usd_per_aud)
+by_type <- bind_rows(by_type, by_type_np)
 write.csv(by_type, file.path(OUT_DIR, "iip_by_type_latest.csv"), row.names = FALSE)
 
 # Total labels at the end of the bars: billions, or trillions (one decimal) from 1,000bn
@@ -649,7 +666,7 @@ make_iip_type <- function(cur) {
   d <- by_type |>
     mutate(value_bn = if (cur == "USD") value_bn * usd_per_aud else value_bn,
            partner  = factor(partner, levels = partner_order),
-           group    = factor(group, levels = c("Other", "Portfolio", "Direct")),
+           group    = factor(group, levels = c(NP_GROUP, "Other", "Portfolio", "Direct")),
            direction = factor(direction, levels = c("Foreign investment in Australia",
                                                     "Australian investment abroad")))
   # one total per partner and direction, at the end of its stacked bar
@@ -660,8 +677,9 @@ make_iip_type <- function(cur) {
     geom_text(data = tot, aes(value_bn, partner, label = label), inherit.aes = FALSE, hjust = -0.12,
               size = 3.1, colour = csis_grey, family = font_family) +
     facet_wrap(~direction, ncol = 2) +
-    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC", Other = "#B1B3B3"),
-                      breaks = c("Direct", "Portfolio", "Other")) +
+    scale_fill_manual(values = c(Direct = csis_navy, Portfolio = "#6CA0DC", Other = "#B1B3B3",
+                                 setNames("#E3E4E5", NP_GROUP)),
+                      breaks = intersect(c("Direct", "Portfolio", "Other", NP_GROUP), unique(as.character(d$group)))) +
     scale_x_continuous(labels = dollar_format(prefix = cur_sym[[cur]], suffix = "bn", big.mark = ","),
                        breaks = scales::breaks_pretty(n = 3),
                        expand = expansion(mult = c(0, 0.24))) +   # room for the total labels
@@ -669,7 +687,7 @@ make_iip_type <- function(cur) {
       title    = sprintf("Two-way investment by type, %d", YEAR),
       subtitle = sprintf("Level of investment, %s billion, at 31 December %d", cur_sym[[cur]], YEAR),
       caption  = paste0("Source: ABS, International Investment Position, Australia.",
-                        if (any(by_type$np)) "\nValues the ABS does not publish are left out." else "",
+                        if (any(by_type$group == NP_GROUP)) paste0("\n", NP_GROUP, ": the part of the total the ABS does not split by type, so each bar adds up to the total on the By Partner chart.") else "",
                         if (cur == "USD") "\nConverted to US$ at the RBA exchange rate on 31 December." else ""),
       x = NULL, y = NULL, fill = NULL
     ) +
