@@ -291,6 +291,8 @@ $border-radius:           6px;
 @media (max-width: 640px) { .page-guide-link { position: static; display: block; margin-top: 4px; } }
 
 .page-guide-link.inline { position: static; display: block; margin: 2px 0 0; font-weight: 400; }
+// Geography: the link sits beside the "Two Countries at a Glance" heading (Dec 2026)
+.ov-glance-title .page-guide-link.inline { display: inline; margin: 0 0 0 14px; letter-spacing: normal; text-transform: none; }
 
 // Trade overview: each chart shrinks to fit its card rather than scrolling inside it
 // (Dec 2026: only charts placed straight in a card; the goods and services

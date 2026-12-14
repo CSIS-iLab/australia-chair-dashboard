@@ -323,6 +323,28 @@ person stay lawfully while an application for another visa is decided or
 reviewed. Bridging visas are left out of the temporary visa chart.</li>
 </ul>
 </template>
+<template id="guide-geography">
+<ul>
+<li><strong>Land area.</strong> Land only, not inland water such as lakes
+and rivers. Australia&rsquo;s figure is from the CIA World Factbook and
+includes Lord Howe and Macquarie islands; the United States figure is the
+U.S. Census Bureau&rsquo;s land area of the 50 states and DC.</li>
+<li><strong>Coastline.</strong> The length of the coast as published by the
+CIA World Factbook (all 50 states for the United States). A coastline&rsquo;s
+measured length depends on the scale of the map it is measured on, so
+compare only figures measured the same way.</li>
+<li><strong>Population.</strong> Australia: the ABS estimated resident
+population. United States: the U.S. Census Bureau&rsquo;s estimate for the
+50 states and DC. The two are for different dates, given under the
+figures.</li>
+<li><strong>Same-scale map.</strong> Each area is drawn in its own
+equal-area projection, so areas compare fairly; Australia, Alaska, and
+Hawaii are moved, not resized.</li>
+<li><strong>Distances.</strong> Great-circle distances: the shortest path
+over the earth&rsquo;s surface between two cities, in statute miles
+(1 mile = 1.609344 km) or kilometers, following the currency button.</li>
+</ul>
+</template>
 <template id="guide-data-centers">
 <ul>
 <li><strong>Information Media and Telecommunications.</strong>
@@ -369,27 +391,25 @@ are left as gaps, not drawn across.</li>
 (function () {
   var modalEl = document.getElementById("page-guide-modal");
   var body = modalEl.querySelector(".page-guide-body");
-  document.querySelectorAll('template[id^="guide-"]').forEach(function (t) {
-    var page = document.getElementById(t.id.replace(/^guide-/, ""));
-    var header = page && page.querySelector(".card-header");
-    if (!header) return;
+  function open(t) {
+    body.innerHTML = "";
+    body.appendChild(t.content.cloneNode(true));
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+  function addButton(header, t) {
     var a = document.createElement("button");
     a.type = "button";
     a.className = "page-guide-link";
     a.innerHTML = '<span aria-hidden="true">&#9432;</span> Definitions';
-    a.addEventListener("click", function () {
-      body.innerHTML = "";
-      body.appendChild(t.content.cloneNode(true));
-      bootstrap.Modal.getOrCreateInstance(modalEl).show();
-    });
+    a.addEventListener("click", function () { open(t); });
     // Top right of the panel header; if the tabs run underneath it (full-width
     // panels), move it under the panel title instead.
     header.appendChild(a);
     var place = function () {
       var r = a.getBoundingClientRect();
       if (!r.width) return;
-      var hit = Array.prototype.some.call(header.querySelectorAll(".nav-link"), function (t) {
-        var q = t.getBoundingClientRect();
+      var hit = Array.prototype.some.call(header.querySelectorAll(".nav-link"), function (q0) {
+        var q = q0.getBoundingClientRect();
         return !(r.right < q.left || r.left > q.right || r.bottom < q.top || r.top > q.bottom);
       });
       var title = header.querySelector(".card-title");
@@ -398,6 +418,31 @@ are left as gaps, not drawn across.</li>
     document.addEventListener("shown.bs.tab", place);
     window.addEventListener("resize", place);
     setTimeout(place, 0);
+  }
+  // Dec 2026: the link is on every chart panel of the page, not only the
+  // first, so it is there whichever section the left-hand menu shows. Not on
+  // the CSIS Research panel, nor on panels inside another panel (the map's
+  // filter sidebar). A page with no panel headers (Geography) gets it beside
+  // its first heading.
+  document.querySelectorAll('template[id^="guide-"]').forEach(function (t) {
+    var page = document.getElementById(t.id.replace(/^guide-/, ""));
+    if (!page) return;
+    var headers = Array.prototype.filter.call(page.querySelectorAll(".card-header"), function (h) {
+      var card = h.closest(".card");
+      if (card && card.parentElement && card.parentElement.closest(".card")) return false;
+      var title = (h.querySelector(".card-title") || h).textContent.trim();
+      return !/^CSIS Research/.test(title);
+    });
+    if (headers.length) { headers.forEach(function (h) { addButton(h, t); }); return; }
+    var head = page.querySelector(".ov-glance-title, h2, h1");
+    if (head) {
+      var a = document.createElement("button");
+      a.type = "button";
+      a.className = "page-guide-link inline";
+      a.innerHTML = '<span aria-hidden="true">&#9432;</span> Definitions';
+      a.addEventListener("click", function () { open(t); });
+      head.appendChild(a);
+    }
   });
 })();
 </script>
