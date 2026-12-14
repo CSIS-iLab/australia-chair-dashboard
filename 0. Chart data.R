@@ -719,6 +719,7 @@ ggsave <- function(filename, plot = ggplot2::last_plot(), ...) {
   showtext::showtext_auto(TRUE)
   dots_s <- scale_dims(dots)                                 # text 20% larger (see TEXT_SCALE)
   showtext::showtext_opts(dpi = dots_s$dpi)                  # must match the saved dpi
+  plot_raw <- plot                                           # write_hover() applies the house style itself
   plot <- house_style(plot, dots_s$width)
   style_audit(plot, filename)
   if (Sys.getenv("STYLE_AUDIT_ONLY") == "1") return(invisible(filename))
@@ -730,7 +731,10 @@ ggsave <- function(filename, plot = ggplot2::last_plot(), ...) {
   if (isTRUE(CHART_DATA_CSV))
     tryCatch(write_chart_data(plot, filename),
              error = function(e) message("Chart data not written for ", filename, ": ", conditionMessage(e)))
-  tryCatch(write_hover(plot, filename, spots = chart_spots, ...),
+  # The chart as the script made it: house_style() is not safe to apply twice
+  # (a second pass re-cased axis labels that a scale's labels function had
+  # tidied, e.g. "exports||beef" keys, and broke the Top Ten Goods tooltips)
+  tryCatch(write_hover(plot_raw, filename, spots = chart_spots, ...),
            error = function(e) message("Hover tooltips not written for ", filename, ": ", conditionMessage(e)))
   invisible(res)
 }
@@ -793,21 +797,56 @@ hover_boxes <- function(plot, leaves, ...) {
   img <- png::readPNG(tmp)
   H <- dim(img)[1]; W <- dim(img)[2]
   R <- round(img[, , 1] * 255); G <- round(img[, , 2] * 255); B <- round(img[, , 3] * 255)
-  runs <- function(idx) {                  # contiguous runs of pixel indices
-    if (!length(idx)) return(list())
+  # Runs of consecutive TRUE in a logical vector: start and end of each run of
+  # at least min_len pixels (gaps of up to 3 pixels are bridged)
+  seg_runs <- function(v, min_len) {
+    idx <- which(v)
+    if (!length(idx)) return(matrix(numeric(0), ncol = 2))
     brk <- c(0, which(diff(idx) > 3), length(idx))
-    lapply(seq_len(length(brk) - 1), function(i) idx[(brk[i] + 1):brk[i + 1]])
+    r <- t(vapply(seq_len(length(brk) - 1), function(i) range(idx[(brk[i] + 1):brk[i + 1]]), numeric(2)))
+    r[r[, 2] - r[, 1] + 1 >= min_len, , drop = FALSE]
   }
+  # Distinct spans (start, end), merging spans within 4 pixels of each other
+  spans <- function(segs) {
+    if (!nrow(segs)) return(segs)
+    segs <- segs[order(segs[, 1], segs[, 2]), , drop = FALSE]
+    out <- list()
+    for (i in seq_len(nrow(segs))) {
+      hit <- FALSE
+      for (j in seq_along(out)) if (abs(out[[j]][1] - segs[i, 1]) <= 4 && abs(out[[j]][2] - segs[i, 2]) <= 4) {
+        out[[j]] <- c(min(out[[j]][1], segs[i, 1]), max(out[[j]][2], segs[i, 2])); hit <- TRUE; break
+      }
+      if (!hit) out[[length(out) + 1]] <- segs[i, ]
+    }
+    do.call(rbind, out)
+  }
+  # Each panel's outline is found from its long straight lines: a panel's
+  # width from its top or bottom edge, its height from its left or right edge.
+  # (Until Dec 2026 the outline was read from the first and last marker
+  # columns and rows, which went wrong when an axis line or zero line was drawn
+  # over one edge: the Top Ten Goods and two Human Capital hover maps.) An edge
+  # hidden on one side is still found on the other.
   lapply(seq_along(leaves), function(k) {
     m <- R == 255 & G == 3 * k & B == 254
     lay <- tryCatch(ggplot2::ggplot_build(leaves[[k]])$layout$layout, error = function(e) NULL)
-    if (is.null(lay)) return(NULL)
-    cols <- runs(which(colSums(m) > 0)); rows <- runs(which(rowSums(m) > 0))
-    if (length(cols) < max(lay$COL) || length(rows) < max(lay$ROW)) return(NULL)
+    if (is.null(lay) || !any(m)) return(NULL)
+    hseg <- do.call(rbind, lapply(which(rowSums(m) >= 20), function(r) seg_runs(m[r, ], 20)))
+    vseg <- do.call(rbind, lapply(which(colSums(m) >= 20), function(cc) seg_runs(m[, cc], 20)))
+    if (is.null(hseg) || is.null(vseg)) return(NULL)
+    xs <- spans(hseg); ys <- spans(vseg)
+    # Keep the longest spans, one per panel column and row, in reading order
+    keep <- function(sp, n) {
+      if (nrow(sp) < n) return(NULL)
+      sp <- sp[order(-(sp[, 2] - sp[, 1])), , drop = FALSE][seq_len(n), , drop = FALSE]
+      sp[order(sp[, 1]), , drop = FALSE]
+    }
+    xs <- keep(xs, max(lay$COL)); ys <- keep(ys, max(lay$ROW))
+    if (is.null(xs) || is.null(ys)) return(NULL)
     boxes <- lapply(seq_len(nrow(lay)), function(i) {
-      xr <- range(cols[[lay$COL[i]]]); yr <- range(rows[[lay$ROW[i]]])
+      xr <- xs[lay$COL[i], ]; yr <- ys[lay$ROW[i], ]
       # Panel edges run along the middle of the outline
       t <- sum(m[yr[1]:min(yr[2], yr[1] + 20), round(mean(xr))]) / 2
+      if (!is.finite(t) || t <= 0 || t > 10) t <- 1
       c(x0 = (xr[1] - 1 + t) / W, x1 = (xr[2] - t) / W,
         y0 = (yr[1] - 1 + t) / H, y1 = (yr[2] - t) / H)
     })
@@ -854,6 +893,13 @@ write_hover <- function(plot, file, spots, ...) {
   if (is.null(out) || !nrow(out)) return(invisible(NULL))
   out[1:4] <- lapply(out[1:4], round, 5)
   out <- out[!duplicated(out), ]
+  # Loud warning for a map that cannot work: areas reversed, outside the
+  # picture, or every area squeezed into a sliver (Dec 2026)
+  bad <- out$x1 < out$x0 | out$y1 < out$y0 | out$x0 < -0.005 | out$x1 > 1.005 | out$y0 < -0.005 | out$y1 > 1.005
+  boxy <- (out$x1 - out$x0) > 0 & (out$y1 - out$y0) > 0
+  if (any(bad) || (sum(boxy) >= 3 && stats::median((out$x1 - out$x0)[boxy] * (out$y1 - out$y0)[boxy]) < 1e-5))
+    warning("HOVER MAP LOOKS WRONG for ", basename(file), ": ", sum(bad), " of ", nrow(out),
+            " areas reversed or outside the picture. Check this chart's tooltips.", call. = FALSE, immediate. = TRUE)
   jsonlite::write_json(out, out_json, dataframe = "rows")
   invisible(out)
 }
@@ -909,8 +955,13 @@ cat_spots <- function(built) {
   cat_of <- function(pos, panel) {
     k <- if (horiz) lay$SCALE_Y[lay$PANEL == panel][1] else lay$SCALE_X[lay$PANEL == panel][1]
     sc <- if (horiz) built$layout$panel_scales_y[[k]] else built$layout$panel_scales_x[[k]]
-    lim <- tryCatch(as.character(sc$get_labels()), error = function(e) NULL)   # as the axis shows them
+    # The labels as drawn on the axis (the panel's own guide applies the
+    # scale's labels function, e.g. one that hides an internal sort key)
+    pp_ax <- built$layout$panel_params[[as.integer(panel)]][[if (horiz) "y" else "x"]]
+    lim <- tryCatch(as.character(pp_ax$get_labels()), error = function(e) NULL)
+    if (is.null(lim) || !length(lim) || any(is.na(lim))) lim <- tryCatch(as.character(sc$get_labels()), error = function(e) NULL)
     if (is.null(lim) || !length(lim)) lim <- as.character(sc$get_limits())
+    lim <- gsub("\n", " ", lim)
     lim[pmin(pmax(round(pos), 1), length(lim))]
   }
   out <- lapply(seq_along(geoms), function(li) {
@@ -931,8 +982,14 @@ cat_spots <- function(built) {
     d <- d[ok, , drop = FALSE]; val <- val[ok]; pos <- pos[ok]; box <- box[ok, , drop = FALSE]
     series <- hover_series(built, d)
     panel <- as.character(d$PANEL)
-    head <- mapply(function(p, ps) { f <- facet_of(p); c0 <- cat_of(ps, p); if (is.na(f)) c0 else paste0(c0, " (", f, ")") },
-                   panel, pos, USE.NAMES = FALSE)
+    facet <- vapply(panel, facet_of, "", USE.NAMES = FALSE)
+    # When the panel already names the series (or there is no other series),
+    # the panel goes in the value line, not after the category:
+    # "Beef ...<br>Australian exports to the U.S.: US$3.8bn" (Dec 2026)
+    same <- !is.na(facet) & (is.na(series) | series == facet)
+    series[same] <- facet[same]
+    head <- mapply(function(p, ps, f, sm) { c0 <- cat_of(ps, p); if (is.na(f) || sm) c0 else paste0(c0, " (", f, ")") },
+                   panel, pos, facet, same, USE.NAMES = FALSE)
     whole <- all(abs(val - round(val)) < 1e-9)
     vals <- mapply(fmt, val, panel, MoreArgs = list(whole = whole), USE.NAMES = FALSE)
     text <- ifelse(is.na(series), paste0("<b>", htmltools::htmlEscape(head), "</b><br>", vals),

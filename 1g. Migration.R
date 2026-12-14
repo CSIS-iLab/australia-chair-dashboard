@@ -475,6 +475,8 @@ fetch_home_affairs <- function(package, pattern) {
   urls <- if (is.null(meta)) character() else
     vapply(meta$result$resources, function(r) r$url, "")
   url <- grep(pattern, urls, value = TRUE)[1]
+  # (the pattern names the report, bp0014 or bp0019: with data.gov.au down, a
+  # looser "holders" pattern fell back to the wrong report; Dec 2026)
   if (is.na(url)) {                      # offline or renamed: fall back to the newest local copy
     have <- sort(list.files(HA_DIR, pattern, full.names = TRUE), decreasing = TRUE)
     if (!length(have)) stop("No Home Affairs file found for ", package)
@@ -502,7 +504,7 @@ us_extract <- function(xlsx) {
 HA_CAPTION <- "Source: Department of Home Affairs, via data.gov.au"
 
 # --- Chart 3: US citizens on temporary skilled visas, by occupation ---
-skilled <- us_extract(fetch_home_affairs("visa-temporary-work-skilled", "holders.*\\.xlsx$")) |>
+skilled <- us_extract(fetch_home_affairs("visa-temporary-work-skilled", "bp0014.*holders.*\\.xlsx$")) |>
   mutate(snapshot = as.Date(substr(`Snapshot Date`, 1, 10)))
 sk_last <- max(skilled$snapshot)
 
