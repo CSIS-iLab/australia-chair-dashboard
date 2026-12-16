@@ -139,7 +139,7 @@ money0 <- function(aud_bn, usd_bn) sprintf(
   htmltools::htmlEscape(fmt_round(usd_bn, "US$"), attribute = TRUE),
   fmt_round(aud_bn, "A$"))
 
-# Two-way trade ranks (latest calendar year): goods (DFAT) and services (ABS)
+# Two-way trade ranks: goods (DFAT, latest calendar year) and services (ABS, latest financial year)
 two_way_rank <- function(f, us_pattern) safely_num({
   d <- read.csv(f, check.names = FALSE)
   d <- d[d$year == max(d$year), ]

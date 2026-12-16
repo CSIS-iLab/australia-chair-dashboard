@@ -52,6 +52,15 @@ source(file.path(Sys.getenv("DASHBOARD_DIR"), "0. Frozen data.R"))
 source(file.path(Sys.getenv("DASHBOARD_DIR"), "3. Editions.R"))
 archive_previous_edition()
 
+# Then keep the data as it stands now, if it has changed since the edition's
+# latest frozen snapshot (a data update within a quarter), so it can still be
+# rebuilt after this refresh overwrites it. If it can't be kept, nothing is
+# refreshed. Before refreshing one chart script on its own, run
+# freeze_data_update("what is about to change") the same way.
+tryCatch(freeze_data_update("Taken automatically before a refresh"),
+         error = function(e) stop("Frozen data: could not keep a copy of the current data, so nothing was refreshed: ",
+                                  conditionMessage(e), call. = FALSE))
+
 .log <- NULL
 for (.s in .scripts) {
   setwd(Sys.getenv("DASHBOARD_DIR"))

@@ -76,19 +76,49 @@ ABS_CUBES <- c(
   services_debits  = "536805500406"    # Tables 6.x, services debits by country
 )
 
-fetch_abs_cube <- function(cube) {
+fetch_abs_cube <- function(cube, catalogue = ABS_CATALOGUE) {
   dest <- file.path(TRADE_DIR, paste0(cube, ".xlsx"))   # name the scripts expect
   if (is_fresh(dest)) {
     message("ABS ", cube, ": using copy from ", format(file.mtime(dest), "%d %b %Y"))
     return(dest)
   }
   message("ABS ", cube, ": downloading")
-  got <- download_abs_data_cube(ABS_CATALOGUE, cube, path = RAW_DIR)
+  got <- download_abs_data_cube(catalogue, cube, path = RAW_DIR)
   file.copy(got, dest, overwrite = TRUE)
   dest
 }
 
 abs_files <- vapply(ABS_CUBES, fetch_abs_cube, character(1))
+
+# International Trade: Supplementary Information, Financial Year (Dec 2026).
+# The same services tables by Australian financial year (July to June),
+# released each December, so it has a later year than the calendar-year
+# edition (released each May). The services charts (by partner, over time and
+# by type) use it. The trade balance and total trade charts add DFAT's
+# calendar-year goods to services, so they keep the calendar-year tables.
+ABS_CATALOGUE_FY <- "international-trade-supplementary-information-financial-year"
+ABS_CUBES_FY <- c(
+  services_credits = "536805500305",   # Tables 5.x, services credits by country
+  services_debits  = "536805500306"    # Tables 6.x, services debits by country
+)
+abs_files_fy <- vapply(ABS_CUBES_FY, fetch_abs_cube, character(1), catalogue = ABS_CATALOGUE_FY)
+
+# Financial years are kept as the calendar year they end in (2025-26 -> 2026)
+# so they plot on a numeric axis, and shown as FY26 on the charts (as on the
+# Data Centres page; CSIS style, Dec 2026). The data downloads say "2025-26".
+abs_year <- function(x) {
+  x  <- trimws(as.character(x))
+  fy <- grepl("^(19|20)\\d{2}[-\u2013](\\d{2})$", x)
+  out <- suppressWarnings(as.integer(x))
+  out[fy] <- as.integer(substr(x[fy], 1, 4)) + 1L
+  out
+}
+fy_code  <- function(fy_end) sprintf("%d-%02d", fy_end - 1L, fy_end %% 100L)   # 2026 -> "2025-26"
+fy_short <- structure(function(fy_end) ifelse(is.na(fy_end), NA_character_, sprintf("FY%02d", round(fy_end) %% 100L)),
+                      hover_period = TRUE)                                      # 2026 -> "FY26"; pop-ups use it too
+fy_text  <- function(fy_end) paste0("FY ", fy_end)                            # in titles, notes and takeaways: FY 2026 (CSIS style)
+FY_NOTE  <- function(fy_end) sprintf("Australian financial years, ending in June (FY %d is July %d to June %d).",
+                                     fy_end, fy_end - 1L, fy_end)
 
 
 # ------------------------------------------------------------------------------
@@ -363,7 +393,7 @@ if (!all(is.na(dfat$sector))) {
 read_abs_country_table <- function(path, sheet, row_year = 7) {
   raw   <- as.data.table(read_excel(path, sheet = sheet, col_names = FALSE,
                                     col_types = "text", .name_repair = "minimal"))
-  years <- suppressWarnings(as.integer(unlist(raw[row_year, -1])))
+  years <- abs_year(unlist(raw[row_year, -1]))
   keep  <- which(!is.na(years))
   body  <- raw[(row_year + 1):.N]
   lab   <- stri_trim_both(body[[1]])
@@ -389,6 +419,11 @@ svc_cr <- read_abs_country_table(abs_files[["services_credits"]],
                                  last_table(abs_files[["services_credits"]]))
 svc_db <- read_abs_country_table(abs_files[["services_debits"]],
                                  last_table(abs_files[["services_debits"]]))
+# Financial years (year = the calendar year the financial year ends in)
+svc_cr_fy <- read_abs_country_table(abs_files_fy[["services_credits"]],
+                                    last_table(abs_files_fy[["services_credits"]]))
+svc_db_fy <- read_abs_country_table(abs_files_fy[["services_debits"]],
+                                    last_table(abs_files_fy[["services_debits"]]))
 
 total_row <- function(d) d[stri_detect_regex(country, "^Total all countries")]
 
@@ -401,12 +436,13 @@ fwrite(balance[, .(year, series = "Balance on trade in services",
        file.path(TRADE_DIR, "abs_services_balance_tidy.csv"))
 
 # Replaces "Services imports by country (a).xlsx"
-# Same columns as before: country, value_m, share, change
-yr  <- max(svc_db$year)
-svc_imp_year <- yr   # kept for the services-imports chart's subtitle and exchange rate
-tot <- total_row(svc_db)[year == yr, value_m]
-imp <- merge(svc_db[year == yr, .(country, value_m)],
-             svc_db[year == yr - 1, .(country, prev = value_m)], by = "country")
+# Same columns as before: country, value_m, share, change. Latest financial
+# year (Dec 2026), as on the services charts
+yr  <- max(svc_db_fy$year)
+svc_imp_year <- yr   # kept for the services takeaway (a financial year: 2026 = FY26)
+tot <- total_row(svc_db_fy)[year == yr, value_m]
+imp <- merge(svc_db_fy[year == yr, .(country, value_m)],
+             svc_db_fy[year == yr - 1, .(country, prev = value_m)], by = "country")
 imp <- imp[!stri_detect_regex(country, "(?i)^total|all other|^\\(")]
 fwrite(imp[, .(country, value_m, share = round(100 * value_m / tot, 1),
                change = value_m - prev)][order(-value_m)],
@@ -462,7 +498,7 @@ fwrite(us_vs_all[, .(flow, industry, year, us_m, total_m)],
        file.path(TRADE_DIR, "dfat_us_vs_all_by_sitc.csv"))
 
 message("Trade data ready. Latest DFAT year: ", max(dfat$year),
-        "; latest ABS services year: ", max(svc_cr$year))
+        "; latest ABS services year: ", max(svc_cr$year), " (calendar), ", fy_code(max(svc_cr_fy$year)), " (financial)")
 
 # ==================================================================
 # ABS International Trade: Supplementary Information, CY2025
@@ -1306,8 +1342,9 @@ write_csv(sector_shares,  "dfat_sector_shares_tidy.csv")
 # Services trade by partner: exports and imports, latest year
 # Source: ABS International Trade: Supplementary Information
 # ---------------------------------------------------------------
-# svc_cr (exports) and svc_db (imports) come from the ABS data cubes read at
-# the top of this script (country, year, value_m). Regional groups and totals
+# svc_cr_fy (exports) and svc_db_fy (imports) come from the ABS financial-year
+# data cubes read at the top of this script (country, year, value_m; year is
+# the calendar year the financial year ends in). Regional groups and totals
 # are dropped; the ten largest partners by two-way services trade are shown.
 library(dplyr)
 library(ggplot2)
@@ -1325,13 +1362,15 @@ SVC_SHORT <- c(
   "Europe, nes"                                           = "Europe",
   "Oceania and Antarctica, nes"                           = "Oceania"
 )
-svc_yr <- max(svc_db$year)
+svc_yr    <- max(svc_db$year)      # calendar year (the total trade chart below)
+svc_yr_fy <- max(svc_db_fy$year)   # financial year, as the year it ends in
 svc_partner <- bind_rows(
-  as.data.frame(svc_cr) |> mutate(flow = "Exports"),
-  as.data.frame(svc_db) |> mutate(flow = "Imports")
+  as.data.frame(svc_cr_fy) |> mutate(flow = "Exports"),
+  as.data.frame(svc_db_fy) |> mutate(flow = "Imports")
 ) |>
-  filter(year == svc_yr, !is.na(value_m), !grepl(SVC_DROP, country, perl = TRUE)) |>
-  mutate(partner = if_else(country %in% names(SVC_SHORT), SVC_SHORT[country], country))
+  filter(year == svc_yr_fy, !is.na(value_m), !grepl(SVC_DROP, country, perl = TRUE)) |>
+  mutate(partner = if_else(country %in% names(SVC_SHORT), SVC_SHORT[country], country),
+         year = fy_code(year))   # "2025-26" in the data download
 # Regional catch-alls ("Asia, nes" etc.) are not countries, so they are left out of the ranking
 svc_regions <- unname(SVC_SHORT[grepl("nes$", names(SVC_SHORT))])
 svc_top <- svc_partner |>
@@ -1345,12 +1384,12 @@ svc_partner <- svc_partner |>
   mutate(partner = factor(svc_top$label[match(partner, svc_top$partner)], levels = svc_top$label),
          flow = factor(flow, levels = c("Exports", "Imports")),
          value_bn = value_m / 1000)
-svc_tot <- c(Exports = total_row(svc_cr)[year == svc_yr, value_m],
-             Imports = total_row(svc_db)[year == svc_yr, value_m])
+svc_tot <- c(Exports = total_row(svc_cr_fy)[year == svc_yr_fy, value_m],
+             Imports = total_row(svc_db_fy)[year == svc_yr_fy, value_m])
 
 us_svc <- svc_partner |> filter(grepl("United States$", partner))
-cat(sprintf("United States: services exports A$%.1fbn, imports A$%.1fbn in %d\n",
-            us_svc$value_bn[us_svc$flow == "Exports"], us_svc$value_bn[us_svc$flow == "Imports"], svc_yr))
+cat(sprintf("United States: services exports A$%.1fbn, imports A$%.1fbn in %s\n",
+            us_svc$value_bn[us_svc$flow == "Exports"], us_svc$value_bn[us_svc$flow == "Imports"], fy_code(svc_yr_fy)))
 
 # Footnotes for shortened names that appear in the chart
 svc_notes <- c(`United Kingdom` = "United Kingdom includes the Channel Islands and Isle of Man.",
@@ -1360,10 +1399,10 @@ svc_notes <- c(`United Kingdom` = "United Kingdom includes the Channel Islands a
                Oceania = "Oceania = Oceanian countries the ABS does not list separately.")
 svc_notes <- svc_notes[names(svc_notes) %in% svc_top$partner]
 
-# Drawn twice, in A$ and US$ (at the calendar year's average rate).
+# Drawn twice, in A$ and US$ (at the financial year's average rate).
 make_services_partner <- function(cur) {
   d <- svc_partner |>
-    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(svc_yr)) else value_bn,
+    mutate(value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_financial_year(svc_yr_fy)) else value_bn,
            share = 100 * value_m / svc_tot[as.character(flow)])
   ggplot(d, aes(value_bn, partner, fill = flow)) +
     geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.75) +
@@ -1375,10 +1414,10 @@ make_services_partner <- function(cur) {
     labs(
       title = "Australia's services trade by partner",
       subtitle = paste0("Ten largest partners by two-way trade, ", cur_sym[[cur]], ", ",
-                        svc_yr),
+                        fy_text(svc_yr_fy), " (the year to June ", svc_yr_fy, ")"),
       x = NULL, y = NULL,
-      caption = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year.\n",
-                       paste(svc_notes, collapse = " "),
+      caption = paste0("Source: ABS, International Trade: Supplementary Information, Financial Year.\n",
+                       paste(svc_notes, collapse = " "), " ", FY_NOTE(svc_yr_fy),
                        if (cur == "USD") fx_note[["USD"]] else "")
     ) +
     theme_csis() +
@@ -1407,28 +1446,31 @@ partner_hover(make_services_partner, "services_trade_by_partner.png", svc_partne
 # flow in the latest year, every year the ABS cube covers, labels showing each
 # partner's rank among all partners in the latest year.
 # ---------------------------------------------------------------
+# Financial years: fy_end (the calendar year each ends in) is the x axis; year
+# is "2025-26", as in the data download
 svc_long_all <- bind_rows(
-  as.data.frame(svc_cr) |> mutate(flow = "Exports"),
-  as.data.frame(svc_db) |> mutate(flow = "Imports")
+  as.data.frame(svc_cr_fy) |> mutate(flow = "Exports"),
+  as.data.frame(svc_db_fy) |> mutate(flow = "Imports")
 ) |>
   filter(!is.na(value_m), !grepl(SVC_DROP, country, perl = TRUE)) |>
   mutate(partner = if_else(country %in% names(SVC_SHORT), SVC_SHORT[country], country)) |>
-  filter(!partner %in% svc_regions)
+  filter(!partner %in% svc_regions) |>
+  rename(fy_end = year) |> mutate(year = fy_code(fy_end))
 make_svc_long <- function(fl) function(cur) {
   d_fl <- svc_long_all |> filter(flow == fl)
-  ranks <- d_fl |> filter(year == svc_yr) |> arrange(desc(value_m)) |> mutate(rank = row_number())
+  ranks <- d_fl |> filter(fy_end == svc_yr_fy) |> arrange(desc(value_m)) |> mutate(rank = row_number())
   top5 <- head(ranks$partner, 5)
   if (!"United States" %in% top5) top5 <- c(head(top5, 4), "United States")   # the U.S. is always shown
   d <- d_fl |> filter(partner %in% top5) |>
     mutate(value_bn = value_m / 1000,
-           value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_calendar_year(year)) else value_bn,
+           value_bn = if (cur == "USD") aud_to_usd(value_bn, fx_financial_year(fy_end)) else value_bn,
            partner = factor(partner, levels = top5))
-  ends <- d |> filter(year == svc_yr) |>
+  ends <- d |> filter(fy_end == svc_yr_fy) |>
     left_join(ranks |> select(partner, rank) |> mutate(partner = factor(partner, levels = top5)), by = "partner") |>
     mutate(label = paste0("#", rank, " ", partner))
   others <- setdiff(top5, "United States")
   cols <- partner_colours(c("United States", others), us = "United States")
-  ggplot(d, aes(year, value_bn, colour = partner, group = partner)) +
+  ggplot(d, aes(fy_end, value_bn, colour = partner, group = partner)) +
     geom_line(linewidth = 0.9) +
     geom_point(size = 1.4) +
     geom_text_repel(data = ends, aes(label = str_wrap(label, 16)),
@@ -1436,14 +1478,14 @@ make_svc_long <- function(fl) function(cur) {
                     hjust = 0, direction = "y", nudge_x = 0.5, segment.size = 0.3, segment.alpha = 0.5,
                     min.segment.length = 0, seed = 42) +
     scale_colour_manual(values = cols) +
-    scale_x_continuous(breaks = seq(min(d$year) + (max(d$year) - min(d$year)) %% 2, max(d$year), by = 2),
-                       expand = expansion(mult = c(0.02, 0.18))) +
+    scale_x_continuous(breaks = seq(min(d$fy_end) + (max(d$fy_end) - min(d$fy_end)) %% 4, max(d$fy_end), by = 4),
+                       labels = fy_short, expand = expansion(mult = c(0.02, 0.18))) +
     scale_y_continuous(labels = label_dollar(prefix = cur_sym[[cur]], suffix = "bn", accuracy = 1),
                        limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
     labs(title = sprintf("Australian services %s, five largest partners", tolower(fl)),
-         subtitle = paste0("By partner, ", cur_sym[[cur]], " billion, ", min(d$year), "–", max(d$year)),
-         caption = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year.",
-                          "\nLabels show each partner's rank in ", svc_yr, ".",
+         subtitle = paste0("By partner, ", cur_sym[[cur]], " billion, financial years ", fy_text(min(d$fy_end)), "–", max(d$fy_end)),
+         caption = paste0("Source: ABS, International Trade: Supplementary Information, Financial Year.",
+                          "\nLabels show each partner's rank in ", fy_text(svc_yr_fy), ". ", FY_NOTE(svc_yr_fy),
                           if (length(intersect(names(svc_notes), top5))) paste0(" ", paste(svc_notes[names(svc_notes) %in% top5], collapse = " ")) else "",
                           if (cur == "USD") fx_note[["USD"]] else ""),
          x = NULL, y = NULL) +
@@ -1454,6 +1496,10 @@ save_both(make_svc_long("Exports"), "services_exports_partners_long.png",
           function(p, f) ggsave(f, p, width = 8.5, height = 5, dpi = 150, bg = "white"))
 save_both(make_svc_long("Imports"), "services_imports_partners_long.png",
           function(p, f) ggsave(f, p, width = 8.5, height = 5, dpi = 150, bg = "white"))
+# "Data to" fallback (the data downloads already name the financial year):
+# the subtitles say FY26, which chart_period() does not read as a year
+for (f in c("services_trade_by_partner", "services_exports_partners_long", "services_imports_partners_long"))
+  writeLines(csis_years(fy_code(svc_yr_fy)), file.path(TRADE_DIR, paste0(f, "_period.txt")))
 
 # ---------------------------------------------------------------
 # Goods trade by partner: exports and imports, latest year
@@ -1632,9 +1678,11 @@ library(scales)
 in_dir  <- TRADE_DIR
 out_dir <- TRADE_DIR
 
+# The financial-year edition (Dec 2026), as for the services charts above;
+# years are the calendar year each financial year ends in (2025-26 -> 2026)
 files <- c(
-  Credits = file.path(in_dir, "536805500405.xlsx"),
-  Debits  = file.path(in_dir, "536805500406.xlsx")
+  Credits = file.path(in_dir, "536805500305.xlsx"),
+  Debits  = file.path(in_dir, "536805500306.xlsx")
 )
 
 ROW_SERVICE <- 6
@@ -1663,6 +1711,7 @@ export_chart_csv <- function(p, file,
   
   dat <- as.data.table(p$data)[, c(xvar, yvar), with = FALSE]
   setorderv(dat, xvar)
+  if (xvar == "fy_end") { dat[, fy_end := fy_code(fy_end)]; setnames(dat, "fy_end", "financial_year"); xvar <- "financial_year" }
   
   if (y_format == "percent") {
     dat[[yvar]] <- round(dat[[yvar]] * 100, 1)
@@ -1736,7 +1785,7 @@ read_abs_sheet <- function(path, sheet, flow) {
   if (!grepl("^Total all countries", total_lab, ignore.case = TRUE))
     warning(sprintf("%s [%s]: row %d is '%s', not Total", basename(path), sheet, ROW_TOTAL, total_lab))
   
-  years <- suppressWarnings(as.integer(unlist(raw[ROW_YEAR, -1])))
+  years <- abs_year(unlist(raw[ROW_YEAR, -1]))
   keep  <- which(!is.na(years))                  # drop trailing blank columns
   
   us    <- abs(parse_abs(unlist(raw[ROW_US,    -1]))[keep])
@@ -1768,7 +1817,7 @@ dt[, tab_no := as.integer(sub(".*\\.", "", table))]
 dt[, service := factor(service, levels = unique(service[order(tab_no)]))]
 
 # Tidy master file of all numbers behind the charts
-fwrite(dt[order(flow, tab_no, year), .(flow, table, service, year,
+fwrite(dt[order(flow, tab_no, year), .(flow, table, service, financial_year = fy_code(year),
                                        us_Am = us, total_Am = total,
                                        us_share_pct = round(share * 100, 2))],
        file.path(out_dir, "us_share_services_all.csv"), bom = TRUE)
@@ -1795,15 +1844,22 @@ service_title <- function(fm, svc) {
 }
 
 src_caption <- function(tab) {
-  sprintf("Source: ABS, International Trade: Supplementary Information, Calendar Year (Table %s).", tab)
+  sprintf("Source: ABS, International Trade: Supplementary Information, Financial Year (Table %s).", tab)
 }
 
-# "2019–2025" for a run of years, "2008, 2011–2013" otherwise
+# "FY 2019–2021" for a run of financial years, "FY 2008, 2011–2013" otherwise
 year_ranges <- function(y) {
   y <- sort(unique(y)); grp <- cumsum(c(1, diff(y) != 1))
-  paste(vapply(split(y, grp), function(r) if (length(r) == 1) as.character(r) else paste0(r[1], "\u2013", r[length(r)]), ""),
-        collapse = ", ")
+  paste0("FY ", paste(vapply(split(y, grp), function(r) if (length(r) == 1) as.character(r) else paste0(r[1], "\u2013", r[length(r)]), ""),
+                       collapse = ", "))
 }
+# Series the ABS revised in the release behind the charts (Dec 2026: the
+# 2025-26 financial-year edition), so the change from the previous edition is
+# mostly a revision, not a change in trade. Keyed by table number.
+REVISED_NOTE <- c(
+  "5.6" = "\nNote: The ABS revised insurance and pension services back to 1998\u201399 in its 2025\u201326 release (new sources and methods).",
+  "6.6" = "\nNote: The ABS revised insurance and pension services back to 1998\u201399 in its 2025\u201326 release (new sources and methods)."
+)
 # Only charts with missing U.S. values get a note, naming the years
 np_note <- function(np_years) if (length(np_years))
   sprintf("\nNote: U.S. value not published (np) by the ABS for %s.", year_ranges(np_years)) else ""
@@ -1813,7 +1869,7 @@ for (fl in names(flow_meta)) {
   fm <- flow_meta[[fl]]
   for (svc in levels(droplevels(dt[flow == fl]$service))) {
     
-    d <- dt[flow == fl & service == svc, .(year, share, total)]
+    d <- dt[flow == fl & service == svc, .(fy_end = year, share, total)]
     tab <- dt[flow == fl & service == svc, table][1]
     
     if (all(is.na(d$share))) {
@@ -1830,20 +1886,21 @@ for (fl in names(flow_meta)) {
     
     d[, total := NULL]
     
-    np_years <- d[is.na(share), year]
+    np_years <- d[is.na(share), fy_end]
     note <- if (length(np_years))
-      sprintf("Share missing (np or zero total) for: %s", paste(np_years, collapse = ", "))
+      sprintf("Share missing (np or zero total) for: %s", paste(fy_code(np_years), collapse = ", "))
     else NULL
     
-    p <- ggplot(d, aes(x = year, y = share)) +
+    p <- ggplot(d, aes(x = fy_end, y = share)) +
       geom_line(colour = fm$colour, linewidth = 0.9, na.rm = TRUE) +
       geom_point(colour = fm$colour, size = 2, na.rm = TRUE) +
       scale_y_continuous(labels = pct_axis,
                          limits = nice_top, breaks = function(l) pretty(l), expand = expansion(mult = c(0, 0.02))) +
-      scale_x_continuous(breaks = pretty_breaks(n = 8)) +
+      scale_x_continuous(breaks = function(l) seq(max(d$fy_end) - 25L, max(d$fy_end), by = 5L), labels = fy_short) +
       labs(title    = service_title(fm, svc),
-           subtitle = sprintf("United States as a share of total Australian services %s, calendar years", fm$short),
-           caption  = paste0(src_caption(tab), np_note(np_years)),
+           subtitle = sprintf("United States as a share of total Australian services %s, financial years", fm$short),
+           caption  = paste0(src_caption(tab), " ", FY_NOTE(max(d$fy_end)), np_note(np_years),
+                             if (!is.na(REVISED_NOTE[tab])) REVISED_NOTE[[tab]] else ""),
            x = NULL, y = "Share of total (%)") +
       theme_dash
     
@@ -1862,6 +1919,7 @@ ov <- merge(dt, big[, .(flow, service)], by = c("flow", "service"))
 ov <- ov[, if (!all(is.na(share))) .SD, by = .(service)]
 ov[, service := droplevels(service)]
 p_ov <- ggplot(ov, aes(x = year, y = share, colour = flow)) +
+  scale_x_continuous(labels = fy_short) +
   geom_line(linewidth = 0.7, na.rm = TRUE) +
   geom_point(size = 1, na.rm = TRUE) +
   # Panel titles: the ABS names tidied to CSIS (Chicago) title case, without
@@ -1876,7 +1934,7 @@ p_ov <- ggplot(ov, aes(x = year, y = share, colour = flow)) +
   scale_y_continuous(labels = pct_axis, limits = c(0, NA)) +
   labs(title    = "U.S. share of Australia's services trade, by service",
        subtitle = "United States as a share of total services flows in each direction",
-       caption  = paste0("Source: ABS, International Trade: Supplementary Information, Calendar Year (Tables 5.x and 6.x).",
+       caption  = paste0("Source: ABS, International Trade: Supplementary Information, Financial Year (Tables 5.x and 6.x). ", FY_NOTE(max(ov$year)),
                          if (anyNA(ov$share)) "\nNote: Gaps are years the ABS did not publish the U.S. value (np)." else ""),
        x = NULL, y = NULL, colour = NULL) +
   theme_dash +
@@ -1886,7 +1944,7 @@ ggsave(file.path(out_dir, "overview_us_share_by_service.png"), p_ov,
        width = 11, height = 10, dpi = 150, bg = "white")
 
 # Wide CSV behind the overview (one column per service x flow, % values)
-ov_wide <- dcast(ov[, .(year, key = paste(flow, service, sep = " | "),
+ov_wide <- dcast(ov[, .(year = fy_code(year), key = paste(flow, service, sep = " | "),
                         share = round(share * 100, 1))],
                  year ~ key, value.var = "share")
 fwrite(ov_wide, file.path(out_dir, "overview_us_share_by_service.csv"), bom = TRUE)
@@ -2523,13 +2581,14 @@ local({
   si <- read_csv("abs_services_imports_by_country.csv", show_col_types = FALSE) |>
     filter(!grepl("APEC|OECD|ASEAN|EU|European|G20|Total", country)) |> arrange(desc(value_m))
   takeaway(tr("services_trade_by_partner.png"), sprintf(
-    "The United States supplied %.1f%% of Australia's services imports in %d%s.",
-    si$share[grepl("^United States", si$country)][1], svc_imp_year,
+    "The United States supplied %.1f%% of Australia's services imports in %s (the year to June %d)%s.",
+    si$share[grepl("^United States", si$country)][1], fy_text(svc_imp_year), svc_imp_year,
     if (grepl("^United States", si$country[1])) ", more than any other country" else ""))
-  us_svc <- fread("us_share_services_all.csv")[service == "Total services" & year == max(year)]
+  us_svc <- fread("us_share_services_all.csv")[service == "Total services" & financial_year == max(financial_year)]
   takeaway(tr("overview_us_share_by_service.png"), sprintf(
-    "The United States took %.1f%% of Australia's services exports and supplied %.1f%% of its services imports in %d.",
-    us_svc[flow == "Credits", us_share_pct], us_svc[flow == "Debits", us_share_pct], us_svc$year[1]))
+    "The United States took %.1f%% of Australia's services exports and supplied %.1f%% of its services imports in %s (the year to June %d).",
+    us_svc[flow == "Credits", us_share_pct], us_svc[flow == "Debits", us_share_pct],
+    fy_text(abs_year(us_svc$financial_year[1])), abs_year(us_svc$financial_year[1])))
   t10 <- top10 |> group_by(flow) |> slice_max(us_m, n = 1) |> ungroup()
   line_t10 <- function(cur) {
     k <- if (cur == "USD") fx_calendar_year(top_yr) else 1

@@ -202,7 +202,7 @@ local({
     utils::write.csv(runs, fe$runs_file, row.names = FALSE)
   } else {
     runs <- utils::read.csv(fe$runs_file, stringsAsFactors = FALSE)
-    when <- runs$started[runs$script == script]
+    when <- utils::tail(runs$started[runs$script == script], 1)   # the latest, if listed twice
     if (!length(when)) stop("Frozen data: ", script, " was not run for this edition, so it cannot be rebuilt from it.")
     fe$offset <- as.numeric(difftime(fe$orig$Sys.time(), as.POSIXct(when), units = "secs"))
     message("Frozen data: clock set to ", when, " for ", script)

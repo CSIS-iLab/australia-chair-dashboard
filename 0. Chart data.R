@@ -1123,7 +1123,14 @@ time_series_spots <- function(built) {
   sx <- built$layout$panel_scales_x[[1]]
   period <- function(x) {
     if (kind == "discrete") return(as.character(sx$get_limits())[round(x)])
-    if (kind == "year") return(as.character(round(x)))
+    if (kind == "year") {
+      # An axis labeller marked hover_period (e.g. financial years shown as
+      # FY26 in '1f. Trade.R') names the period in the pop-ups too
+      f <- sx$labels
+      if (inherits(f, "ggproto_method")) f <- environment(f)$f
+      if (is.function(f) && isTRUE(attr(f, "hover_period"))) return(as.character(f(round(x))))
+      return(as.character(round(x)))
+    }
     d <- as.Date(if (inherits(sx, "ScaleContinuousDatetime")) as.POSIXct(x, origin = "1970-01-01") else x,
                  origin = "1970-01-01")
     all_d <- as.Date(unlist(lapply(layers, function(l) if ("x_period" %in% names(l)) l$x_period else l$x)), origin = "1970-01-01")
