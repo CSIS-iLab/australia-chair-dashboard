@@ -1,8 +1,9 @@
 # ---- 1. Folder path: the only line to change on a new computer ---------------
 # Every other script reads the folder from here. To run one script on its
-# own, run this section first (select lines 1-12 and press Ctrl+Enter).
+# own, run this section first (select it and press Ctrl+Enter).
 
-DASHBOARD_DIR <- Filter(dir.exists, c(
+# (A rebuild of a frozen edition sets DASHBOARD_DIR itself; see '3. Editions.R')
+DASHBOARD_DIR <- if (nzchar(Sys.getenv("DASHBOARD_DIR"))) Sys.getenv("DASHBOARD_DIR") else Filter(dir.exists, c(
   "C:/Users/Angelina/Documents/CSIS/Dashboard",   # Windows PC
   "/Users/angelina/Documents/CSIS/Dashboard"      # MacBook Air
 ))[1]
@@ -15,6 +16,10 @@ if (!dir.exists(DASHBOARD_DIR))
 # Stored as an environment variable so it survives scripts that begin with
 # rm(list = ls()).
 Sys.setenv(DASHBOARD_DIR = normalizePath(DASHBOARD_DIR, winslash = "/"))
+
+# Record every download, so this quarter's data can be frozen with its
+# edition (see '0. Frozen data.R' and '3. Editions.R')
+source(file.path(Sys.getenv("DASHBOARD_DIR"), "0. Frozen data.R"))
 
 
 # ---- 2. Scripts to run, in order ---------------------------------------------
@@ -56,6 +61,7 @@ for (.s in .scripts) {
   # Switch it off before each script so that setting can't carry over and
   # blow up (or shrink) the text in the next script's charts.
   if ("showtext" %in% loadedNamespaces()) showtext::showtext_auto(FALSE)
+  .frozen_script_start(.s)
   .res <- tryCatch({
     source(file.path(Sys.getenv("DASHBOARD_DIR"), .s))
     "OK"

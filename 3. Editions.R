@@ -15,9 +15,12 @@
 #     edition than today's, a copy of it is filed in editions/ (e.g.
 #     editions/2026-09-02.html, with its trade charts in editions/2026-09-02/)
 #     and listed in editions/editions.json.
-#   - The Edition menu in the dashboard's top bar and the Past Editions list on
-#     the Methodology page read editions.json, so older editions (and the
-#     dashboard itself) always see the full list.
+#   - The Edition menu in the dashboard's top bar reads editions.json, so
+#     older editions (and the dashboard itself) always see the full list. The
+#     menu shows only when the list has at least one edition.
+#   - At the same moment, the data the edition was built from is frozen in
+#     "Frozen data/<id>/" so it can be rebuilt later in a newer design (see
+#     "Frozen data" at the end of this file).
 #   - '4. Render and publish.R' copies editions/ into docs/ with the dashboard.
 #
 # Size: each edition is a full copy of the dashboard (about 80 MB). GitHub
@@ -77,6 +80,10 @@ archive_previous_edition <- function(today = Sys.Date()) {
     message("Editions: the dashboard is already the ", live_id, " edition; nothing to file.")
     return(invisible(NULL))
   }
+  # Freeze the data this edition was built from, before anything new is downloaded
+  tryCatch(freeze_edition_data(live_id),
+           error = function(e) warning("Frozen data: could not freeze the ", live_id, " edition: ",
+                                       conditionMessage(e), call. = FALSE, immediate. = TRUE))
   dest <- file.path(EDITIONS_DIR, paste0(live_id, ".html"))
   if (!file.exists(dest)) {
     archived <- sub('data-archived="false"', 'data-archived="true"', stamp, fixed = TRUE)
@@ -109,4 +116,118 @@ archive_previous_edition <- function(today = Sys.Date()) {
     write_manifest(m)
   }
   invisible(dest)
+}
+
+
+# ---- Frozen data: each edition keeps the data it was built from ---------------
+# (Dec 2026) Statistical agencies revise past figures, so data downloaded
+# again later gives different numbers. To keep each edition rebuildable, in a
+# newer design, from exactly the data it used:
+#   - '0. Frozen data.R' records every download the chart scripts make (in
+#     "Frozen data/_current/") during normal refreshes.
+#   - When a new quarter starts, archive_previous_edition() calls
+#     freeze_edition_data() before anything is downloaded: the chart folders'
+#     input files and the recorded downloads are copied to "Frozen data/<id>/"
+#     with a manifest (file, size, modified time, sha256, code commit).
+#   - rebuild_edition("<id>", scripts) copies the current code and that
+#     frozen data into a separate folder and runs the scripts there with
+#     DASHBOARD_FROZEN set: nothing is downloaded, and every request is
+#     answered from the frozen copy (a missing one stops with its URL).
+#     Render that folder to get the edition in today's design.
+# "Frozen data/" is not in git (about 0.5 GB an edition). Back it up with the
+# rest of the project folder (e.g. to OneDrive or a shared drive).
+
+FROZEN_ROOT    <- file.path(Sys.getenv("DASHBOARD_DIR"), "Frozen data")
+FROZEN_FOLDERS <- c("Overview", "Economy", "Data centres", "Tech", "Energy", "Trade", "Migration",
+                    "Patents", "Investment", "Critical minerals", "Minerals")
+# Chart outputs, which a rebuild redraws, are not frozen
+FROZEN_SKIP    <- "(\\.png$|_hover\\.json$|\\.pdf$|(^|/)\\.DS_Store$|(^|/)~\\$)"
+# Very large source files that the scripts only read through a small extract
+# kept next to them (E-3 rows from the DOL workbooks, U.S. rows from the Home
+# Affairs workbooks), plus the IP RAPID patent files (about 13 GB; the Patents
+# script is not part of the quarterly refresh). These are frozen as empty
+# files with the same name, so the scripts see them and use the extract.
+FROZEN_STUBS   <- paste0("^(Migration/data-raw/dol/.*\\.xlsx|Migration/data-raw/dol\\.zip|",
+                         "Migration/data-raw/home_affairs/.*\\.xlsx|Patents/iprapid/.*|Patents/output/.*\\.(csv|rds))$")
+
+frozen_files <- function(root = Sys.getenv("DASHBOARD_DIR")) {
+  f <- unlist(lapply(FROZEN_FOLDERS, function(d)
+    if (dir.exists(file.path(root, d))) file.path(d, list.files(file.path(root, d), recursive = TRUE, all.files = TRUE))))
+  f[!grepl(FROZEN_SKIP, f)]
+}
+
+freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "") {
+  dest <- file.path(FROZEN_ROOT, id)
+  if (dir.exists(dest)) {
+    message("Frozen data: the ", id, " edition is already frozen; left as it is.")
+    return(invisible(dest))
+  }
+  message("Frozen data: freezing the data of the ", id, " edition ...")
+  files <- frozen_files(root)
+  # Placeholders only where the scripts have what they need without the file
+  extract <- ifelse(grepl("^Migration/data-raw/dol/.*\\.xlsx$", files),
+                    file.path("Migration/data-raw/dol_e3", sub("\\.xlsx$", "_e3.csv", basename(files))),
+             ifelse(grepl("^Migration/data-raw/home_affairs/.*\\.xlsx$", files), sub("\\.xlsx$", "_us.csv", files), NA))
+  stub  <- grepl(FROZEN_STUBS, files) & (is.na(extract) | file.exists(file.path(root, extract)))
+  tmp <- paste0(dest, ".partial")
+  unlink(tmp, recursive = TRUE)
+  for (d in unique(dirname(files))) dir.create(file.path(tmp, "files", d), recursive = TRUE, showWarnings = FALSE)
+  ok <- file.copy(file.path(root, files[!stub]), file.path(tmp, "files", files[!stub]), copy.date = TRUE)
+  if (!all(ok)) stop("Frozen data: could not copy ", sum(!ok), " files, e.g. ", files[!stub][!ok][1])
+  for (f in files[stub]) {
+    file.create(file.path(tmp, "files", f))
+    Sys.setFileTime(file.path(tmp, "files", f), file.mtime(file.path(root, f)))
+  }
+  # Recorded downloads and script run times since the last freeze
+  cur <- file.path(FROZEN_ROOT, "_current")
+  if (dir.exists(file.path(cur, "net"))) {
+    dir.create(file.path(tmp, "net"))
+    invisible(file.copy(list.files(file.path(cur, "net"), full.names = TRUE), file.path(tmp, "net"), copy.date = TRUE))
+  }
+  if (file.exists(file.path(cur, "runs.csv"))) invisible(file.copy(file.path(cur, "runs.csv"), tmp, copy.date = TRUE))
+  info <- file.info(file.path(root, files))
+  man <- data.frame(file = files, frozen_as = ifelse(stub, "empty placeholder", "copy"),
+                    size = info$size, modified = format(info$mtime, "%Y-%m-%d %H:%M:%S"),
+                    sha256 = ifelse(stub, NA, unname(vapply(file.path(tmp, "files", files),
+                      function(p) if (file.size(p)) digest::digest(file = p, algo = "sha256") else "", ""))))
+  utils::write.csv(man, file.path(tmp, "manifest.csv"), row.names = FALSE)
+  commit <- tryCatch(system2("git", c("-C", shQuote(root), "rev-parse", "HEAD"), stdout = TRUE), error = function(e) NA)
+  writeLines(c(paste("edition:", id), paste("frozen:", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
+               paste("code commit:", commit), if (nzchar(note)) paste("note:", note)),
+             file.path(tmp, "README.txt"))
+  file.rename(tmp, dest)
+  # Start recording afresh for the next edition
+  unlink(file.path(cur, "net"), recursive = TRUE)
+  unlink(file.path(cur, "runs.csv"))
+  size <- sum(file.size(list.files(dest, recursive = TRUE, full.names = TRUE)))
+  message("Frozen data: froze ", length(files), " files (", sum(stub), " as placeholders) and ",
+          length(list.files(file.path(dest, "net"), "\\.rds$")), " recorded downloads in ",
+          dest, " (", round(size / 1e6), " MB)")
+  invisible(dest)
+}
+
+# Rebuild charts for a frozen edition in a separate folder (the dashboard
+# folder itself is not touched). Uses the current code unless commit is given.
+rebuild_edition <- function(id, scripts, build_dir = file.path(tempdir(), paste0("rebuild-", id)),
+                            commit = NULL, root = Sys.getenv("DASHBOARD_DIR")) {
+  src <- file.path(FROZEN_ROOT, id)
+  if (!dir.exists(src)) stop("Frozen data: no frozen data for the ", id, " edition in ", FROZEN_ROOT)
+  unlink(build_dir, recursive = TRUE); dir.create(build_dir, recursive = TRUE)
+  if (is.null(commit)) {                      # the code as it is now
+    code <- system2("git", c("-C", shQuote(root), "ls-files"), stdout = TRUE)
+    code <- code[!grepl("^(docs|editions)/", code)]
+    for (d in unique(dirname(code))) dir.create(file.path(build_dir, d), recursive = TRUE, showWarnings = FALSE)
+    invisible(file.copy(file.path(root, code), file.path(build_dir, code), copy.date = TRUE))
+  } else {
+    system2("git", c("-C", shQuote(root), "archive", commit, "|", "tar", "-x", "-C", shQuote(build_dir)))
+  }
+  files <- list.files(file.path(src, "files"), recursive = TRUE, all.files = TRUE)
+  for (d in unique(dirname(files))) dir.create(file.path(build_dir, d), recursive = TRUE, showWarnings = FALSE)
+  invisible(file.copy(file.path(src, "files", files), file.path(build_dir, files), overwrite = TRUE, copy.date = TRUE))
+  args <- c(shQuote(file.path(root, "3. Editions run.R")), vapply(scripts, shQuote, ""))
+  env  <- c(paste0("DASHBOARD_DIR=", shQuote(build_dir)), paste0("DASHBOARD_FROZEN=", shQuote(id)),
+            paste0("DASHBOARD_FROZEN_ROOT=", shQuote(FROZEN_ROOT)))
+  status <- system2(file.path(R.home("bin"), "Rscript"), args, env = env)
+  message("Frozen data: rebuilt in ", build_dir, if (status != 0) " (with errors; see above)")
+  invisible(build_dir)
 }
