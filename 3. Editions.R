@@ -150,10 +150,42 @@ FROZEN_SKIP    <- "(\\.png$|_hover\\.json$|\\.pdf$|(^|/)\\.DS_Store$|(^|/)~\\$)"
 FROZEN_STUBS   <- paste0("^(Migration/data-raw/dol/.*\\.xlsx|Migration/data-raw/dol\\.zip|",
                          "Migration/data-raw/home_affairs/.*\\.xlsx|Patents/iprapid/.*|Patents/output/.*\\.(csv|rds))$")
 
+# API keys and other credentials: never copied into a frozen edition
+FROZEN_SECRETS <- "(api[_-]?key|apikey|token|secret|credential|password)[^/]*\\.(txt|json|env)$|^\\.Renviron$"
+
 frozen_files <- function(root = Sys.getenv("DASHBOARD_DIR")) {
   f <- unlist(lapply(FROZEN_FOLDERS, function(d)
     if (dir.exists(file.path(root, d))) file.path(d, list.files(file.path(root, d), recursive = TRUE, all.files = TRUE))))
   f[!grepl(FROZEN_SKIP, f)]
+}
+
+# The API keys in use: from the key files and the environment (never printed)
+frozen_key_values <- function(root, key_files = character()) {
+  k <- c(vapply(file.path(root, key_files), function(f)
+           tryCatch(trimws(readLines(f, n = 1, warn = FALSE)), error = function(e) ""), ""),
+         Sys.getenv(c("BEA_API_KEY", "CENSUS_API_KEY", "OPENALEX_KEY")))
+  unique(k[nchar(k) >= 8 & k != "REDACTED"])
+}
+
+# Replace each key with REDACTED in every text file under dir (binary files,
+# such as xlsx and zip, are skipped); returns the files changed, relative to dir
+scrub_frozen_keys <- function(dir, keys) {
+  if (!length(keys)) return(character())
+  fs <- list.files(dir, recursive = TRUE, all.files = TRUE)
+  changed <- character()
+  for (f in fs) {
+    p <- file.path(dir, f); n <- file.size(p)
+    if (!n || n > 2e8) next
+    b <- readBin(p, "raw", n)
+    if (any(b[seq_len(min(n, 8000))] == as.raw(0))) next
+    t <- rawToChar(b); t0 <- t
+    for (k in keys) t <- gsub(k, "REDACTED", t, fixed = TRUE, useBytes = TRUE)
+    if (!identical(t, t0)) {
+      mt <- file.mtime(p); writeBin(charToRaw(t), p); Sys.setFileTime(p, mt)
+      changed <- c(changed, f)
+    }
+  }
+  changed
 }
 
 freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "") {
@@ -169,11 +201,21 @@ freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "
                     file.path("Migration/data-raw/dol_e3", sub("\\.xlsx$", "_e3.csv", basename(files))),
              ifelse(grepl("^Migration/data-raw/home_affairs/.*\\.xlsx$", files), sub("\\.xlsx$", "_us.csv", files), NA))
   stub  <- grepl(FROZEN_STUBS, files) & (is.na(extract) | file.exists(file.path(root, extract)))
+  # API key files are never copied: they are frozen as a file reading REDACTED
+  # (a rebuild needs no key; see '0. Frozen data.R')
+  secret <- grepl(FROZEN_SECRETS, basename(files), ignore.case = TRUE)
+  stub <- stub & !secret
   tmp <- paste0(dest, ".partial")
   unlink(tmp, recursive = TRUE)
   for (d in unique(dirname(files))) dir.create(file.path(tmp, "files", d), recursive = TRUE, showWarnings = FALSE)
-  ok <- file.copy(file.path(root, files[!stub]), file.path(tmp, "files", files[!stub]), copy.date = TRUE)
-  if (!all(ok)) stop("Frozen data: could not copy ", sum(!ok), " files, e.g. ", files[!stub][!ok][1])
+  cp <- !stub & !secret
+  ok <- file.copy(file.path(root, files[cp]), file.path(tmp, "files", files[cp]), copy.date = TRUE)
+  if (!all(ok)) stop("Frozen data: could not copy ", sum(!ok), " files, e.g. ", files[cp][!ok][1])
+  for (f in files[secret]) writeLines("REDACTED", file.path(tmp, "files", f))
+  # Downloaded files can repeat the key they were asked with (the BEA's JSON
+  # does): blank every key in the copies
+  keys <- frozen_key_values(root, files[secret])
+  blanked <- files %in% scrub_frozen_keys(file.path(tmp, "files"), keys)
   for (f in files[stub]) {
     file.create(file.path(tmp, "files", f))
     Sys.setFileTime(file.path(tmp, "files", f), file.mtime(file.path(root, f)))
@@ -186,9 +228,10 @@ freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "
   }
   if (file.exists(file.path(cur, "runs.csv"))) invisible(file.copy(file.path(cur, "runs.csv"), tmp, copy.date = TRUE))
   info <- file.info(file.path(root, files))
-  man <- data.frame(file = files, frozen_as = ifelse(stub, "empty placeholder", "copy"),
+  man <- data.frame(file = files, frozen_as = ifelse(secret, "REDACTED (API key)", ifelse(stub, "empty placeholder",
+                                       ifelse(blanked, "copy, API key blanked", "copy"))),
                     size = info$size, modified = format(info$mtime, "%Y-%m-%d %H:%M:%S"),
-                    sha256 = ifelse(stub, NA, unname(vapply(file.path(tmp, "files", files),
+                    sha256 = ifelse(stub | secret, NA, unname(vapply(file.path(tmp, "files", files),
                       function(p) if (file.size(p)) digest::digest(file = p, algo = "sha256") else "", ""))))
   utils::write.csv(man, file.path(tmp, "manifest.csv"), row.names = FALSE)
   commit <- tryCatch(system2("git", c("-C", shQuote(root), "rev-parse", "HEAD"), stdout = TRUE), error = function(e) NA)
@@ -226,7 +269,9 @@ rebuild_edition <- function(id, scripts, build_dir = file.path(tempdir(), paste0
   invisible(file.copy(file.path(src, "files", files), file.path(build_dir, files), overwrite = TRUE, copy.date = TRUE))
   args <- c(shQuote(file.path(root, "3. Editions run.R")), vapply(scripts, shQuote, ""))
   env  <- c(paste0("DASHBOARD_DIR=", shQuote(build_dir)), paste0("DASHBOARD_FROZEN=", shQuote(id)),
-            paste0("DASHBOARD_FROZEN_ROOT=", shQuote(FROZEN_ROOT)))
+            paste0("DASHBOARD_FROZEN_ROOT=", shQuote(FROZEN_ROOT)),
+            # no API keys: a frozen rebuild downloads nothing, so it needs none
+            "BEA_API_KEY=''", "CENSUS_API_KEY=''", "OPENALEX_KEY=''")
   status <- system2(file.path(R.home("bin"), "Rscript"), args, env = env)
   message("Frozen data: rebuilt in ", build_dir, if (status != 0) " (with errors; see above)")
   invisible(build_dir)

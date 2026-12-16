@@ -52,25 +52,47 @@ local({
   )
   o <- fe$orig
 
-  # API keys must not be written into the index of saved downloads
-  redact <- function(u) gsub("((?:UserID|api_key|apikey|key|token)=)[^&]+", "\\1REDACTED", u, perl = TRUE, ignore.case = TRUE)
-  # The key is the URL plus, for httr2 requests, the method (if not GET) and
-  # the body: the BLS API is asked for each decade at one URL with different
-  # bodies (set by the req_perform hook below while its request runs)
-  key_of <- function(u) digest::digest(paste0(u, fe$req_extra %||% ""), algo = "sha1", serialize = FALSE)
+  # API keys (BEA UserID, Census key, OpenAlex api_key) are never saved: they
+  # are blanked in the URL, in the saved response's details and headers, and
+  # in text responses that echo them (the BEA does). Records are keyed by the
+  # blanked URL, so a rebuild works with any key, or none.
+  KEY_RE <- "((?:UserID|api_key|apikey|key|token)=)([^&]+)"
+  redact <- function(u) gsub(KEY_RE, "\\1REDACTED", u, perl = TRUE, ignore.case = TRUE)
+  key_values <- function(u) {
+    m <- regmatches(u, gregexpr(KEY_RE, u, perl = TRUE, ignore.case = TRUE))[[1]]
+    v <- sub("^[^=]+=", "", m); v[nchar(v) >= 6 & v != "REDACTED"]
+  }
+  scrub_raw <- function(b, keys) {
+    if (!length(keys) || !length(b) || any(b == as.raw(0))) return(b)   # binary files are left alone
+    txt <- rawToChar(b)
+    for (k in keys) txt <- gsub(k, "REDACTED", txt, fixed = TRUE, useBytes = TRUE)
+    charToRaw(txt)
+  }
+  # The key is the blanked URL plus, for httr2 requests, the method (if not
+  # GET) and the body: the BLS API is asked for each decade at one URL with
+  # different bodies (set by the req_perform hook below while its request runs)
   `%||%` <- function(a, b) if (is.null(a)) b else a
+  key_of <- function(u) digest::digest(paste0(redact(u), fe$req_extra %||% ""), algo = "sha1", serialize = FALSE)
   rec_path <- function(u) file.path(fe$net_dir, paste0(key_of(u), ".rds"))
 
+  # Saving a copy must never break a refresh: any problem here is a warning
   save_rec <- function(u, kind, bytes, meta = NULL) {
     if (fe$mode != "record") return(invisible())
-    p <- rec_path(u)
-    # A HEAD request (empty body) must not replace a saved GET of the same URL
-    if (!length(bytes) && file.exists(p) && length(readRDS(p)$bytes)) return(invisible())
-    saveRDS(list(url = redact(u), kind = kind, bytes = bytes, meta = meta,
-                 when = format(o$Sys.time(), "%Y-%m-%d %H:%M:%S")), p, compress = "xz")
-    cat(sprintf('"%s","%s","%s",%d,"%s"\n', key_of(u), kind, gsub('"', "'", redact(u)), length(bytes),
-                format(o$Sys.time(), "%Y-%m-%d %H:%M:%S")),
-        file = file.path(fe$net_dir, "index.csv"), append = TRUE)
+    tryCatch({
+      p <- rec_path(u)
+      # A HEAD request (empty body) must not replace a saved GET of the same URL
+      if (!length(bytes) && file.exists(p) && length(readRDS(p)$bytes)) return(invisible())
+      keys <- key_values(u)
+      if (!is.null(meta$url)) { keys <- unique(c(keys, key_values(meta$url))); meta$url <- redact(meta$url) }
+      if (is.raw(meta$headers)) meta$headers <- scrub_raw(meta$headers, keys)
+      saveRDS(list(url = redact(u), kind = kind, bytes = scrub_raw(bytes, keys), meta = meta,
+                   when = format(o$Sys.time(), "%Y-%m-%d %H:%M:%S")), p, compress = "xz")
+      cat(sprintf('"%s","%s","%s",%d,"%s"\n', key_of(u), kind, gsub('"', "'", redact(u)), length(bytes),
+                  format(o$Sys.time(), "%Y-%m-%d %H:%M:%S")),
+          file = file.path(fe$net_dir, "index.csv"), append = TRUE)
+    }, error = function(e) warning("Frozen data: could not save a copy of ", redact(u), " (",
+                                   conditionMessage(e), "); the download itself is unaffected.", call. = FALSE))
+    invisible()
   }
   get_rec <- function(u) {
     p <- rec_path(u)
