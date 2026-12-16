@@ -925,6 +925,7 @@ button.leftnav-group[aria-expanded="true"] .leftnav-chev { transform: rotate(45d
 // ---- CSIS research tab (Economic Indicators, Dec 2026) -----------------------------
 .research-panel { padding: 6px 10px; max-width: 900px; }
 .research-panel h3 { font-family: $headings-font-family; color: $navy; font-size: 1.2rem; margin: 0 0 10px; }
+.research-panel h3.research-sub { margin: 26px 0 10px; padding-top: 16px; border-top: 2px solid $navy; }
 .research-list { list-style: none; padding: 0; margin: 0; }
 .research-list li { padding: 12px 0; border-top: 1px solid $rule; }
 .research-list li a { font-family: $headings-font-family; font-size: 1.08rem; font-weight: 600; color: $navy; text-decoration: none; }
