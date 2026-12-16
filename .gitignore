@@ -165,3 +165,7 @@ Critical minerals/**
 # Local-only: a PDF of every chart (made after each render)
 /7. All charts PDF.R
 /Printouts/
+
+# Frozen data of each edition (large; kept on this computer, see "3. Editions.R")
+Frozen data/
+_misses.csv
