@@ -207,7 +207,9 @@ export_chart_csv <- function(p, file,
   lyr_params <- p$layers[[1]]$aes_params
   y_scale    <- p$scales$get_scales("y")
   y_lims     <- if (!is.null(y_scale)) y_scale$limits else NULL
-  fmt_lim    <- function(v) if (is.null(v) || is.na(v)) "auto" else as.character(v)
+  # axis limits in the file's units (percent values are written 0-100)
+  fmt_lim    <- function(v) if (is.null(v) || is.na(v)) "auto" else
+                  as.character(if (y_format == "percent") round(v * 100, 1) else v)
   
   meta <- data.table(
     field = c("title", "subtitle", "caption",
@@ -471,8 +473,12 @@ p_share <- ggplot(annual_us, aes(filing_year, share_us)) +
   geom_line(linewidth = 0.8, colour = "#D2232A") +
   geom_point(size = 1.4, colour = "#D2232A") +
   scale_x_continuous(breaks = scales::pretty_breaks(8)) +
+  # Dec 2026: zoomed to the data, as the share has stayed between about 39%
+  # and 50% and a 0% start left the chart flat. The axis starts 1 point below
+  # the lowest year, rounded down to 5 points (35% now; never below 0).
   scale_y_continuous(labels = scales::percent_format(accuracy = 1),
-                     limits = c(0, NA)) +
+                     limits = c(max(0, floor((min(annual_us$share_us) - 0.01) * 20) / 20), NA),
+                     breaks = seq(0, 1, 0.05)) +
   labs(title = "U.S. share of patent applications in Australia",
        subtitle = "Share of all standard complete applications with a known U.S. applicant or owner",
        x = NULL, y = NULL,
@@ -729,8 +735,13 @@ p_tm_share <- ggplot(tm_annual_us, aes(filing_year, share_us)) +
   geom_line(linewidth = 0.8, colour = "#D2232A") +
   geom_point(size = 1.4, colour = "#D2232A") +
   scale_x_continuous(breaks = scales::pretty_breaks(8)) +
+  # Dec 2026: zoomed to the data (about 9% to 19%), as a 0% start left the
+  # chart flat. The axis starts 1 point below the lowest year, rounded down
+  # to 5 points (5% now; never below 0), and ends at the next 5 points.
   scale_y_continuous(labels = scales::percent_format(accuracy = 1),
-                     limits = c(0, NA)) +
+                     limits = c(max(0, floor((min(tm_annual_us$share_us) - 0.01) * 20) / 20),
+                                ceiling(max(tm_annual_us$share_us) * 20) / 20),
+                     breaks = seq(0, 1, 0.05)) +
   labs(title = "U.S. share of trademark applications in Australia",
        subtitle = "Share of all standard trademark applications with a known U.S. applicant or owner",
        x = NULL, y = NULL,

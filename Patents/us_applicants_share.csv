@@ -8,7 +8,7 @@ x_axis_label,(none)
 y_variable,share_us
 y_axis_label,(none)
 y_units_format,Percent (values are 0-100); axis labels shown as whole-number %
-y_axis_min,0
+y_axis_min,35
 y_axis_max,auto
 line_colour,#D2232A
 line_width_mm,1
