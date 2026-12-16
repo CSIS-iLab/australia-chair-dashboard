@@ -38,18 +38,25 @@ safely_num <- function(expr) tryCatch(expr, error = function(e) NULL)
 # a one-sentence summary), newest first. Add a row there to list a new piece;
 # it appears on the next render. Pages with a card: Trade, Data Centers,
 # Intellectual Property, Critical Minerals, Economic Indicators, Research and
-# AI, Human Capital (pieces from the past two years, Dec 2026).
+# AI, Human Capital (pieces from the past two years, Dec 2026). Research and AI
+# also has a Defense Industrial Cooperation list (page "research-and-ai-defense").
 research_card <- function(page) {
-  rl <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
-  rl <- if (is.null(rl)) NULL else rl[rl$page == page, ]
+  all <- tryCatch(read.csv("research_links.csv", stringsAsFactors = FALSE), error = function(e) NULL)
   esc <- function(x) htmltools::htmlEscape(x)
-  items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else {
+  list_html <- function(rl) {
     rl <- rl[order(rl$date, decreasing = TRUE), ]
     paste0('<ul class="research-list">', paste(sprintf(
       '<li><a href="%s" target="_blank" rel="noopener">%s</a><div class="research-meta">%s &middot; %s</div><p>%s</p></li>',
       esc(rl$url), esc(rl$title), esc(rl$author), trimws(format(as.Date(rl$date), "%e %B %Y")), esc(rl$summary)), collapse = ""), '</ul>')
   }
-  cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items,
+  rl <- if (is.null(all)) NULL else all[all$page == page, ]
+  items <- if (is.null(rl) || !nrow(rl)) "<p>No related publications yet.</p>" else list_html(rl)
+  # A second list under its own heading: rows whose page is "<page>-defense"
+  # (Dec 2026: Defense Industrial Cooperation, on Research and AI)
+  dl <- if (is.null(all)) NULL else all[all$page == paste0(page, "-defense"), ]
+  defense <- if (is.null(dl) || !nrow(dl)) "" else
+    paste0('<h3 class="research-sub">Defense Industrial Cooperation</h3>', list_html(dl))
+  cat('<div class="research-panel"><h3>CSIS research on these topics</h3>', items, defense,
       '<p class="research-more">More from the <a href="https://www.csis.org/programs/economics-program-and-scholl-chair-international-business" target="_blank" rel="noopener">CSIS Economics Program</a> and the <a href="https://www.csis.org/programs/australia-chair/analysis" target="_blank" rel="noopener">Australia Chair</a>.</p></div>')
 }
 
