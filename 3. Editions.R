@@ -315,11 +315,9 @@ freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "
   # (a later snapshot of an edition starts from the one before, so it is
   # complete on its own; newer recordings replace older ones of the same address)
   cur <- file.path(FROZEN_ROOT, "_current")
-  append_lines <- function(from, to) {     # one header line, then every row
-    x <- readLines(from, warn = FALSE)
-    if (file.exists(to)) x <- x[-1]
-    cat(x, file = to, sep = "\n", append = TRUE)
-  }
+  # net/index.csv has no header: one row per recording, keyed by its first
+  # field; the newest row for each key is kept
+  index <- character()
   net_from <- c(if (!is.null(last)) file.path(last, "net"), file.path(cur, "net"))
   for (nd in net_from[dir.exists(net_from)]) {
     dir.create(file.path(tmp, "net"), showWarnings = FALSE)
@@ -327,10 +325,19 @@ freeze_edition_data <- function(id, root = Sys.getenv("DASHBOARD_DIR"), note = "
     nf <- nf[basename(nf) != "index.csv"]
     if (!all(file.copy(nf, file.path(tmp, "net"), overwrite = TRUE, copy.date = TRUE)))
       stop("Frozen data: could not copy the recorded downloads in ", nd)
-    if (file.exists(file.path(nd, "index.csv"))) append_lines(file.path(nd, "index.csv"), file.path(tmp, "net", "index.csv"))
+    if (file.exists(file.path(nd, "index.csv"))) index <- c(index, readLines(file.path(nd, "index.csv"), warn = FALSE))
   }
+  if (length(index)) {
+    key <- sub(",.*", "", index)
+    writeLines(index[!duplicated(key, fromLast = TRUE)], file.path(tmp, "net", "index.csv"))
+  }
+  # runs.csv: one row per script, its latest run (a rebuild sets its clock from it)
   runs_from <- c(if (!is.null(last)) file.path(last, "runs.csv"), file.path(cur, "runs.csv"))
-  for (rf in runs_from[file.exists(runs_from)]) append_lines(rf, file.path(tmp, "runs.csv"))
+  runs <- do.call(rbind, lapply(runs_from[file.exists(runs_from)], utils::read.csv, stringsAsFactors = FALSE))
+  if (!is.null(runs) && nrow(runs)) {
+    runs <- runs[order(as.POSIXct(runs$started)), ]
+    utils::write.csv(runs[!duplicated(runs$script, fromLast = TRUE), ], file.path(tmp, "runs.csv"), row.names = FALSE)
+  }
   info <- file.info(file.path(root, files))
   man <- data.frame(file = files, frozen_as = ifelse(secret, "REDACTED (API key)", ifelse(stub, "empty placeholder",
                                        ifelse(blanked, "copy, API key blanked", "copy"))),
