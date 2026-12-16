@@ -1386,7 +1386,13 @@ research_card("economic-indicators")
 
 ### Collaboration: U.S. versus China
 
+::: {.card .view-toggle .view-Latest}
 ![](Tech/D_collaboration_partners.png){title="Australian Publications with Co-Authors from the United States and China"}
+:::
+
+::: {.card .view-toggle .view-Over_Time}
+![](Tech/D_collaboration_over_time.png){title="Australian Publications with Co-Authors from the United States and China over Time"}
+:::
 
 ### AI Models
 

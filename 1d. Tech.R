@@ -546,6 +546,55 @@ Shares overlap: a paper can have both U.S. and Chinese co-authors. ",
 
 ggsave("D_collaboration_partners.png", p_d, width = 9, height = 5.5, dpi = 150, bg = "white")
 
+# D over time (Dec 2026): the same shares year by year, for all publications
+# and each field. The co-authored counts are already by year (the queries above
+# group by publication_year); the Australian totals by year come from module
+# G's per-field counts, and for all publications from one query per year here.
+au_all_year <- cached(
+  "D_all_country_year",
+  map_dfr(YEARS, function(yr)
+    oa_group(c(paste0("publication_year:", yr), "type:article", "is_retracted:false"),
+             group_by = "authorships.countries") |>
+      mutate(technology = ALL_PUBS, year = yr))
+)
+au_by_year <- bind_rows(country_year, au_all_year) |>
+  country_is("AU", "Australia") |>
+  transmute(technology, year = as.integer(year), au_total = n)
+collab_time <- bind_rows(partners, partners_all) |>
+  transmute(technology, year = as.integer(key), partner, n) |>
+  filter(year %in% YEARS) |>
+  complete(technology, partner, year = YEARS, fill = list(n = 0L)) |>   # a year with no papers is 0
+  left_join(au_by_year, by = c("technology", "year")) |>
+  mutate(share = n / au_total,
+         partner = factor(recode(partner, us = "with United States", cn = "with China"),
+                          levels = c("with United States", "with China")))
+stopifnot("Collaboration over time: an Australian total is missing" = !anyNA(collab_time$au_total))
+dt_order <- collab_time |> filter(technology != ALL_PUBS, year == max(YEARS), partner == "with China") |>
+  arrange(desc(share)) |> pull(technology)
+p_dt <- collab_time |>
+  mutate(technology = factor(technology, levels = c(ALL_PUBS, dt_order))) |>
+  ggplot(aes(year, share, colour = partner)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ technology, ncol = 3, labeller = label_wrap_gen(26)) +
+  scale_colour_manual(values = c("with United States" = US_COL, "with China" = CN_COL)) +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, NA)) +
+  scale_x_continuous(breaks = c(max(YEARS) - 8L, max(YEARS) - 4L, max(YEARS))) +
+  labs(
+    title    = "Australian publications with U.S. and Chinese co-authors over time",
+    subtitle = paste0("Share of Australian publications in each field, ", min(YEARS), "–", max(YEARS)),
+    x = NULL, y = NULL, colour = NULL,
+    caption = paste0(OA_SRC, "
+Shares overlap: a paper can have both U.S. and Chinese co-authors. ",
+                     "Several fields have few Australian papers a year (under 50 in some), so their lines move a lot. ",
+                     max(YEARS), " may be incomplete while recent papers are still being indexed. All panels on the same scale.")
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"), plot.title.position = "plot",
+        strip.text = element_text(face = "bold", hjust = 0.5), panel.grid.minor = element_blank(),
+        panel.spacing.x = unit(1.2, "lines"),
+        legend.position = "top")
+ggsave("D_collaboration_over_time.png", p_dt, width = 10, height = 8, dpi = 150, bg = "white")
+
 
 
 # ------------------------------------------------------------------------------
@@ -733,6 +782,16 @@ local({
   takeaway("Tech/D_collaboration_partners.png", sprintf(
     "Australian researchers co-author more with Chinese than U.S. institutions in %d of %d fields.",
     sum(w$`with China` > w$`with United States`), nrow(w)))
+  ov <- collab_time |> filter(technology == ALL_PUBS) |> select(year, partner, share) |>
+    pivot_wider(names_from = partner, values_from = share) |> arrange(year)
+  ahead <- ov$`with China` > ov$`with United States`
+  since <- if (ahead[length(ahead)]) ov$year[max(c(0, which(!ahead))) + 1] else NA
+  last_ov <- ov[nrow(ov), ]
+  takeaway("Tech/D_collaboration_over_time.png", if (!is.na(since)) sprintf(
+    "Across all Australian publications, co-authorship with China has been more common than with the United States since %d (%.1f%% against %.1f%% in %d).",
+    since, 100 * last_ov$`with China`, 100 * last_ov$`with United States`, last_ov$year) else sprintf(
+    "Across all Australian publications, %.1f%% had U.S. co-authors and %.1f%% Chinese co-authors in %d.",
+    100 * last_ov$`with United States`, 100 * last_ov$`with China`, last_ov$year))
   au_m <- model_countries$n[model_countries$country == "Australia"]
   us_m <- model_countries$n[model_countries$country == "United States"]
   takeaway("Tech/E_ai_models_by_country.png", sprintf(
