@@ -1225,6 +1225,8 @@ p_debt <- ggplot(debt, aes(year, value, colour = country)) +
   theme_csis() +
   theme(axis.text = element_text(size = rel(1.05), colour = csis_colours[["grey"]]),
         legend.text = element_text(size = rel(1.1)))
+# Breaks stay on 2000, 2005 ... (the last year in the data is an IMF projection)
+attr(p_debt, "keep_x_breaks") <- TRUE
 save_plot(p_debt, "gov_debt_au_us.png", width = 9, height = 5)
 # "Data to" the last actual year, not the projections in the data file
 writeLines(as.character(debt_last_actual), "gov_debt_au_us_period_override.txt")

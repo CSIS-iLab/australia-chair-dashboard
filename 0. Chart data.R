@@ -714,14 +714,128 @@ style_audit <- function(plot, filename) {
   utils::write.table(inv, f, append = file.exists(f), col.names = !file.exists(f), row.names = FALSE, sep = ",", qmethod = "double", fileEncoding = "UTF-8")
 }
 
+# Latest period labelled (Dec 2026): a time axis whose breaks were picked by
+# pretty() often stops one period short of the data (labels to 2024, data to
+# 2025), or runs on to a year past the data. For a chart with years (or
+# financial years) along a continuous x
+# axis, or dates labelled by year, this moves the breaks so that the last one
+# falls on the latest period in the data and the rest step back from it at the
+# spacing the chart already had (every 2, 5 or 10 years...). The scale keeps
+# its own labels function (FY26 and the like) and limits. Charts it leaves as
+# they are: discrete or flipped axes, free x scales across facets, fixed label
+# vectors, quarterly labels, and any plot with attr(p, "keep_x_breaks") <- TRUE
+# (forecasts that run past the latest actual year set this).
+anchor_latest_break <- function(p) {
+  if (inherits(p, "patchwork")) {
+    for (i in seq_along(p)) {                     # reassigned only when changed: an
+      q <- anchor_latest_break(p[[i]])            # assignment rebuilds the patch
+      if (!isTRUE(attr(q, "x_breaks_moved"))) next
+      attr(q, "x_breaks_moved") <- NULL
+      p[[i]] <- q
+    }
+    return(p)
+  }
+  if (!inherits(p, "ggplot") || isTRUE(attr(p, "keep_x_breaks"))) return(p)
+  if (inherits(p$coordinates, "CoordFlip") || inherits(p$coordinates, "CoordPolar")) return(p)
+  b  <- ggplot2::ggplot_build(p)
+  if (length(b$layout$panel_scales_x) != 1) return(p)               # free x scales
+  sx <- b$layout$panel_scales_x[[1]]
+  if (is.null(sx) || sx$is_discrete()) return(p)
+  geoms <- vapply(b$plot$layers, function(l) class(l$geom)[1], "")
+  keep  <- which(geoms %in% c(HOVER_POINT_GEOMS, HOVER_BAR_GEOMS, HOVER_AREA_GEOMS))
+  x <- unlist(lapply(keep, function(k) b$data[[k]]$x)); x <- x[is.finite(x)]
+  if (length(unique(x)) < 3) return(p)
+  is_date <- inherits(sx, "ScaleContinuousDate")
+  if (!is_date && !(all(abs(x - round(x)) < 1e-6) && all(x >= 1900 & x <= 2100))) return(p)
+  pp  <- b$layout$panel_params[[1]]$x
+  br  <- pp$get_breaks(); lab <- pp$get_labels()
+  ok  <- is.finite(br); br <- sort(br[ok]); lab <- lab[ok][order(pp$get_breaks()[ok])]
+  if (length(br) < 2) return(p)
+  rng <- pp$continuous_range
+  mx  <- max(x)
+  sc  <- p$scales$get_scales("x")
+  if (!is.null(sc) && !(is.function(sc$labels) || inherits(sc$labels, "waiver"))) return(p)   # fixed label vector
+  if (!is_date) {
+    if (any(abs(br - mx) < 0.01)) return(p)                         # the latest period has its label
+    step <- stats::median(diff(br))
+    if (abs(step - round(step)) > 1e-6 || step < 1) return(p)
+    new <- rev(seq(mx, rng[1], by = -round(step)))
+    if (!is.null(sc) && !is.null(sc$limits) && !is.function(sc$limits) && all(is.finite(sc$limits)))
+      new <- new[new >= sc$limits[1] & new <= sc$limits[2]]
+  } else {
+    if (!all(grepl("^\\d{4}$", lab))) return(p)                    # quarters or months: left as drawn
+    yr  <- function(v) as.integer(format(as.Date(v, origin = "1970-01-01"), "%Y"))
+    if (yr(mx) %in% yr(br)) return(p)                               # the latest year has its label
+    step <- stats::median(diff(yr(br)))
+    if (abs(step - round(step)) > 1e-6 || step < 1) return(p)
+    md  <- format(as.Date(max(br), origin = "1970-01-01"), "-%m-%d")
+    yrs <- seq(yr(mx), yr(rng[1]) - 1L, by = -round(step))
+    new <- as.Date(paste0(yrs, md))
+    new <- sort(new[as.numeric(new) >= rng[1] & as.numeric(new) <= rng[2]])
+  }
+  if (length(new) < 2) return(p)
+  sc <- if (is.null(sc)) (if (is_date) ggplot2::scale_x_date() else ggplot2::scale_x_continuous()) else sc$clone()
+  sc$breaks <- new
+  message("Axis: x breaks moved so the latest period (",
+          if (is_date) yr(mx) else mx, ") is labelled")
+  p <- suppressMessages(p + sc)
+  attr(p, "x_breaks_moved") <- TRUE
+  p
+}
+
+# Axis audit (Dec 2026): with AXIS_AUDIT set to a file path, every chart with
+# time along the x axis (years or dates) adds a line per panel: the latest
+# period in the data, the last labelled break and whether the latest period
+# has a label. Run with STYLE_AUDIT_ONLY=1 to check without drawing.
+axis_audit <- function(plot, filename) {
+  f <- Sys.getenv("AXIS_AUDIT")
+  if (!nzchar(f)) return(invisible(NULL))
+  leaves <- if (inherits(plot, "patchwork")) hover_leaves(plot) else list(plot)
+  rows <- lapply(seq_along(leaves), function(i) tryCatch({
+    b  <- ggplot2::ggplot_build(leaves[[i]])
+    sx <- b$layout$panel_scales_x[[1]]
+    if (is.null(sx) || sx$is_discrete()) return(NULL)
+    geoms <- vapply(b$plot$layers, function(l) class(l$geom)[1], "")
+    keep  <- which(geoms %in% c(HOVER_POINT_GEOMS, HOVER_BAR_GEOMS, HOVER_AREA_GEOMS))
+    x <- unlist(lapply(keep, function(k) b$data[[k]]$x))
+    x <- x[is.finite(x)]
+    if (!length(x)) return(NULL)
+    is_date <- inherits(sx, c("ScaleContinuousDate", "ScaleContinuousDatetime"))
+    if (!is_date && !(all(abs(x - round(x)) < 1e-6) && all(x >= 1900 & x <= 2100) && length(unique(x)) >= 3)) return(NULL)
+    pp <- b$layout$panel_params[[1]]$x
+    br <- pp$get_breaks(); lab <- pp$get_labels()
+    ok <- is.finite(br); br <- br[ok]; lab <- lab[ok]
+    mx <- max(x)
+    fmt <- function(v) if (is_date) format(as.Date(v, origin = "1970-01-01")) else as.character(v)
+    data.frame(chart = sub("^.*Dashboard/", "", normalizePath(filename, mustWork = FALSE)), panel = i,
+               kind = if (is_date) "date" else "year", latest = fmt(mx),
+               last_break = if (length(br)) fmt(max(br)) else NA, last_label = if (length(lab)) as.character(lab[which.max(br)]) else NA,
+               breaks = paste(lab, collapse = " | "),
+               labelled = length(br) > 0 && (if (!is_date) any(abs(br - mx) < 0.01) else {
+                 dt <- function(v) as.Date(v, origin = "1970-01-01")
+                 if (all(grepl("^\\d{4}$", lab))) format(dt(max(br)), "%Y") == format(dt(mx), "%Y")
+                 else if (all(grepl("^Q\\d \\d{4}$", lab))) tail(lab[order(br)], 1) == paste0("Q", (as.integer(format(dt(mx), "%m")) - 1) %/% 3 + 1, " ", format(dt(mx), "%Y"))
+                 else any(abs(br - mx) < 1) }))
+  }, error = function(e) data.frame(chart = filename, panel = i, kind = "error", latest = conditionMessage(e),
+                                    last_break = NA, last_label = NA, breaks = NA, labelled = NA)))
+  rows <- do.call(rbind, rows)
+  if (is.null(rows) || !nrow(rows)) return(invisible(NULL))
+  utils::write.table(rows, f, append = file.exists(f), col.names = !file.exists(f), row.names = FALSE,
+                     sep = ",", qmethod = "double", fileEncoding = "UTF-8")
+}
+
 ggsave <- function(filename, plot = ggplot2::last_plot(), ...) {
   dots <- list(...)
   showtext::showtext_auto(TRUE)
   dots_s <- scale_dims(dots)                                 # text 20% larger (see TEXT_SCALE)
   showtext::showtext_opts(dpi = dots_s$dpi)                  # must match the saved dpi
+  plot <- tryCatch(anchor_latest_break(plot), error = function(e) {
+    message("Axis: latest-period breaks not set for ", basename(filename), ": ", conditionMessage(e)); plot })
+  attr(plot, "x_breaks_moved") <- NULL
   plot_raw <- plot                                           # write_hover() applies the house style itself
   plot <- house_style(plot, dots_s$width)
   style_audit(plot, filename)
+  tryCatch(axis_audit(plot, filename), error = function(e) NULL)
   if (Sys.getenv("STYLE_AUDIT_ONLY") == "1") return(invisible(filename))
   dots_s$bg <- "transparent"                                 # whatever the script asked for
   res <- do.call(ggplot2::ggsave, c(list(filename, plot), dots_s))
