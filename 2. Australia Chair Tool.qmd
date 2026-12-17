@@ -890,10 +890,37 @@ research_card("intellectual-property")
 library(readxl); library(dplyr); library(leaflet); library(crosstalk); library(htmltools)
 
 data_url  <- "https://d28rz98at9flks.cloudfront.net/150802/150802_01_0.xlsx"
-xlsx_path <- tempfile(fileext = ".xlsx")
-download.file(data_url, xlsx_path, mode = "wb")
+# A copy of Geoscience Australia's workbook is kept in 'Critical minerals/raw/'
+# (Dec 2026), so it is frozen with each edition's data ('3. Editions.R'
+# freezes everything in 'Critical minerals/'), and each version GA publishes
+# is also kept, dated, in 'raw/ga_mines_map_versions/'. Each render downloads
+# it again; if that fails (or GA's file is not a workbook with the expected
+# sheet), the saved copy is used. A rebuild of a past edition
+# (DASHBOARD_FROZEN set) uses the edition's saved copy and downloads nothing.
+xlsx_path <- file.path("Critical minerals", "raw", "ga_critical_minerals_mines_150802.xlsx")
+ga_sheet  <- "CM Mines and Deposits 2025"
+if (!nzchar(Sys.getenv("DASHBOARD_FROZEN"))) local({
+  dir.create(dirname(xlsx_path), recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(fileext = ".xlsx")
+  got <- tryCatch({
+    download.file(data_url, tmp, mode = "wb", quiet = TRUE)
+    ga_sheet %in% readxl::excel_sheets(tmp)
+  }, error = function(e) FALSE, warning = function(w) FALSE)
+  if (!isTRUE(got)) {
+    if (!file.exists(xlsx_path)) stop("Geoscience Australia's critical minerals workbook could not be downloaded and no saved copy exists")
+    message("Critical minerals map: download failed; using the saved copy from ", format(file.mtime(xlsx_path), "%d %B %Y"))
+    return(invisible())
+  }
+  new_sum <- unname(tools::md5sum(tmp))
+  if (!file.exists(xlsx_path) || !identical(new_sum, unname(tools::md5sum(xlsx_path)))) {
+    file.copy(tmp, xlsx_path, overwrite = TRUE)
+    vdir <- file.path(dirname(xlsx_path), "ga_mines_map_versions")
+    dir.create(vdir, showWarnings = FALSE)
+    file.copy(tmp, file.path(vdir, paste0("150802_", format(Sys.Date(), "%Y-%m-%d"), ".xlsx")), overwrite = FALSE)
+  }
+})
 
-mines <- read_excel(xlsx_path, sheet = "CM Mines and Deposits 2025", skip = 12) |>
+mines <- read_excel(xlsx_path, sheet = ga_sheet, skip = 12) |>
   filter(!is.na(Name), !is.na(Latitude), !is.na(Longitude))
 
 family_of <- c(
