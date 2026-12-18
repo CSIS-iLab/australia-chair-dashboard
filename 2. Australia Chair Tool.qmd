@@ -1497,7 +1497,7 @@ cat(paste0(
 
   # Authors and contact (linked from the Home page)
   '<h3 id="authors">Authors and Contact</h3><ul class="ov-authors">',
-  '<li><a href="https://www.csis.org/people/angelina-bruno" target="_blank" rel="noopener">Angelina Bruno</a>, Michael and Deborah Thawley Fellow, Australia Chair (<a href="mailto:ABruno@csis.org">ABruno@csis.org</a>)</li>',
+  '<li><a href="https://www.csis.org/people/angelina-bruno" target="_blank" rel="noopener">Angelina Bruno</a>, Michael and Deborah Thawley Fellow, Australia Chair (<a href="mailto:angelinajbruno@gmail.com">angelinajbruno@gmail.com</a>)</li>',
   '<li><a href="https://www.csis.org/people/john-auge" target="_blank" rel="noopener">John Aug&eacute;</a>, Associate Director, Australia Chair (<a href="mailto:JAuge@csis.org">JAuge@csis.org</a>)</li>',
   '<li><a href="https://www.csis.org/people/charles-edel" target="_blank" rel="noopener">Charles Edel</a>, Australia Chair and Senior Adviser (<a href="mailto:CEdel@csis.org">CEdel@csis.org</a>)</li>',
   '<li><a href="https://www.csis.org/people/kathryn-paik" target="_blank" rel="noopener">Kathryn Paik</a>, Deputy Director and Senior Fellow, Australia Chair (<a href="mailto:KPaik@csis.org">KPaik@csis.org</a>)</li></ul>',

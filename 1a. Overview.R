@@ -305,7 +305,7 @@ for (i in seq_len(nrow(routes))) {
 
 islands <- data.frame(
   name = c("Palau", "Micronesia", "Marshall Is.", "Papua New Guinea", "Solomon Is.", "Vanuatu", "Fiji",
-           "Nauru", "Kiribati", "Tuvalu", "Samoa", "Tonga", "New Caledonia (FR)", "French Polynesia (FR)",
+           "Naoero", "Kiribati", "Tuvalu", "Samoa", "Tonga", "New Caledonia (FR)", "French Polynesia (FR)",
            "Cook Is. (NZ)", "Niue (NZ)", "American Samoa (U.S.)"),
   lon  = c(134.62, 158.16, 171.38, 147.18, 159.95, 168.32, 178.44, 166.92, 172.98, 179.20, -171.77, -175.20,
            166.46, -149.57, -159.78, -169.92, -170.70),
